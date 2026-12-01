@@ -7,6 +7,7 @@ Este documento diferencia las reglas de vuestra P2 de las decisiones adoptadas p
 | Tecnología | TypeScript, HTML, CSS y módulos incluidos en Node | Sigue la petición de este chat; no ejemplifica Eclipse/CUTE/C++ |
 | Datos | SQLite local con semilla relativa al primer arranque | Persiste; las fechas no se desplazan automáticamente cada día |
 | Moodle, RF-02 | Cuentas UCO locales de demostración | Integración institucional pendiente |
+| Correos de ejemplo | UCO y personal interno usan `@uco.es`; externos usan `@emailex.es` | Los antiguos correos `@demo.local` se actualizan en una transacción al arrancar; los permisos siguen dependiendo del rol |
 | Correo, RF-14/RF-23 | Notificaciones persistentes por destinatario | Envío SMTP pendiente; ningún mensaje sale del equipo |
 | Exactamente siete días, P-02 | La reserva externa queda protegida | Solo se desplaza cuando faltan estrictamente más de 168 horas |
 | Prioridad, P-03 | UCO desplaza únicamente experimentos externos futuros confirmados | Nunca desplaza UCO, mantenimiento ni uso iniciado |

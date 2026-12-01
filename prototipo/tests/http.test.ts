@@ -21,7 +21,7 @@ test('HTTP: sesión, formularios, permisos, recursos y exportación', async t =>
     assert.match(await html.text(),/lang="es"/);
   });
   await t.test('Login produce cookie HttpOnly y token CSRF',async()=>{
-    const response=await call('/api/login',{email:'admin@demo.local',password:'Demo2026!'});
+    const response=await call('/api/login',{email:'admin@uco.es',password:'Demo2026!'});
     assert.equal(response.status,200); assert.match(response.headers.get('set-cookie')!,/HttpOnly; SameSite=Strict/);
     cookie=response.headers.get('set-cookie')!.split(';')[0]; csrf=(await response.json()).csrf;
     assert.ok(csrf); assert.equal((await call('/api/state')).status,200);

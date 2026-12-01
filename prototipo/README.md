@@ -23,18 +23,20 @@ Tras editar TypeScript del navegador (`public/*.ts`), reinicia el servidor y rec
 
 Todas estas cuentas utilizan la contraseña **`Demo2026!`**. Son credenciales públicas de demostración.
 
+Las cuentas UCO y del personal interno del CICT usan `@uco.es`; las externas usan `@emailex.es`. Al arrancar, los correos antiguos de ejemplo con `@demo.local` se actualizan automáticamente conservando contraseñas, contratos, reservas y sesiones.
+
 | Correo | Perfil | Qué probar |
 | --- | --- | --- |
-| `admin@demo.local` | Administración | Todas las pantallas, altas y contratos |
-| `uco@demo.local` | Investigación UCO | Reservas, prioridad y avisos |
-| `externa@demo.local` | Investigación externa | Reservas y protección de citas |
-| `tecnico@demo.local` | Personal técnico | Mantenimiento, reparación y uso real |
-| `tecnico2@demo.local` | Segundo técnico | Disponibilidad y asignación automática |
-| `contable@demo.local` | Contabilidad | Informe mensual y exportación CSV |
-| `consulta@demo.local` | Personal de consulta | Catálogo y ocupación, sin modificar recursos |
-| `caducado@demo.local` | Contrato vencido | Rechazo del acceso |
+| `admin@uco.es` | Administración | Todas las pantallas, altas y contratos |
+| `uco@uco.es` | Investigación UCO | Reservas, prioridad y avisos |
+| `externa@emailex.es` | Investigación externa | Reservas y protección de citas |
+| `tecnico@uco.es` | Personal técnico | Mantenimiento, reparación y uso real |
+| `tecnico2@uco.es` | Segundo técnico | Disponibilidad y asignación automática |
+| `contable@uco.es` | Contabilidad | Informe mensual y exportación CSV |
+| `consulta@uco.es` | Personal de consulta | Catálogo y ocupación, sin modificar recursos |
+| `caducado@emailex.es` | Contrato vencido | Rechazo del acceso |
 
-Los cuatro botones de la pantalla de acceso permiten entrar en los perfiles más útiles sin escribir las credenciales.
+Para acceder, escribe el correo y la contraseña en el formulario de inicio de sesión y pulsa **Entrar a mi espacio**. Las cuentas de ejemplo se documentan aquí para realizar las pruebas locales.
 
 ## Vista del resultado
 

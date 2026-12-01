@@ -48,7 +48,7 @@ Son fechas locales de Madrid, no del huso del ordenador del visitante. El servid
 ```json
 {
   "name": "Persona de ejemplo",
-  "email": "persona@example.invalid",
+  "email": "persona@emailex.es",
   "company": "Laboratorio de ejemplo",
   "password": "ClaveDeEjemplo2026!",
   "contractStart": "2026-11-01",

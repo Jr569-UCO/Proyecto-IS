@@ -56,7 +56,8 @@ test('Navegador: acceso, pantallas, formularios, permisos y móvil', async t => 
   await send('browsingContext.setViewport', { context, viewport: { width: 1440, height: 1080 }, devicePixelRatio: 1 });
   await send('browsingContext.navigate', { context, url: 'http://127.0.0.1:' + address.port, wait: 'complete' });
   await wait('!!document.querySelector("#login-form")'); await capture('01-acceso');
-  await click('[data-profile="admin"]'); await wait('!!document.querySelector(".workspace")'); await capture('02-panel');
+  await fill('#email', 'admin@uco.es'); await fill('#password', 'Demo2026!');
+  await click('#login-form button[type="submit"]'); await wait('!!document.querySelector(".workspace")'); await capture('02-panel');
   assert.equal(await evaluate('document.querySelectorAll(".stat-card").length'), 4);
   await go('catalog'); await wait('document.querySelectorAll(".instrument-card").length===6');
   await fill('#catalog-search', 'balanza'); assert.equal(await evaluate('document.querySelectorAll(".instrument-card").length'), 1);
@@ -77,9 +78,9 @@ test('Navegador: acceso, pantallas, formularios, permisos y móvil', async t => 
   await click('#operation-form button[type="submit"]'); await wait('!document.querySelector("#modal").open');
   assert.ok(await evaluate('document.querySelector("#page").textContent.includes("Resuelta")'));
   await go('users'); await click('[data-action="user"]');
-  for (const [selector,value] of [['#user-name','Persona de prueba visual'],['#user-email','visual@demo.local'],['#company','Laboratorio de demostración'],['#user-password','PruebaVisual2026!']]) await fill(selector,value);
+  for (const [selector,value] of [['#user-name','Persona de prueba visual'],['#user-email','visual@emailex.es'],['#company','Laboratorio de demostración'],['#user-password','PruebaVisual2026!']]) await fill(selector,value);
   await click('#operation-form button[type="submit"]'); await wait('!document.querySelector("#modal").open');
-  assert.ok(await evaluate('document.querySelector("#page").textContent.includes("visual@demo.local")'));
+  assert.ok(await evaluate('document.querySelector("#page").textContent.includes("visual@emailex.es")'));
   await go('reports'); await wait('!!document.querySelector("#report-month")');
   // También funciona el primer día del mes, cuando las sesiones de ejemplo están en el anterior.
   const reportMonth = await evaluate('(async()=>{const s=await(await fetch("/api/state")).json();const b=s.bookings.find(b=>b.status==="finalizada");return new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Madrid",year:"numeric",month:"2-digit"}).format(b.actualStart)})()');
@@ -97,11 +98,12 @@ test('Navegador: acceso, pantallas, formularios, permisos y móvil', async t => 
   await capture('05-movil');
   await click('[data-action="menu"]'); assert.ok(await evaluate('document.querySelector(".workspace").classList.contains("sidebar-open")'));
   await click('[data-action="logout"]'); await wait('!!document.querySelector("#login-form")');
-  await click('[data-profile="uco"]'); await wait('!!document.querySelector(".workspace")');
+  await fill('#email', 'uco@uco.es'); await fill('#password', 'Demo2026!');
+  await click('#login-form button[type="submit"]'); await wait('!!document.querySelector(".workspace")');
   assert.equal(await evaluate('document.querySelector(' + JSON.stringify('nav a[href="#users"]') + ')===null'), true);
   assert.equal(await evaluate('document.querySelector(' + JSON.stringify('nav a[href="#reports"]') + ')===null'), true);
   await click('[data-action="logout"]'); await wait('!!document.querySelector("#login-form")');
-  await fill('#email','caducado@demo.local'); await fill('#password','Demo2026!'); await click('#login-form button[type="submit"]');
+  await fill('#email','caducado@emailex.es'); await fill('#password','Demo2026!'); await click('#login-form button[type="submit"]');
   await wait('document.querySelector("#login-error").textContent.includes("no está vigente")');
   assert.deepEqual(browserErrors, []);
   console.log('Verificados: acceso, búsqueda, reserva, cancelación, incidencia, reparación, alta, informe, documentación, móvil, permisos y contrato vencido.');

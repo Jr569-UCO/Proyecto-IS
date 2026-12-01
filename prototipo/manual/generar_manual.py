@@ -286,6 +286,6 @@ if __name__=='__main__':
         for file in FILES:z.write(file,'prototipo/'+str(file.relative_to(ROOT)))
     changed=[name for name,digest in HASHES.items() if hashlib.sha256((ROOT/name).read_bytes()).hexdigest()!=digest]
     if changed:raise RuntimeError('Las fuentes cambiaron durante la generación: '+str(changed))
-    manifest={'title':'SG-CICT · Manual completo de construcción','date':'2026-11-24','pages':pages,'chapters':len(CHAPTERS),'source_text_files':len(TEXTS),'assets':len(FILES)-len(TEXTS),'source_sha256':HASHES,'toc':[{'number':b['number'],'title':b['title'],'page':final.positions[b['anchor']]} for b in ENTRIES],'layout_blocks_checked':len(final.bounds),'physical_code_rows':sum(v[3] for v in final.code_checks),'full_source_files':[b['full_source'] for b in APPENDIX if b['kind']=='code']}
+    manifest={'title':'SG-CICT · Manual completo de construcción','date':'2026-12-01','pages':pages,'chapters':len(CHAPTERS),'source_text_files':len(TEXTS),'assets':len(FILES)-len(TEXTS),'source_sha256':HASHES,'toc':[{'number':b['number'],'title':b['title'],'page':final.positions[b['anchor']]} for b in ENTRIES],'layout_blocks_checked':len(final.bounds),'physical_code_rows':sum(v[3] for v in final.code_checks),'full_source_files':[b['full_source'] for b in APPENDIX if b['kind']=='code']}
     (HERE/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
     print(json.dumps({key:manifest[key] for key in ['pages','chapters','source_text_files','assets','layout_blocks_checked','physical_code_rows']},ensure_ascii=False))

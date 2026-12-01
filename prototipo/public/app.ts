@@ -105,7 +105,7 @@ function resolveDialog(id: number): void {
 }
 function userDialog(): void {
   const start = dateKey(Date.now()), end = dateKey(Date.now() + 365 * 86_400_000);
-  openDialog('Dar acceso a una cuenta externa', 'La cuenta podrá acceder durante la vigencia de su contrato.', `<form id="operation-form" data-operation="user"><label for="user-name">Nombre y apellidos</label><input id="user-name" name="name" minlength="3" maxlength="100" required autocomplete="off"><label for="user-email">Correo electrónico</label><input id="user-email" name="email" type="email" maxlength="150" required autocomplete="off"><label for="company">Empresa o entidad</label><input id="company" name="company" minlength="2" maxlength="100" required><label for="user-password">Contraseña inicial</label><input id="user-password" name="password" type="password" minlength="10" maxlength="128" required autocomplete="new-password"><div class="form-columns"><div><label for="contract-start">Inicio del contrato</label><input id="contract-start" name="contractStart" type="date" value="${start}" required></div><div><label for="contract-end">Fin del contrato</label><input id="contract-end" name="contractEnd" type="date" value="${end}" required></div></div><div class="form-hint">${icon('shield')}La contraseña necesita al menos 10 caracteres. Las credenciales se facilitan manualmente en este prototipo.</div>${formEnd('Crear cuenta externa')}`);
+  openDialog('Dar acceso a una cuenta externa', 'La cuenta podrá acceder durante la vigencia de su contrato.', `<form id="operation-form" data-operation="user"><label for="user-name">Nombre y apellidos</label><input id="user-name" name="name" minlength="3" maxlength="100" required autocomplete="off"><label for="user-email">Correo electrónico</label><input id="user-email" name="email" type="email" placeholder="persona@emailex.es" maxlength="150" required autocomplete="off"><label for="company">Empresa o entidad</label><input id="company" name="company" minlength="2" maxlength="100" required><label for="user-password">Contraseña inicial</label><input id="user-password" name="password" type="password" minlength="10" maxlength="128" required autocomplete="new-password"><div class="form-columns"><div><label for="contract-start">Inicio del contrato</label><input id="contract-start" name="contractStart" type="date" value="${start}" required></div><div><label for="contract-end">Fin del contrato</label><input id="contract-end" name="contractEnd" type="date" value="${end}" required></div></div><div class="form-hint">${icon('shield')}La contraseña necesita al menos 10 caracteres. Las credenciales se facilitan manualmente en este prototipo.</div>${formEnd('Crear cuenta externa')}`);
 }
 function contractDialog(id: number): void {
   const user = snapshot?.users.find(u => u.id === id);
@@ -130,13 +130,7 @@ document.addEventListener('click', async event => {
   if (!target) return;
   const action = target.dataset.action, id = Number(target.dataset.id);
   try {
-    if (action === 'demo-login') {
-      const form = document.querySelector<HTMLFormElement>('#login-form');
-      if (!form || form.dataset.busy) return;
-      (form.elements.namedItem('email') as HTMLInputElement).value = target.dataset.profile + '@demo.local';
-      (form.elements.namedItem('password') as HTMLInputElement).value = 'Demo2026!';
-      form.requestSubmit();
-    } else if (action === 'logout') {
+    if (action === 'logout') {
       await request('logout', {}); snapshot = null; csrf = ''; filters.scope = 'all';
       root.innerHTML = views.loginView(); location.hash = ''; toast('Has cerrado tu sesión.');
     } else if (action === 'book') bookingDialog(id || undefined);

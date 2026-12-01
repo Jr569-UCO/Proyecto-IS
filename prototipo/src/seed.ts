@@ -3,10 +3,13 @@ import { hashPassword } from './auth.ts';
 import { localDateTime, parseLocalDateTime, DAY, HOUR } from './time.ts';
 import { transaction } from './database.ts';
 
-/** Exclusivamente datos ficticios. Las fechas se calculan al crear una BD vacía. */
+/** Datos ficticios: actualiza correos antiguos y crea ejemplos solo en una BD vacía. */
 export function seedDatabase(db: DatabaseSync, now = Date.now()): void {
-  if ((db.prepare('SELECT COUNT(*) AS n FROM users').get() as { n: number }).n) return;
   transaction(db, () => {
+    db.prepare(`UPDATE users SET email = substr(email, 1, instr(email, '@')) ||
+      CASE WHEN role = 'externo' THEN 'emailex.es' ELSE 'uco.es' END
+      WHERE email LIKE '%@demo.local'`).run();
+    if ((db.prepare('SELECT COUNT(*) AS n FROM users').get() as { n: number }).n) return;
     const accounts = [
       ['Administración CICT', 'admin', 'admin', 'CICT'],
       ['Elena Martín', 'uco', 'uco', 'Universidad de Córdoba'],
@@ -19,7 +22,7 @@ export function seedDatabase(db: DatabaseSync, now = Date.now()): void {
     ];
     for (const [name, login, role, company] of accounts) {
       db.prepare('INSERT INTO users (name,email,role,company,passwordHash,contractStart,contractEnd) VALUES (?,?,?,?,?,?,?)')
-        .run(name, login + '@demo.local', role, company, hashPassword('Demo2026!'), now - 365 * DAY, login === 'caducado' ? now - DAY : now + 365 * DAY);
+        .run(name, login + (role === 'externo' ? '@emailex.es' : '@uco.es'), role, company, hashPassword('Demo2026!'), now - 365 * DAY, login === 'caducado' ? now - DAY : now + 365 * DAY);
     }
     const instruments = [
       ['Microscopio electrónico', 'MIC-001', 'Microscopía', 'Sala 01', 'Imagen de alta resolución para estudiar la estructura y superficie de tus muestras.', 1, 'mint', 'microscope'],

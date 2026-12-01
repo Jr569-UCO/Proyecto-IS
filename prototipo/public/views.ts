@@ -18,11 +18,8 @@ export function loginView(): string {
       <div class="story-footer"><span>Universidad de Córdoba</span><span>Prototipo académico · IS 2026/27</span></div>
     </section>
     <section class="login-panel"><div class="login-form-wrap"><span class="pill-label">TU ESPACIO DE INVESTIGACIÓN</span><h2>Bienvenido de nuevo</h2><p class="muted">Accede al centro. Tu próxima idea empieza aquí.</p>
-      <form id="login-form"><label for="email">Correo electrónico</label><input id="email" name="email" type="email" autocomplete="username" placeholder="tu.nombre@demo.local" required maxlength="150">
+      <form id="login-form"><label for="email">Correo electrónico</label><input id="email" name="email" type="email" autocomplete="username" placeholder="tu.nombre@uco.es" required maxlength="150">
       <label for="password">Contraseña</label><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required maxlength="128"><p class="form-error" id="login-error" role="alert"></p><button class="button primary full" type="submit">Entrar a mi espacio ${icon('arrow')}</button></form>
-      <div class="demo-divider"><span>O explora con un perfil de demostración</span></div>
-      <div class="demo-accounts"><button data-action="demo-login" data-profile="uco">${icon('flask')}<span>Investigación<small>Reservar y experimentar</small></span>${icon('arrow')}</button><button data-action="demo-login" data-profile="admin">${icon('grid')}<span>Administración<small>Explorar todas las funciones</small></span>${icon('arrow')}</button><button data-action="demo-login" data-profile="tecnico">${icon('microscope')}<span>Personal técnico<small>Equipos e incidencias</small></span>${icon('arrow')}</button><button data-action="demo-login" data-profile="contable">${icon('chart')}<span>Contabilidad<small>Consumo e informes</small></span>${icon('arrow')}</button></div>
-      <p class="demo-note">${icon('shield')}Datos ficticios. Acceso institucional y correo simulados.<br>Contraseña de ejemplo: <code>Demo2026!</code></p>
     </div></section>
   </main>`;
 }

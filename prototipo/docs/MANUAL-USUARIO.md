@@ -2,13 +2,15 @@
 
 ## Preparación
 
-Ejecuta `node src/server.ts` desde `prototipo/` y abre http://localhost:4173. Selecciona un perfil de demostración. También puedes escribir las cuentas del README; todas usan `Demo2026!`.
+Ejecuta `node src/server.ts` desde `prototipo/` y abre http://localhost:4173. Escribe el correo y la contraseña en el formulario de inicio de sesión y pulsa **Entrar a mi espacio**. Para las pruebas locales puedes usar las cuentas de ejemplo del README; todas usan `Demo2026!`.
 
 La aplicación muestra la hora del centro en Madrid. Los datos se guardan en una base local. Cambiar de perfil no borra reservas ni incidencias.
 
+Las cuentas UCO y del personal interno utilizan `@uco.es`, y las externas utilizan `@emailex.es`. Si ya tenías una base con los correos antiguos de ejemplo, se actualizan al arrancar sin borrar datos. La contraseña sigue siendo la misma.
+
 ## Investigación: reservar un equipo
 
-1. Entra con `uco@demo.local` o `externa@demo.local`.
+1. Entra con `uco@uco.es` o `externa@emailex.es`.
 2. Abre **Instrumentos**. Usa el buscador y los filtros de técnica.
 3. Pulsa **Reservar** en un equipo operativo.
 4. Selecciona un día futuro, inicio y fin entre 08:00 y 20:00 y un motivo de al menos cinco caracteres.
@@ -22,7 +24,7 @@ Elige una franja distinta si aparece un conflicto. Puedes reservar instrumentos 
 
 Al crear la base se añade una reserva externa del microscopio para diez días después, de 10:00 a 12:00. Localiza su fecha en **Reservas**. Entra como UCO y solicita esa misma franja.
 
-Si todavía faltan más de siete días, se confirma la nueva cita y la externa pasa a **Desplazada**. Entra después con `externa@demo.local` para ver el aviso. A siete días exactos o menos, se conserva la reserva externa. Las fechas iniciales no se actualizan cada vez que arranca el servidor.
+Si todavía faltan más de siete días, se confirma la nueva cita y la externa pasa a **Desplazada**. Entra después con `externa@emailex.es` para ver el aviso. A siete días exactos o menos, se conserva la reserva externa. Las fechas iniciales no se actualizan cada vez que arranca el servidor.
 
 ## Cancelar una reserva
 
@@ -42,7 +44,7 @@ La centrífuga empieza con una incidencia para que puedas probar una reparación
 
 ## Personal técnico: mantenimiento y uso real
 
-Con `tecnico@demo.local`, abre **Reservas → Mantenimiento**. Elige instrumento, fecha y horario. La franja debe estar libre y el mantenimiento ocupa al técnico que lo programa. También se puede programar para un aparato averiado; programarlo no equivale a repararlo.
+Con `tecnico@uco.es`, abre **Reservas → Mantenimiento**. Elige instrumento, fecha y horario. La franja debe estar libre y el mantenimiento ocupa al técnico que lo programa. También se puede programar para un aparato averiado; programarlo no equivale a repararlo.
 
 Para una reserva de experimento asignada a tu perfil, aparece **Iniciar uso** cuando llega su franja. **Finalizar uso** guarda el fin real y permite incluirla en el informe. No inventa horas ni permite elegir una fecha de cierre pasada. Si no se cierra una sesión, el instrumento/técnico sigue teniendo un uso real en curso.
 
@@ -52,7 +54,7 @@ Cuando el primer arranque se realiza entre 08:00 y 20:00, existe una sesión de 
 
 En **Usuarios y contratos**, pulsa **Alta de cuenta externa**. Introduce nombre, correo, entidad, contraseña de al menos diez caracteres y fechas del contrato. Después puedes cerrar sesión y acceder con la nueva cuenta.
 
-**Editar contrato** permite ampliar o reducir la vigencia y habilitar/deshabilitar la cuenta. Guardar invalida sus sesiones abiertas. Las cuentas con contrato vencido no pueden acceder. La cuenta `caducado@demo.local` permite comprobar ese caso.
+**Editar contrato** permite ampliar o reducir la vigencia y habilitar/deshabilitar la cuenta. Guardar invalida sus sesiones abiertas. Las cuentas con contrato vencido no pueden acceder. La cuenta `caducado@emailex.es` permite comprobar ese caso.
 
 ## Contabilidad: informe y CSV
 

@@ -55,7 +55,7 @@ strong { font-weight: 600; }
 .tiny-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
 .tiny-dot.green { background: #6a9c75; }
 
-/* 02. Acceso: identidad visual, demostración y formulario nativo accesible. */
+/* 02. Acceso: identidad visual y formulario nativo accesible. */
 .login-layout { min-height: 100dvh; display: grid; grid-template-columns: 1.05fr 1fr; background: #fff; }
 .login-story { padding: 45px 9%; background: var(--forest); color: #dce8dd; position: relative; overflow: hidden; min-height: 850px; display: flex; flex-direction: column; }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--forest); }
@@ -98,18 +98,6 @@ textarea { resize: vertical; line-height: 1.7; }
 #login-form .button { margin-top: 24px; justify-content: space-between; padding: 13px 17px; }
 .form-error { color: #aa493e; background: #fcf0ed; border-radius: 7px; padding: 10px 12px; font-size: 12px; margin-top: 14px; }
 .form-error:empty { display: none; }
-.demo-divider { margin: 33px 0 17px; display: flex; align-items: center; gap: 10px; color: #829080; font-size: 10px; }
-.demo-divider::before, .demo-divider::after { content: ''; height: 1px; background: var(--line); flex: 1; }
-.demo-accounts { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-.demo-accounts button { min-height: 67px; background: #fcfdfb; border: 1px solid #e6ece2; display: flex; align-items: center; gap: 9px; padding: 11px; text-align: left; }
-.demo-accounts button:hover { background: #f0f6eb; border-color: #a8c696; }
-.demo-accounts button > .icon:first-child { color: #71916a; width: 17px; }
-.demo-accounts button > .icon:last-child { width: 13px; margin-left: auto; }
-.demo-accounts span { font-size: 10px; font-weight: 650; }
-.demo-accounts small { display: block; color: #83917f; font-size: 8px; margin-top: 3px; font-weight: 400; }
-.demo-note { margin-top: 23px; text-align: center; color: #7a8877; font-size: 9px; line-height: 1.9; }
-.demo-note .icon { width: 12px; height: 12px; margin-right: 3px; }
-.demo-note code { font-size: 10px; color: #3d624a; }
 
 /* 03. Estructura del espacio de trabajo. */
 .workspace { min-height: 100dvh; }
@@ -399,7 +387,7 @@ input[type='checkbox'] { width: 17px; height: 17px; accent-color: var(--green); 
 .dialog-explanation, .page-footer, .profile small, td small, .help-card p,
 .report-period > span, .breadcrumb, .filter-chip, .inline-label { color: #727f66; }
 th, .workspace-label, .eyebrow { color: #74816a; }
-.stat-value small, .instrument-card-bottom > span, .incident-number, .demo-note { color: #77856a; }
+.stat-value small, .instrument-card-bottom > span, .incident-number { color: #77856a; }
 .chart-day > small, .chart-legend, .page-footer, .activity-item small, .section-heading p, td small { font-size: 9px; }
 .badge { font-size: 9px; }
 @media (min-width: 1700px) { .workspace #main { padding-top: 40px; }.welcome-banner { min-height: 260px; }.welcome-banner h2 { font-size: 36px; } }
@@ -457,7 +445,7 @@ th, .workspace-label, .eyebrow { color: #74816a; }
   .guide-grid { gap: 13px; }.guide-card { padding: 17px; }.architecture-banner { padding: 22px; }.architecture-flow > span { min-width: 130px; font-size: 10px; }
   .page-footer { font-size: 8px; flex-wrap: wrap; gap: 8px; }.notification-item { padding: 19px; gap: 12px; }.unread-label { display: none; }
   .login-layout { display: block; }.login-story { min-height: auto; padding: 25px; }.login-story > .brand { margin-bottom: 0; }.story-copy { margin-top: 25px; }.story-copy .eyebrow { display: none; }.story-copy h1 { font-size: 33px; margin: 15px 0 0; line-height: 1.1; }.story-copy h1 br:first-of-type { display: none; }.story-copy p { margin-top: 15px; font-size: 11px; }.science-art,.story-footer { display: none; }
-  .login-panel { padding: 35px 25px 45px; }.login-form-wrap { max-width: 440px; }.login-form-wrap h2 { font-size: 27px; margin-top: 17px; }#login-form { margin-top: 25px; }.demo-divider { margin-top: 25px; }
+  .login-panel { padding: 35px 25px 45px; }.login-form-wrap { max-width: 440px; }.login-form-wrap h2 { font-size: 27px; margin-top: 17px; }#login-form { margin-top: 25px; }
 }
 @media (max-width: 430px) {
   .instrument-grid { grid-template-columns: 1fr; }.instrument-art { height: 170px; }.instrument-info > p { min-height: auto; }.instrument-card-bottom > span { max-width: none; }

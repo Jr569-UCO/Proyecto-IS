@@ -2,9 +2,9 @@
 
 ## Entorno y resultado
 
-Verificación realizada el 24 de noviembre de 2026 con **Node 26.13.1**, SQLite incluido en Node y Firefox del entorno local.
+Verificación realizada el 1 de diciembre de 2026 con **Node 26.13.1**, SQLite incluido en Node y Firefox del entorno local.
 
-- **38 pruebas superadas** de sistema, HTTP y persistencia: 28 casos de reglas/acceso, un caso de persistencia y nueve resultados del recorrido HTTP (incluye el contenedor de sus ocho subpruebas).
+- **40 pruebas superadas** de sistema, HTTP y persistencia: 28 casos de reglas/acceso, tres casos de persistencia y actualización de correos y nueve resultados del recorrido HTTP (incluye el contenedor de sus ocho subpruebas).
 - **Un recorrido adicional de navegador superado**, con operaciones reales desde los formularios y revisión a 1440 × 1080 y 390 × 844.
 - Comprobación de sintaxis y construcción: correcta. No se ha ejecutado el chequeo estático de `tsc`.
 - Reinicio de datos con copia: probado con una base temporal en `/tmp`; tras reiniciarla conserva las ocho cuentas de la semilla.
@@ -56,6 +56,8 @@ Se usa `--test-isolation=none` para que los resultados individuales sean visible
 | Cancelación e informe | Sesión cancelada tarde | Horas previstas separadas del uso real |
 | Privacidad | Solicitar estado como investigador | Sin identidad, entidad o motivo ajeno |
 | Persistencia | Cerrar y reabrir la base | Reserva y sesión siguen presentes |
+| Correos | Abrir una base con las cuentas antiguas | Nuevos dominios, conservando cuentas, contraseñas, contratos, reservas y sesiones; actualización repetible |
+| Correos | El correo de destino ya pertenece a otra cuenta | Se revierte toda la actualización y se conservan las cuentas |
 | HTTP | CSRF incorrecto u origen diferente | 403 |
 | HTTP | JSON sin campos obligatorios | 400, sin excepción interna expuesta |
 | Archivos | Solicitar `src/` o SQLite | 404 |

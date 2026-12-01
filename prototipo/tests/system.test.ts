@@ -23,16 +23,16 @@ function fixture(t: TestContext) {
 
 test('Acceso: contraseña incorrecta y contrato vencido se rechazan', t => {
   const f=fixture(t);
-  assert.throws(() => f.auth.login('uco@demo.local','incorrecta'), /no son correctos/);
-  assert.throws(() => f.auth.login('caducado@demo.local','Demo2026!'), /no está vigente/);
+  assert.throws(() => f.auth.login('uco@uco.es','incorrecta'), /no son correctos/);
+  assert.throws(() => f.auth.login('caducado@emailex.es','Demo2026!'), /no está vigente/);
 });
 test('Sesión: datos públicos, token resumido, caducidad y cierre', t => {
-  const f=fixture(t), session=f.auth.login('uco@demo.local','Demo2026!');
+  const f=fixture(t), session=f.auth.login('uco@uco.es','Demo2026!');
   assert.equal(f.auth.session(session.token).user.id,2);
   assert.equal('passwordHash' in session.user,false);
   assert.notEqual(f.db.prepare('SELECT tokenHash FROM sessions').get()!.tokenHash,session.token);
   f.auth.logout(session.token); assert.throws(() => f.auth.session(session.token), /Inicia sesión/);
-  const next=f.auth.login('uco@demo.local','Demo2026!'); f.setNow(BASE+8*HOUR);
+  const next=f.auth.login('uco@uco.es','Demo2026!'); f.setNow(BASE+8*HOUR);
   assert.throws(() => f.auth.session(next.token), /Inicia sesión/);
 });
 test('Fechas: Madrid resuelve verano, invierno y fechas inexistentes', () => {
@@ -166,8 +166,8 @@ test('Privacidad: reserva ajena sin identidad, entidad, motivo ni lista de usuar
   assert.equal(JSON.stringify(state).includes('passwordHash'),false);
 });
 test('Usuarios: alta externa utilizable y cambio de contrato que invalida sesiones', t => {
-  const f=fixture(t), id=f.system.createExternal(f.user(1),{name:'Persona de prueba',email:'persona@example.invalid',company:'Laboratorio de prueba',password:'UnaClaveLarga2026!',contractStart:'2026-11-01',contractEnd:'2027-11-01'});
-  const session=f.auth.login('persona@example.invalid','UnaClaveLarga2026!'); assert.equal(session.user.id,id);
+  const f=fixture(t), id=f.system.createExternal(f.user(1),{name:'Persona de prueba',email:'persona@emailex.es',company:'Laboratorio de prueba',password:'UnaClaveLarga2026!',contractStart:'2026-11-01',contractEnd:'2027-11-01'});
+  const session=f.auth.login('persona@emailex.es','UnaClaveLarga2026!'); assert.equal(session.user.id,id);
   f.system.updateContract(f.user(1),id,{contractStart:'2026-11-01',contractEnd:'2027-11-01',active:true});
   assert.throws(() => f.auth.session(session.token), /Inicia sesión/);
 });
