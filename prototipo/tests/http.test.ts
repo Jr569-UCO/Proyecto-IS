@@ -2,7 +2,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createApplication } from '../src/server.ts';
 import { parseLocalDateTime } from '../src/time.ts';
-import { escape } from '../public/ui.ts';
 
 test('HTTP: sesión, formularios, permisos, recursos y exportación', async t => {
   const app=createApplication({databasePath:':memory:',now:()=>parseLocalDateTime('2026-11-24T09:00')});
@@ -66,11 +65,14 @@ test('HTTP: sesión, formularios, permisos, recursos y exportación', async t =>
     assert.match(await csv.text(),/Microscopio electrónico/);
     for(const path of ['/src/server.ts','/data/prototipo.sqlite','/assets/../src/auth.ts','/assets/propuesta-logging.png','/assets/logo-uco.png']) assert.equal((await call(path)).status,404);
   });
-  await t.test('JavaScript, logotipo del navegador y escape de contenido',async()=>{
-    for(const file of ['app','ui','views']) { const response=await call('/assets/'+file+'.js'); assert.equal(response.status,200); assert.match(response.headers.get('content-type')!,/javascript/); }
+  await t.test('React compilado, recursos locales y fuentes privadas',async()=>{
+    const javascript=await call('/assets/app.js');
+    assert.equal(javascript.status,200); assert.match(javascript.headers.get('content-type')!,/javascript/);
+    const bundle=await javascript.text(); assert.ok(bundle.length>10_000); assert.doesNotMatch(bundle,/from ["']react/);
+    const css=await call('/assets/styles.css'); assert.equal(css.status,200); assert.match(css.headers.get('content-type')!,/css/);
+    for (const path of ['/assets/ui.js','/assets/views.js','/public/app.tsx','/node_modules/react/package.json']) assert.equal((await call(path)).status,404);
     const logo=await call('/assets/uco-logo.png'); assert.equal(logo.status,200); assert.equal(logo.headers.get('content-type'),'image/png');
     assert.deepEqual([...new Uint8Array(await logo.arrayBuffer()).slice(0,8)],[137,80,78,71,13,10,26,10]);
-    assert.equal(escape('<img src=x onerror="alert(1)">'),'&lt;img src=x onerror=&quot;alert(1)&quot;&gt;');
   });
   await t.test('Logout invalida la sesión',async()=>{
     assert.equal((await call('/api/logout',{})).status,200); assert.equal((await call('/api/state')).status,401);

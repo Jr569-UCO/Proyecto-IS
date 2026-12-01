@@ -3,7 +3,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve, dirname } from 'node:path';
-import { stripTypeScriptTypes } from 'node:module';
+import { buildClient } from './client-build.ts';
 import { openDatabase } from './database.ts';
 import { Auth } from './auth.ts';
 import { CictSystem, requiredText, positiveId } from './system.ts';
@@ -39,14 +39,12 @@ function csvCell(value: unknown): string {
 }
 
 export function createApplication(options: { databasePath?: string; now?: () => number; seed?: boolean } = {}) {
+  const client = buildClient();
   const path = options.databasePath ?? resolve(ROOT, 'data/prototipo.sqlite');
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
   const db = openDatabase(path), now = options.now ?? Date.now;
   if (options.seed !== false) seedDatabase(db, now());
   const auth = new Auth(db, now), system = new CictSystem(db, now);
-  const scripts = new Map(['app', 'ui', 'views'].map(name => [
-    '/assets/' + name + '.js', stripTypeScriptTypes(readFileSync(resolve(ROOT, 'public', name + '.ts'), 'utf8'), { mode: 'strip' }),
-  ]));
   const attempts = new Map<string, { count: number; until: number }>();
   const server = createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -61,9 +59,9 @@ export function createApplication(options: { databasePath?: string; now?: () => 
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
         return res.end(readFileSync(resolve(ROOT, 'public/index.html')));
       }
-      if (method === 'GET' && scripts.has(pathname)) {
+      if (method === 'GET' && pathname === '/assets/app.js') {
         res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
-        return res.end(scripts.get(pathname));
+        return res.end(client);
       }
       if (method === 'GET' && pathname === '/assets/styles.css') {
         res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'no-cache' });

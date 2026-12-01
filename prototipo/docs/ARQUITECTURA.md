@@ -6,7 +6,7 @@ Mostrar una implementación pequeña pero funcional de los recorridos de la P2. 
 
 ```mermaid
 flowchart LR
-  A[HTML y CSS] --> B[app.ts: interacción]
+  A[Componentes React y CSS] --> B[app.tsx: estado e interacción]
   B -->|HTTP y JSON| C[server.ts: sesión y rutas]
   C --> D[system.ts: reglas y permisos]
   C --> E[auth.ts: acceso y sesiones]
@@ -21,13 +21,17 @@ prototipo/
 ├── public/                Pantallas y recursos del navegador
 │   ├── index.html         Documento de entrada
 │   ├── styles.css         Sistema visual y adaptación a móvil
-│   ├── app.ts             Estado de interfaz, peticiones, diálogos y eventos
-│   ├── views.ts           Construcción del HTML de cada pantalla
-│   ├── ui.ts              Iconos, formatos y escape de datos
+│   ├── app.tsx            Montaje React, sesión, navegación y peticiones
+│   ├── pages.tsx          Nueve pantallas como componentes React
+│   ├── dialogs.tsx        Formularios, validación de interfaz y diálogos
+│   ├── components.tsx     Botones, iconos, etiquetas y componentes compartidos
+│   ├── context.ts         Estado compartido y permisos de presentación
+│   ├── ui.ts              Formatos de fechas, horas y nombres de estado
 │   ├── images/uco-logo.png Logotipo UCO suministrado, utilizado en la identidad
 │   └── favicon.svg        Identidad visual local
 ├── src/
 │   ├── server.ts          Arranque, HTTP, recursos públicos y exportación
+│   ├── client-build.ts    Compilación local de React/TSX con esbuild
 │   ├── system.ts          Operaciones completas del sistema
 │   ├── auth.ts            Contraseñas, acceso y sesiones
 │   ├── time.ts            Fechas de Madrid e intervalos
@@ -47,13 +51,15 @@ prototipo/
 
 El constructor recibe la base y una función `now`. Las pruebas pueden usar una base en memoria y un reloj fijo, mientras que el servidor usa la hora real. No hace falta simular clics para comprobar una regla de prioridad.
 
-`server.ts` interpreta HTTP y devuelve JSON o archivos públicos. `app.ts` interpreta interacciones del navegador. `views.ts` genera el HTML y `ui.ts` escapa los datos. No se introduce un módulo independiente por cada consulta SQL trivial.
+`server.ts` interpreta HTTP y devuelve JSON o archivos públicos. `client-build.ts` genera en memoria un módulo JavaScript con React y los componentes de la interfaz; no expone TSX ni `node_modules`. `app.tsx` usa `createRoot`, estado y efectos de React para gestionar sesión, navegación y peticiones. `pages.tsx` representa las pantallas y `dialogs.tsx` sus formularios, con componentes compartidos de `components.tsx`. React representa los datos de las personas como texto, sin construir HTML con `innerHTML`. `ui.ts` conserva únicamente los formatos.
+
+`context.ts` comparte el estado de la sesión, filtros y acciones. Las respuestas de informes antiguos se ignoran al cambiar de mes o pantalla; editar una reserva invalida el resultado previo de disponibilidad. `tsconfig.json` comprueba los tipos de la interfaz y los contratos compartidos. Los permisos efectivos siguen comprobándose en el servidor.
 
 ## Un recorrido completo: reservar
 
-1. `bookingDialog` muestra el formulario con fecha y horas de Madrid.
+1. `OperationDialog` y `BookingFields` muestran el formulario con fecha y horas de Madrid.
 2. `bookingInput` transforma sus campos en un `BookingInput`.
-3. `request` envía JSON a `POST /api/bookings`, con cookie de sesión y token CSRF.
+3. `api` envía JSON a `POST /api/bookings`, con cookie de sesión y token CSRF.
 4. La ruta obtiene la persona autenticada de `Auth.session`; no acepta una identidad elegida por el navegador.
 5. `createBooking` abre `BEGIN IMMEDIATE` y ejecuta `plan`.
 6. `plan` verifica permisos, contrato, horario, estado del instrumento, citas incompatibles, prioridad y disponibilidad de técnicos.
@@ -92,9 +98,9 @@ Es un diseño local y de volumen pequeño. `DatabaseSync` y `scryptSync` bloquea
 
 ## Navegador y TypeScript
 
-Node elimina las anotaciones de tipos de `public/*.ts` y entrega módulos JavaScript. Los `import type` del modelo desaparecen. El navegador nunca ejecuta TypeScript directamente ni recibe el código del servidor.
+React representa toda la interfaz mediante componentes TSX. Esbuild compila `public/app.tsx` y sus dependencias al arrancar, elimina los tipos y agrupa React y React DOM en un módulo servido desde `/assets/app.js`. El navegador no recibe TSX, código del servidor ni dependencias mediante un CDN. El documento HTML se conserva como punto de entrada y el CSS define el sistema visual.
 
-No se emplean React, Vite, npm ni bibliotecas de terceros para arrancar. Es una decisión didáctica para poder leer el flujo completo y utilizar los módulos ya disponibles en el entorno. La eliminación de tipos no comprueba su corrección estática.
+`npm ci` instala las versiones fijadas en `package-lock.json`. `npm run typecheck` comprueba estrictamente los tipos de la interfaz y del modelo compartido; `npm run build` genera una copia de los recursos en `dist/`. El servidor mantiene el arranque con `node src/server.ts` y necesita sus dependencias locales instaladas. Su TypeScript utiliza la eliminación de tipos de Node; el chequeo estático no cubre todo el backend.
 
 ## Controles incluidos
 

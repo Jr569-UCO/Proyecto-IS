@@ -1,0 +1,191 @@
+[
+  {
+    "rule": "C-6",
+    "severity": "orange",
+    "title": "Crushed letter-spacing on large text",
+    "why": "Negative tracking at display sizes is an optical correction, not a default — it collapses the counters.",
+    "file": "styles.css",
+    "line": 25,
+    "excerpt": "h1 { font-size: 32px; letter-spacing: -.6px }"
+  },
+  {
+    "rule": "C-6",
+    "severity": "orange",
+    "title": "Crushed letter-spacing on large text",
+    "why": "Negative tracking at display sizes is an optical correction, not a default — it collapses the counters.",
+    "file": "styles.css",
+    "line": 93,
+    "excerpt": ".login-form-wrap h2 { font-size: 29px; letter-spacing: -1.1px }"
+  },
+  {
+    "rule": "C-6",
+    "severity": "orange",
+    "title": "Crushed letter-spacing on large text",
+    "why": "Negative tracking at display sizes is an optical correction, not a default — it collapses the counters.",
+    "file": "styles.css",
+    "line": 160,
+    "excerpt": ".welcome-banner h2 { font-size: 30px; letter-spacing: -.5px }"
+  },
+  {
+    "rule": "C-6",
+    "severity": "orange",
+    "title": "Crushed letter-spacing on large text",
+    "why": "Negative tracking at display sizes is an optical correction, not a default — it collapses the counters.",
+    "file": "styles.css",
+    "line": 171,
+    "excerpt": ".stat-value { font-size: 30px; letter-spacing: -1px }"
+  },
+  {
+    "rule": "C-6",
+    "severity": "orange",
+    "title": "Crushed letter-spacing on large text",
+    "why": "Negative tracking at display sizes is an optical correction, not a default — it collapses the counters.",
+    "file": "styles.css",
+    "line": 296,
+    "excerpt": ".report-stat > strong { font-size: 30px; letter-spacing: -.6px }"
+  },
+  {
+    "rule": "C-6",
+    "severity": "orange",
+    "title": "Crushed letter-spacing on large text",
+    "why": "Negative tracking at display sizes is an optical correction, not a default — it collapses the counters.",
+    "file": "styles.css",
+    "line": 329,
+    "excerpt": ".contact-visual h2 { font-size: 36px; letter-spacing: -1px }"
+  },
+  {
+    "rule": "E-3",
+    "severity": "orange",
+    "title": "Hairline border and a wide diffuse shadow on the same surface",
+    "why": "Edge OR elevation — both at once reads as an unresolved surface system.",
+    "file": "styles.css",
+    "line": 78,
+    "excerpt": ".login-panel { border: 1px …; box-shadow: 0 16px 55px #25162d33 }"
+  },
+  {
+    "rule": "E-3",
+    "severity": "orange",
+    "title": "Hairline border and a wide diffuse shadow on the same surface",
+    "why": "Edge OR elevation — both at once reads as an unresolved surface system.",
+    "file": "styles.css",
+    "line": 347,
+    "excerpt": "dialog { border: 1px …; box-shadow: 0 20px 70px #31233833 }"
+  },
+  {
+    "rule": "E-8",
+    "severity": "orange",
+    "title": "Ad-hoc shadow outside the surface system",
+    "why": "A hand-written box-shadow forks the elevation scale. Use the surface/elevation token.",
+    "file": "styles.css",
+    "line": 40,
+    "excerpt": ".button:not(:disabled):hover { box-shadow: 0 4px 0 #75521b24, 0 8px 16px #8061152e }"
+  },
+  {
+    "rule": "E-8",
+    "severity": "orange",
+    "title": "Ad-hoc shadow outside the surface system",
+    "why": "A hand-written box-shadow forks the elevation scale. Use the surface/elevation token.",
+    "file": "styles.css",
+    "line": 50,
+    "excerpt": ".text-button.danger-text { box-shadow: 0 3px 0 #9d51451a, 0 5px 12px #9d514514 }"
+  },
+  {
+    "rule": "E-8",
+    "severity": "orange",
+    "title": "Ad-hoc shadow outside the surface system",
+    "why": "A hand-written box-shadow forks the elevation scale. Use the surface/elevation token.",
+    "file": "styles.css",
+    "line": 64,
+    "excerpt": ".button:not(:disabled):active, .icon-button:not(:disabled):active, .text-button:not(:disabled):active, .filter-chip:n…"
+  },
+  {
+    "rule": "E-8",
+    "severity": "orange",
+    "title": "Ad-hoc shadow outside the surface system",
+    "why": "A hand-written box-shadow forks the elevation scale. Use the surface/elevation token.",
+    "file": "styles.css",
+    "line": 78,
+    "excerpt": ".login-panel { box-shadow: 0 16px 55px #25162d33 }"
+  },
+  {
+    "rule": "E-8",
+    "severity": "orange",
+    "title": "Ad-hoc shadow outside the surface system",
+    "why": "A hand-written box-shadow forks the elevation scale. Use the surface/elevation token.",
+    "file": "styles.css",
+    "line": 114,
+    "excerpt": ".nav-link.active { box-shadow: inset 3px 0 #b18b25 }"
+  },
+  {
+    "rule": "E-8",
+    "severity": "orange",
+    "title": "Ad-hoc shadow outside the surface system",
+    "why": "A hand-written box-shadow forks the elevation scale. Use the surface/elevation token.",
+    "file": "styles.css",
+    "line": 129,
+    "excerpt": ".topbar { box-shadow: 0 3px 14px #4e385829 }"
+  },
+  {
+    "rule": "E-8",
+    "severity": "orange",
+    "title": "Ad-hoc shadow outside the surface system",
+    "why": "A hand-written box-shadow forks the elevation scale. Use the surface/elevation token.",
+    "file": "styles.css",
+    "line": 144,
+    "excerpt": ".topbar .icon-button { box-shadow: 0 3px 6px #27173126 }"
+  },
+  {
+    "rule": "E-8",
+    "severity": "orange",
+    "title": "Ad-hoc shadow outside the surface system",
+    "why": "A hand-written box-shadow forks the elevation scale. Use the surface/elevation token.",
+    "file": "styles.css",
+    "line": 219,
+    "excerpt": ".activity-dot { box-shadow: 0 0 0 3px #f6f0f7 }"
+  },
+  {
+    "rule": "E-8",
+    "severity": "orange",
+    "title": "Ad-hoc shadow outside the surface system",
+    "why": "A hand-written box-shadow forks the elevation scale. Use the surface/elevation token.",
+    "file": "styles.css",
+    "line": 236,
+    "excerpt": ".instrument-card:hover { box-shadow: 0 10px 28px #38223c0a }"
+  },
+  {
+    "rule": "E-8",
+    "severity": "orange",
+    "title": "Ad-hoc shadow outside the surface system",
+    "why": "A hand-written box-shadow forks the elevation scale. Use the surface/elevation token.",
+    "file": "styles.css",
+    "line": 241,
+    "excerpt": ".instrument-drawing { box-shadow: 0 8px 0 #ffffff25 }"
+  },
+  {
+    "rule": "E-8",
+    "severity": "orange",
+    "title": "Ad-hoc shadow outside the surface system",
+    "why": "A hand-written box-shadow forks the elevation scale. Use the surface/elevation token.",
+    "file": "styles.css",
+    "line": 347,
+    "excerpt": "dialog { box-shadow: 0 20px 70px #31233833 }"
+  },
+  {
+    "rule": "E-8",
+    "severity": "orange",
+    "title": "Ad-hoc shadow outside the surface system",
+    "why": "A hand-written box-shadow forks the elevation scale. Use the surface/elevation token.",
+    "file": "styles.css",
+    "line": 373,
+    "excerpt": "#toast { box-shadow: 0 9px 30px #31203425 }"
+  },
+  {
+    "rule": "E-8",
+    "severity": "orange",
+    "title": "Ad-hoc shadow outside the surface system",
+    "why": "A hand-written box-shadow forks the elevation scale. Use the surface/elevation token.",
+    "file": "styles.css",
+    "line": 424,
+    "excerpt": ".sidebar { box-shadow: 10px 0 50px #36203b15 }"
+  }
+]

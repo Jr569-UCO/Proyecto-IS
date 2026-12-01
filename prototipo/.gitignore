@@ -2,6 +2,7 @@ data/*.sqlite*
 data/*.db*
 data/backups/
 node_modules/
+dist/
 coverage/
 *.log
 .DS_Store

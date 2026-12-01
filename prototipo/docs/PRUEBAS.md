@@ -6,7 +6,7 @@ Verificación realizada el 1 de diciembre de 2026 con **Node 26.13.1**, SQLite i
 
 - **43 pruebas superadas** de sistema, HTTP y persistencia: 29 casos de reglas/acceso, tres casos de persistencia y actualización de correos y once resultados del recorrido HTTP (incluye el contenedor de sus diez subpruebas).
 - **Un recorrido adicional de navegador superado**, con operaciones reales desde los formularios y revisión a 1440 × 1080 y 390 × 844.
-- Comprobación de sintaxis y construcción: correcta. No se ha ejecutado el chequeo estático de `tsc`.
+- Comprobación de sintaxis, compilación React/TSX, construcción y tipos estrictos de la interfaz: correcta.
 - Reinicio de datos con copia: probado con una base temporal en `/tmp`; tras reiniciarla conserva las ocho cuentas de la semilla.
 
 Los resultados no equivalen a cobertura completa, certificación de seguridad o pruebas de carga.
@@ -16,11 +16,14 @@ Los resultados no equivalen a cobertura completa, certificación de seguridad o 
 Desde `prototipo/`:
 
 ```bash
+npm ci
+npm run typecheck
 node scripts/check.ts
 node --test --test-isolation=none tests/*.test.ts
+npm run build
 ```
 
-No necesitas paquetes externos. Las pruebas HTTP abren un puerto temporal en `127.0.0.1`; el entorno debe permitir conexiones locales. El resto usa SQLite en memoria o un directorio temporal que se elimina al terminar. No se cambia `data/prototipo.sqlite`.
+React, React DOM, esbuild y las herramientas de tipos se instalan con `npm ci`. No se utiliza un CDN. Las pruebas HTTP abren un puerto temporal en `127.0.0.1`; el entorno debe permitir conexiones locales. El resto usa SQLite en memoria o un directorio temporal que se elimina al terminar. No se cambia `data/prototipo.sqlite`.
 
 Para un caso concreto:
 
@@ -84,7 +87,7 @@ node --test --test-isolation=none scripts/browser-check.ts
 
 Se crea otro servidor en un puerto aleatorio y una base en memoria. No hace falta arrancar el servidor principal. Se verifican acceso, filtros, disponibilidad, reserva, cancelación, incidencia, reparación, alta externa, informes, documentos, navegación móvil, ocultación de opciones según perfil y rechazo de cuenta vencida. El script comprueba que el navegador no haya registrado errores de JavaScript.
 
-También comprueba que el documento móvil no desborde horizontalmente. Las tablas pueden desplazarse dentro de su propio contenedor. La sesión BiDi se cierra al finalizar; detén después Firefox con `Ctrl+C`.
+También comprueba búsqueda sin perder el foco, invalidación de disponibilidad al editar y representación de datos con etiquetas HTML como texto, sin ejecutarlas. Verifica el acceso centrado en móvil, la carga del favicon UCO, el rol dentro de la barra lateral y los efectos hover y glass. Recorre las nueve pantallas a 320, 390, 760, 1024 y 1440 px (45 combinaciones), comprobando ausencia de desbordamiento de página y tamaño suficiente de los controles móviles. Las tablas pueden desplazarse dentro de su propio contenedor. La sesión BiDi se cierra al finalizar; detén después Firefox con `Ctrl+C`.
 
 ### Capturas reales
 

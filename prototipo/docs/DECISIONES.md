@@ -4,8 +4,8 @@ Este documento diferencia las reglas de vuestra P2 de las decisiones adoptadas p
 
 | Tema | Decisión del prototipo | Implicación |
 | --- | --- | --- |
-| Estética | Referencias locales de Moodle UCO: malva, ocre, fondos gris claro y tarjetas blancas cálidas | Barra superior morada; botones y filtros con bordes de 2 px, radio común de 12 px y sombras. Logotipo UCO servido localmente, acceso con tarjeta central y dibujo arquitectónico decorativo |
-| Tecnología | TypeScript, HTML, CSS y módulos incluidos en Node | Sigue la petición de este chat; no ejemplifica Eclipse/CUTE/C++ |
+| Estética | Referencias locales de Moodle UCO: morados oscuros, dorado, fondos lavanda y tarjetas claras | Navegación lateral morada y cabecera translúcida; controles con acabado glass más transparente y radio de 18 px, tarjetas de 28 px y diálogos de 32 px. Nombre y rol separados en el perfil. Logotipo UCO servido localmente, acceso con formulario central y panel sin eslogan |
+| Tecnología | React y TypeScript para la interfaz; CSS, Node y SQLite | Migración solicitada por el usuario; conserva las reglas del servidor y no ejemplifica Eclipse/CUTE/C++ |
 | Datos | SQLite local con semilla relativa al primer arranque | Persiste; las fechas no se desplazan automáticamente cada día |
 | Moodle, RF-02 | Cuentas UCO locales de demostración | Integración institucional pendiente |
 | Correos de ejemplo | UCO y personal interno usan `@uco.es`; externos usan `@emailex.es` | Los antiguos correos `@demo.local` se actualizan en una transacción al arrancar; los permisos siguen dependiendo del rol |
@@ -38,7 +38,7 @@ La app no se integra en el portal UCO, no autentica contra Moodle, no envía cor
 
 Tampoco hay gestión completa del inventario, edición de todas las reservas, recuperación de contraseñas, despliegue TLS o migraciones de esquema. Las credenciales de demostración son públicas. El servidor escucha solo en loopback.
 
-`check.ts` verifica que el código se puede transformar y construir; no ofrece un resultado de chequeo estático. Para añadirlo, instala TypeScript y los tipos de Node en tu entorno de desarrollo, configura `tsc --noEmit` con resolución NodeNext y revisa por separado las bibliotecas DOM del navegador.
+`check.ts` verifica sintaxis, compilación React/TSX y construcción. `npm run typecheck` añade un chequeo estricto de la interfaz y los contratos compartidos; no certifica los tipos de todo el servidor. Ampliar el chequeo al backend requiere configurar también sus tipos de Node.
 
 ## Relación con la práctica 4
 

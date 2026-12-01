@@ -2,7 +2,7 @@
 
 ## Preparación
 
-Ejecuta `node src/server.ts` desde `prototipo/` y abre http://localhost:4173. Escribe el correo y la contraseña en el formulario de inicio de sesión y pulsa **Entrar a mi espacio**. Para las pruebas locales puedes usar las cuentas de ejemplo del README; todas usan `Demo2026!`.
+En una copia nueva, instala primero las dependencias con `npm ci`. Después ejecuta `node src/server.ts` desde `prototipo/` y abre http://localhost:4173. Escribe el correo y la contraseña en el formulario de inicio de sesión y pulsa **Acceder**. Para las pruebas locales puedes usar las cuentas de ejemplo del README; todas usan `Demo2026!`.
 
 La aplicación muestra la hora del centro en Madrid. Los datos se guardan en una base local. Cambiar de perfil no borra reservas ni incidencias.
 

@@ -1,15 +1,16 @@
 # SG-CICT · Prototipo para aprender
 
-Aplicación web funcional del Sistema de Gestión del Centro de Instrumentación Científico-Técnico: **TypeScript en navegador y servidor, HTML, CSS y SQLite**. Todo el trabajo está contenido en esta carpeta. Los datos son ficticios.
+Aplicación web funcional del Sistema de Gestión del Centro de Instrumentación Científico-Técnico: **React, TypeScript y CSS en la interfaz; Node.js y SQLite en el servidor**. Todo el trabajo está contenido en esta carpeta. Los datos son ficticios.
 
 ## Arranque en un minuto
 
-Necesitas **Node.js 24 o superior** con sus módulos `node:sqlite` y `node:module`. Se ha verificado con Node 26.13.1. No necesitas instalar paquetes, un servidor SQL ni herramientas de compilación.
+Necesitas **Node.js 24 o superior** y npm para instalar las dependencias de una copia nueva. Se ha verificado con Node 26.13.1. React y sus dependencias se sirven desde tu propio servidor; no se utiliza un CDN ni un servidor SQL externo. En esta carpeta las dependencias ya están instaladas.
 
 Desde la raíz del repositorio:
 
 ```bash
 cd prototipo
+npm ci                 # Solo al preparar una copia nueva
 node src/server.ts
 ```
 
@@ -17,7 +18,7 @@ Abre **http://localhost:4173**. El primer arranque crea y rellena `data/prototip
 
 Si tienes npm, `npm start` ejecuta el mismo comando. Para reiniciar automáticamente el servidor al editar el código del servidor: `node --watch src/server.ts`.
 
-Tras editar TypeScript del navegador (`public/*.ts`), reinicia el servidor y recarga. Los cambios de HTML y CSS se leen al recargar.
+El servidor compila automáticamente React/TSX con esbuild al arrancar. Tras editar componentes (`public/*.tsx`) o utilidades de la interfaz, reinicia el servidor y recarga. Los cambios de HTML y CSS se leen al recargar. `npm run build` también permite generar los recursos en `dist/`; la aplicación necesita la API Node para acceder a las reservas y SQLite.
 
 ## Perfiles de ejemplo
 
@@ -36,11 +37,11 @@ Las cuentas UCO y del personal interno del CICT usan `@uco.es`; las externas usa
 | `consulta@uco.es` | Personal de consulta | Catálogo y ocupación, sin modificar recursos |
 | `caducado@emailex.es` | Contrato vencido | Rechazo del acceso |
 
-Para acceder, escribe el correo y la contraseña en el formulario de inicio de sesión y pulsa **Entrar a mi espacio**. Las cuentas de ejemplo se documentan aquí para realizar las pruebas locales.
+Para acceder, escribe el correo y la contraseña en el formulario de inicio de sesión y pulsa **Acceder**. Las cuentas de ejemplo se documentan aquí para realizar las pruebas locales.
 
 ## Vista del resultado
 
-Estética inspirada en las capturas aportadas de Moodle UCO: fondos gris claro, tarjetas blancas cálidas y barra superior en morado malva **#684D70**. Los botones y filtros comparten esquinas redondeadas, bordes visibles y sombras; las acciones principales conservan el dorado. El acceso utiliza el logotipo UCO suministrado y un motivo arquitectónico decorativo.
+Interfaz React con navegación lateral en morado oscuro, nombre y rol en líneas separadas con más espacio, cabecera translúcida y contenido sobre superficies claras. Usa morados profundos, el logotipo suministrado y un dorado más oscuro en las acciones principales. Botones, filtros, pestañas e iconos comparten un acabado glass más transparente, con reflejos, desenfoque y bordes iluminados. Los recuadros usan radios de 28 px, los diálogos de 32 px y los controles de 18 px; los efectos hover respetan la preferencia de movimiento reducido. El acceso sigue la referencia Moodle y muestra solo el logotipo y el formulario sobre el fondo institucional. El panel comienza directamente con el resumen y las reservas, sin bienvenida ni eslogan. El favicon reutiliza el emblema UCO.
 
 [Panel de escritorio](docs/capturas/02-panel.png) · [Catálogo](docs/capturas/03-catalogo.png) · [Vista móvil](docs/capturas/05-movil.png) · [Reserva por horas](docs/capturas/06-reserva.png) · [Reserva en móvil](docs/capturas/07-reserva-movil.png) · [Catálogo de reservas](docs/capturas/08-catalogo-reservas.png)
 
@@ -75,11 +76,13 @@ El navegador muestra el resultado; **las comprobaciones importantes se ejecutan 
 ## Verificación
 
 ```bash
+npm run typecheck
 node scripts/check.ts
 node --test --test-isolation=none tests/*.test.ts
+npm run build
 ```
 
-La primera orden comprueba sintaxis TypeScript, transformación para el navegador y creación del esquema. **Node elimina las anotaciones de tipos; no ejecuta el chequeo estático de `tsc`.** Las pruebas usan bases temporales/en memoria y no cambian los datos de tu aplicación. Las pruebas HTTP necesitan abrir puertos locales temporales.
+`typecheck` comprueba estrictamente los tipos de la interfaz React y los contratos compartidos. `check.ts` comprueba sintaxis del servidor y las pruebas, compila React/TSX y construye el esquema; no comprueba estáticamente todo el servidor. Las pruebas usan bases temporales/en memoria y no cambian los datos de tu aplicación. Las pruebas HTTP necesitan abrir puertos locales temporales.
 
 ## Datos y configuración
 
@@ -105,4 +108,4 @@ La documentación está en español para estudiar el ejemplo. No se presenta com
 - [Enunciado P4](../docs/enunciados/p4-enunciado.pdf) y [diapositivas 2026/27](../docs/enunciados/p4-diapositivas.pdf).
 - [Node: ejecución de TypeScript](https://nodejs.org/api/typescript.html), [SQLite](https://nodejs.org/api/sqlite.html), [criptografía](https://nodejs.org/api/crypto.html) y [pruebas](https://nodejs.org/api/test.html).
 
-Este prototipo utiliza los módulos incluidos en Node y recursos visuales dibujados con SVG/CSS. No carga tipografías, scripts, imágenes ni servicios externos.
+La interfaz utiliza React y React DOM; esbuild compila TSX y agrupa las dependencias al arrancar. El servidor utiliza los módulos incluidos en Node. Los recursos visuales son locales y no se cargan tipografías, scripts, imágenes ni servicios desde terceros. Consulta también [la integración de React en proyectos existentes](https://react.dev/learn/add-react-to-an-existing-project).

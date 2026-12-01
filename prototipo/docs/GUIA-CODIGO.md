@@ -5,7 +5,7 @@
 1. Arranca el servidor y entra como investigación UCO. Abre catálogo y crea una reserva para la balanza.
 2. Lee `src/model.ts`: identifica `User`, `Instrument`, `Booking` y `BookingInput`.
 3. Lee `public/index.html`: solo carga la hoja de estilo y el módulo de entrada.
-4. Busca `bookingDialog` y `bookingInput` en `public/app.ts`: observa cómo se construye el formulario y su petición.
+4. Busca `BookingFields`, `OperationDialog` y `bookingInput` en `public/dialogs.tsx`: observa el estado de las horas, el formulario y su petición.
 5. Busca `/api/bookings` en `src/server.ts`: sigue la identidad autenticada y el JSON recibido.
 6. Lee `createBooking` y `plan` en `src/system.ts`: enumera las reglas en orden.
 7. Lee `transaction` y la tabla `bookings`: localiza qué garantiza el código y qué garantiza SQL.
@@ -15,9 +15,11 @@
 
 | Quiero… | Empiezo en… | Verifico con… |
 | --- | --- | --- |
+| Cambiar la sesión o las peticiones | `public/app.tsx` | Acceso, cierre de sesión y errores |
+| Cambiar botones o componentes compartidos | `public/components.tsx` | Pantallas y estados del control |
 | Cambiar colores, espacios o móvil | `public/styles.css` | Navegador a 1440 y 390 px |
-| Cambiar el contenido de una pantalla | `public/views.ts` | La pantalla correspondiente |
-| Añadir un campo al formulario | `public/app.ts` | Formulario, petición y validación |
+| Cambiar el contenido de una pantalla | `public/pages.tsx` | La pantalla correspondiente |
+| Añadir un campo al formulario | `public/dialogs.tsx` | Formulario, petición y validación |
 | Cambiar el horario permitido | `src/time.ts` | Pruebas de reservas y límites |
 | Cambiar prioridad UCO | `src/system.ts`, método `plan` | Tres casos de más/igual/menos de siete días |
 | Añadir una operación | `src/system.ts`, después `server.ts` | Prueba de negocio y HTTP |
@@ -45,4 +47,6 @@ No avances el reloj dejando una sesión de ejemplo «en uso» si quieres que el 
 
 ## Qué conviene estudiar después
 
-Chequeo estático con `tsc` y tipos de Node; migraciones de base; autenticación institucional; adaptador real de correo; pruebas de concurrencia entre procesos; registro operativo; zonas horarias y calendarios laborales. Son ampliaciones identificadas, no funcionalidades que el prototipo afirme tener.
+Ampliar el chequeo estático al servidor con tipos de Node; migraciones de base; autenticación institucional; adaptador real de correo; pruebas de concurrencia entre procesos; registro operativo; zonas horarias y calendarios laborales. Son ampliaciones identificadas, no funcionalidades que el prototipo afirme tener.
+
+La interfaz ya utiliza React y dispone de chequeo estricto de tipos con `npm run typecheck`. Ejecuta `npm ci` al preparar una copia nueva y reinicia el servidor tras editar TSX. El CSS se vuelve a leer al recargar.

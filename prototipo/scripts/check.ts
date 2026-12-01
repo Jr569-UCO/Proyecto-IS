@@ -14,5 +14,5 @@ for (const folder of ['src', 'public', 'tests', 'scripts']) {
 }
 const app = createApplication({ databasePath: ':memory:' });
 app.db.close();
-console.log('Sintaxis válida en ' + checked + ' archivos TypeScript; esquema y aplicación construidos.');
-console.log('Node elimina tipos; esta comprobación no ejecuta el compilador TypeScript.');
+console.log('Sintaxis válida en ' + checked + ' archivos TypeScript; React/TSX compilado y esquema construido.');
+console.log('Para comprobar tipos de la interfaz: npm run typecheck.');

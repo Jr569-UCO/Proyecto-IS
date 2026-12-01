@@ -3,12 +3,27 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Prototipo educativo del SG-CICT en TypeScript, HTML y CSS, sin dependencias externas.",
-  "engines": { "node": ">=24.0.0" },
+  "description": "SG-CICT: interfaz React y TypeScript con servidor Node y SQLite.",
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "scripts": {
     "start": "node src/server.ts",
     "dev": "node --watch src/server.ts",
     "test": "node --test --test-isolation=none tests/*.test.ts",
-    "check": "node scripts/check.ts"
+    "check": "node scripts/check.ts",
+    "build": "node scripts/build.ts",
+    "typecheck": "tsc --noEmit",
+    "test:browser": "node --test --test-isolation=none scripts/browser-check.ts"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "7.0.2"
   }
 }
