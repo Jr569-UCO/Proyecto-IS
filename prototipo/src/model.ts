@@ -16,9 +16,8 @@ export interface Booking {
   purpose: string; actualStart: number | null; actualEnd: number | null;
   cancelledAt: number | null; billableCancellation: number; createdAt: number;
 }
-export interface BookingView extends Booking {
-  instrumentName: string; room: string; code: string; own: boolean;
-  userName?: string; company?: string; technicianName: string | null;
+export interface BookingView extends Omit<Booking, 'userId' | 'technicianId' | 'purpose'> {
+  instrumentName: string; room: string; code: string; own: boolean; assignedToMe: boolean;
 }
 export interface Incident {
   id: number; instrumentId: number; userId: number; description: string;

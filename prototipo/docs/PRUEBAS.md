@@ -4,7 +4,7 @@
 
 Verificación realizada el 1 de diciembre de 2026 con **Node 26.13.1**, SQLite incluido en Node y Firefox del entorno local.
 
-- **40 pruebas superadas** de sistema, HTTP y persistencia: 28 casos de reglas/acceso, tres casos de persistencia y actualización de correos y nueve resultados del recorrido HTTP (incluye el contenedor de sus ocho subpruebas).
+- **43 pruebas superadas** de sistema, HTTP y persistencia: 29 casos de reglas/acceso, tres casos de persistencia y actualización de correos y once resultados del recorrido HTTP (incluye el contenedor de sus diez subpruebas).
 - **Un recorrido adicional de navegador superado**, con operaciones reales desde los formularios y revisión a 1440 × 1080 y 390 × 844.
 - Comprobación de sintaxis y construcción: correcta. No se ha ejecutado el chequeo estático de `tsc`.
 - Reinicio de datos con copia: probado con una base temporal en `/tmp`; tras reiniciarla conserva las ocho cuentas de la semilla.
@@ -39,6 +39,7 @@ Se usa `--test-isolation=none` para que los resultados individuales sean visible
 | Sesión | Ocho horas transcurridas o logout | Token ya no válido |
 | Fecha | Verano/invierno de Madrid, 30 de febrero | Desfase correcto / fecha imposible rechazada |
 | Horario | 08–20; 07:59; fin antes de inicio | Aceptar / rechazar / rechazar |
+| Horas enteras | Inicio o fin con minutos distintos de `00` | Rechazo en disponibilidad y creación, también para mantenimiento y peticiones directas a la API |
 | Intervalos | Una termina cuando otra empieza | Compatibles |
 | UCO | Repetir una reserva UCO existente | Conflicto; se conserva la primera |
 | Prioridad | Externa a más de siete días | Desplazada, aviso y nueva reserva |
@@ -54,7 +55,7 @@ Se usa `--test-isolation=none` para que los resultados individuales sean visible
 | Uso real | Técnico ajeno, inicio anticipado o fin sin inicio | Denegado |
 | Informe | Sesión que cruza un cambio de mes | Solo cuenta la parte del mes seleccionado |
 | Cancelación e informe | Sesión cancelada tarde | Horas previstas separadas del uso real |
-| Privacidad | Solicitar estado como investigador | Sin identidad, entidad o motivo ajeno |
+| Privacidad | Consultar el catálogo desde cualquier perfil | Sin nombres, entidades, motivos ni identificadores personales; conserva las marcas de propiedad y asignación técnica |
 | Persistencia | Cerrar y reabrir la base | Reserva y sesión siguen presentes |
 | Correos | Abrir una base con las cuentas antiguas | Nuevos dominios, conservando cuentas, contraseñas, contratos, reservas y sesiones; actualización repetible |
 | Correos | El correo de destino ya pertenece a otra cuenta | Se revierte toda la actualización y se conservan las cuentas |
@@ -91,6 +92,9 @@ También comprueba que el documento móvil no desborde horizontalmente. Las tabl
 - [Catálogo](capturas/03-catalogo.png).
 - [Informe mensual](capturas/04-informes.png).
 - [Panel móvil](capturas/05-movil.png).
+- [Reserva con desplegables de horas](capturas/06-reserva.png).
+- [Reserva en móvil](capturas/07-reserva-movil.png).
+- [Catálogo de reservas anónimo](capturas/08-catalogo-reservas.png).
 
 Las capturas proceden de la base de prueba y sus operaciones; no son diseños simulados ni pantallas con datos de producción.
 
@@ -98,6 +102,7 @@ Las capturas proceden de la base de prueba y sus operaciones; no son diseños si
 
 | Hallazgo | Causa y corrección |
 | --- | --- |
+| El catálogo permitía identificar reservas con perfiles internos | La respuesta del servidor exceptuaba a administración, técnicos y contabilidad, y la tabla mostraba responsable y técnico. La consulta de reservas ahora selecciona solo datos anónimos para todos los perfiles; las acciones usan marcas booleanas. Verificado en dominio, HTTP y navegador. |
 | Una prueba de uso real no podía empezar una nueva sesión | La semilla mantenía una sesión anterior del mismo técnico en uso. La prueba cierra esa sesión antes de avanzar su reloj; se conserva la protección real del sistema. |
 | El documento desbordaba a 390 px | Un texto accesible posicionado dentro de la tabla tomaba una referencia fuera del contenedor desplazable. Se posicionó el contenedor para que el contenido permanezca dentro de su área. La prueba del ancho del documento verifica la corrección. |
 | Captura móvil tomada durante la transición del menú | El script espera a que el panel lateral quede fuera de pantalla antes de capturar. |

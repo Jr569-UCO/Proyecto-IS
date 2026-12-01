@@ -97,6 +97,6 @@ No se emplean React, Vite, npm ni bibliotecas de terceros para arrancar. Es una 
 
 ## Controles incluidos
 
-Contraseñas con scrypt y sal aleatoria; cookies `HttpOnly` y `SameSite=Strict`; sesiones con caducidad; validación del origen y token CSRF en cambios; consultas preparadas; límites de campos/cuerpo; escape de contenido; política CSP; recursos públicos en lista cerrada; anonimización de reservas ajenas para perfiles de investigación/consulta.
+Contraseñas con scrypt y sal aleatoria; cookies `HttpOnly` y `SameSite=Strict`; sesiones con caducidad; validación del origen y token CSRF en cambios; consultas preparadas; límites de campos/cuerpo; escape de contenido; política CSP; recursos públicos en lista cerrada; catálogo de reservas anónimo para todos los perfiles, con marcas de propiedad y asignación técnica calculadas en el servidor.
 
 Estos controles no equivalen a certificar seguridad de producción ni cumplimiento normativo. El prototipo utiliza HTTP en loopback y cuentas públicas ficticias.

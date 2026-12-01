@@ -48,6 +48,17 @@ test('Reservas: 08:00–20:00 es válido; se rechazan horario nocturno e interva
   assert.throws(() => f.system.createBooking(f.user(2),f.input(4,6,'07:59','10:00')), /horario permitido/);
   assert.throws(() => f.system.createBooking(f.user(2),f.input(4,6,'12:00','10:00')), /posterior/);
 });
+test('Reservas: inicio y fin deben ser horas enteras al consultar y reservar, también en mantenimiento', t => {
+  const f=fixture(t), before=f.db.prepare('SELECT COUNT(*) AS n FROM bookings').get()!.n;
+  for (const [start,end] of [['09:12','10:10'],['09:12','10:00'],['09:00','10:10']]) {
+    for (const [actor,kind] of [[f.user(2),'experimento'],[f.user(4),'mantenimiento']] as const) {
+      const input={...f.input(4,6,start,end),kind};
+      assert.throws(()=>f.system.availability(actor,input),/horas enteras/);
+      assert.throws(()=>f.system.createBooking(actor,input),/horas enteras/);
+    }
+  }
+  assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM bookings').get()!.n,before);
+});
 test('Reservas: se rechazan pasado, cambio de día y fechas fuera del contrato', t => {
   const f=fixture(t);
   assert.throws(() => f.system.createBooking(f.user(2),f.input(4,-1)), /futuro/);
@@ -159,11 +170,21 @@ test('Permisos: consulta no reserva; investigación no ve informes ni crea cuent
   assert.throws(() => f.system.report(f.user(2),'2026-11'), /permiso/);
   assert.throws(() => f.system.createExternal(f.user(2),{}), /permiso/);
 });
-test('Privacidad: reserva ajena sin identidad, entidad, motivo ni lista de usuarios', t => {
-  const f=fixture(t), state=f.system.snapshot(f.user(2)), external=state.bookings.find(b => b.id===2)!;
-  assert.equal(external.userId,0); assert.equal(external.userName,undefined); assert.equal(external.company,undefined);
-  assert.equal(external.purpose,''); assert.equal(state.users.length,0);
-  assert.equal(JSON.stringify(state).includes('passwordHash'),false);
+test('Privacidad: catálogo de reservas sin identidades para ningún perfil, conservando permisos propios', t => {
+  const f=fixture(t);
+  for (const id of [1,2,3,4,5,6,7]) {
+    const state=f.system.snapshot(f.user(id));
+    assert.ok(state.bookings.length>0);
+    for (const booking of state.bookings) {
+      for (const field of ['userId','userName','company','purpose','technicianId','technicianName']) {
+        assert.equal(field in booking,false,'El perfil '+state.user.role+' recibe '+field+' en una reserva');
+      }
+      assert.equal(booking.own,f.booking(booking.id).userId===id);
+      assert.equal(booking.assignedToMe,f.booking(booking.id).technicianId===id);
+    }
+    if (id!==1) assert.equal(state.users.length,0);
+    assert.equal(JSON.stringify(state).includes('passwordHash'),false);
+  }
 });
 test('Usuarios: alta externa utilizable y cambio de contrato que invalida sesiones', t => {
   const f=fixture(t), id=f.system.createExternal(f.user(1),{name:'Persona de prueba',email:'persona@emailex.es',company:'Laboratorio de prueba',password:'UnaClaveLarga2026!',contractStart:'2026-11-01',contractEnd:'2027-11-01'});

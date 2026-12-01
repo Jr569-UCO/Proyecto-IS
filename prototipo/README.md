@@ -40,11 +40,12 @@ Para acceder, escribe el correo y la contraseña en el formulario de inicio de s
 
 ## Vista del resultado
 
-[Panel de escritorio](docs/capturas/02-panel.png) · [Catálogo](docs/capturas/03-catalogo.png) · [Vista móvil](docs/capturas/05-movil.png)
+[Panel de escritorio](docs/capturas/02-panel.png) · [Catálogo](docs/capturas/03-catalogo.png) · [Vista móvil](docs/capturas/05-movil.png) · [Reserva por horas](docs/capturas/06-reserva.png) · [Reserva en móvil](docs/capturas/07-reserva-movil.png) · [Catálogo de reservas](docs/capturas/08-catalogo-reservas.png)
 
 ## Qué puedes hacer
 
 - Consultar el catálogo, buscar por técnica/nombre/código y ver la ocupación.
+- Consultar el **Catálogo de reservas** sin identificar a quienes han reservado, con filtros de estado y reservas propias.
 - Crear reservas de 08:00 a 20:00, con asignación automática de técnico.
 - Verificar disponibilidad antes de reservar. El servidor vuelve a comprobarla al confirmar.
 - Aplicar prioridad UCO sobre reservas externas a más de siete días.

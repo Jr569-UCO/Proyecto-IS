@@ -358,6 +358,13 @@ dialog::backdrop { background: #153c315e; backdrop-filter: blur(4px); }
 .dialog-heading p { font-size: 11px; color: #94a57d; line-height: 1.8; }
 .dialog-heading > .icon-button { margin-top: -10px; margin-right: -10px; }
 .form-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.time-select { position: relative; }
+.time-select > .icon { position: absolute; top: 50%; left: 14px; width: 18px; height: 18px; transform: translateY(-50%); color: #638369; pointer-events: none; }
+.time-select select { appearance: none; min-height: 52px; padding: 12px 40px; background: #f5f9f2; border-color: #d7e4d3; color: var(--forest); font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; cursor: pointer; }
+.time-select select:hover { background: #eef5e9; border-color: #98b690; }
+.time-select select:focus { background: #fff; }
+.time-select select option { background: #fff; color: var(--text); }
+.time-select > .time-select-chevron { left: auto; right: 12px; width: 15px; height: 15px; transform: translateY(-50%) rotate(90deg); }
 .dialog-actions { display: flex; align-items: center; justify-content: end; gap: 10px; margin-top: 24px; padding-top: 20px; border-top: 1px solid #edf1e5; }
 .form-hint { display: flex; align-items: start; gap: 9px; font-size: 10px; color: #98a982; background: #f5f8ef; padding: 12px; border-radius: 8px; margin: 17px 0; line-height: 1.8; }
 .form-hint .icon { width: 15px; height: 15px; margin-top: 2px; }

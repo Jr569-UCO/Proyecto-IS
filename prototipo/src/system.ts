@@ -227,13 +227,12 @@ export class CictSystem {
   snapshot(actor: User): Snapshot {
     assertAccess(actor, this.now());
     const staff = STAFF.includes(actor.role);
-    const bookings = this.db.prepare('SELECT b.*, i.name AS instrumentName, i.room, i.code, u.name AS userName, u.company, t.name AS technicianName FROM bookings b JOIN instruments i ON i.id=b.instrumentId JOIN users u ON u.id=b.userId LEFT JOIN users t ON t.id=b.technicianId ORDER BY b.startsAt DESC').all() as unknown as BookingView[];
-    const safeBookings = bookings.map(b => {
-      const own = b.userId === actor.id;
-      if (staff || own) return { ...b, own };
-      const { userName, company, ...safe } = b;
-      return { ...safe, userId: 0, purpose: '', own };
-    });
+    const bookings = this.db.prepare(`SELECT b.id, b.instrumentId, b.startsAt, b.endsAt, b.status, b.kind,
+      b.actualStart, b.actualEnd, b.cancelledAt, b.billableCancellation, b.createdAt,
+      i.name AS instrumentName, i.room, i.code, b.userId = ? AS own, b.technicianId = ? AS assignedToMe
+      FROM bookings b JOIN instruments i ON i.id = b.instrumentId ORDER BY b.startsAt DESC`)
+      .all(actor.id, actor.id) as unknown as BookingView[];
+    const safeBookings = bookings.map(b => ({ ...b, own: Boolean(b.own), assignedToMe: Boolean(b.assignedToMe) }));
     const incidents = this.db.prepare('SELECT n.*, i.name AS instrumentName, i.code FROM incidents n JOIN instruments i ON i.id=n.instrumentId ORDER BY n.createdAt DESC').all() as unknown as Incident[];
     return { user: actor, instruments: this.db.prepare('SELECT * FROM instruments ORDER BY id').all() as unknown as Instrument[],
       bookings: safeBookings, incidents: incidents.map(n => ({ ...n, userId: staff || n.userId === actor.id ? n.userId : 0 })),

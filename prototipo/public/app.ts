@@ -84,15 +84,21 @@ function openDialog(title: string, subtitle: string, content: string): void {
   modal.showModal();
 }
 const formEnd = (label: string) => `<p class="form-error" id="dialog-error" role="alert"></p><div class="dialog-actions"><button class="button secondary" type="button" data-action="close-dialog">Volver</button><button class="button primary" type="submit">${e(label)} ${icon('arrow')}</button></div></form>`;
+function hourOptions(first: number, last: number, selected: string): string {
+  return Array.from({ length: last - first + 1 }, (_, index) => {
+    const value = String(first + index).padStart(2, '0') + ':00';
+    return `<option value="${value}"${value === selected ? ' selected' : ''}>${value}</option>`;
+  }).join('');
+}
 function bookingDialog(id?: number, maintenance = false): void {
   if (!snapshot) return;
   const items = snapshot.instruments, tomorrow = dateKey(snapshot.now + 86_400_000);
   const selected = id ?? items.find(i => i.state === 'disponible')?.id ?? items[0].id;
   openDialog(maintenance ? 'Programar un mantenimiento' : 'Un espacio para tu experimento', maintenance ? 'Las citas existentes se conservan. Elige una franja libre.' : 'Selecciona instrumento y horario; nosotros comprobamos los recursos.', `
     <form id="operation-form" data-operation="booking"><input name="kind" type="hidden" value="${maintenance ? 'mantenimiento' : 'experimento'}"><label for="instrumentId">Instrumento</label><select id="instrumentId" name="instrumentId" required>${items.map(i => `<option value="${i.id}" ${i.id === selected ? 'selected' : ''} ${i.state === 'averiado' && !maintenance ? 'disabled' : ''}>${e(i.name)} · ${e(i.code)}${i.state === 'averiado' ? ' · Averiado' : ''}</option>`).join('')}</select>
-    <label for="booking-date">Día del experimento</label><input id="booking-date" name="date" type="date" min="${dateKey(snapshot.now)}" value="${tomorrow}" required><div class="form-columns"><div><label for="start-time">Hora de inicio</label><input id="start-time" name="start" type="time" min="08:00" max="19:59" value="10:00" required></div><div><label for="end-time">Hora de fin</label><input id="end-time" name="end" type="time" min="08:01" max="20:00" value="11:00" required></div></div>
+    <label for="booking-date">${maintenance ? 'Día del mantenimiento' : 'Día del experimento'}</label><input id="booking-date" name="date" type="date" min="${dateKey(snapshot.now)}" value="${tomorrow}" required><div class="form-columns"><div><label for="start-time">Hora de inicio</label><div class="time-select">${icon('clock')}<select id="start-time" name="start" required aria-describedby="booking-hours">${hourOptions(8, 19, '10:00')}</select>${icon('chevron', 'time-select-chevron')}</div></div><div><label for="end-time">Hora de fin</label><div class="time-select">${icon('clock')}<select id="end-time" name="end" required aria-describedby="booking-hours">${hourOptions(11, 20, '11:00')}</select>${icon('chevron', 'time-select-chevron')}</div></div></div>
     <label for="purpose">${maintenance ? 'Trabajo previsto' : 'Motivo de la reserva'}</label><textarea id="purpose" name="purpose" minlength="5" maxlength="300" rows="3" placeholder="Cuéntanos brevemente qué necesitas realizar…" required></textarea>
-    <div class="form-hint">${icon('clock')}Horario de 08:00 a 20:00 · Europe/Madrid. ${maintenance ? 'El mantenimiento ocupa también al técnico.' : 'El técnico se asigna automáticamente cuando es necesario.'}</div><button class="button secondary full" type="button" data-action="availability">${icon('search')}Comprobar disponibilidad</button><div id="availability-result" role="status"></div>${formEnd(maintenance ? 'Programar mantenimiento' : 'Confirmar reserva')}`);
+    <div class="form-hint" id="booking-hours">${icon('clock')}Horas enteras de 08:00 a 20:00 · Formato de 24 horas · Europe/Madrid. ${maintenance ? 'El mantenimiento ocupa también al técnico.' : 'El técnico se asigna automáticamente cuando es necesario.'}</div><button class="button secondary full" type="button" data-action="availability">${icon('search')}Comprobar disponibilidad</button><div id="availability-result" role="status"></div>${formEnd(maintenance ? 'Programar mantenimiento' : 'Confirmar reserva')}`);
 }
 function incidentDialog(): void {
   if (!snapshot) return;
@@ -207,8 +213,14 @@ document.addEventListener('submit', async event => {
 });
 
 document.addEventListener('input', event => {
-  const input = event.target as HTMLInputElement;
+  const input = event.target as HTMLInputElement | HTMLSelectElement;
   if (input.dataset.filter === 'search') { filters.search = input.value; renderPage(true); }
+  if (input.id === 'start-time') {
+    const end = document.querySelector<HTMLSelectElement>('#end-time')!;
+    const first = Number(input.value.slice(0, 2)) + 1;
+    const selected = end.value > input.value ? end.value : String(first).padStart(2, '0') + ':00';
+    end.innerHTML = hourOptions(first, 20, selected);
+  }
   if (modal.open && input.closest('#operation-form')) {
     const result = document.querySelector('#availability-result');
     if (result) { result.textContent = ''; result.className = ''; }

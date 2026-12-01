@@ -2,7 +2,7 @@
 
 - **SG-CICT_Manual_completo_de_construccion.pdf**: libro maquetado con índice enlazado, guía por archivo y código íntegro numerado.
 - **SG-CICT_Manual_completo_de_construccion.html**: la misma explicación y los listados seleccionables, sin numeración añadida al texto del código.
-- **SG-CICT_fuentes_de_referencia.zip**: instantánea de los 32 archivos de texto de la aplicación y sus cinco capturas. No contiene bases de datos, sesiones ni copias.
+- **SG-CICT_fuentes_de_referencia.zip**: instantánea de los 32 archivos de texto de la aplicación y sus ocho capturas. No contiene bases de datos, sesiones ni copias.
 - **manifest.json**: inventario, SHA-256, paginación e información de comprobación del documento.
 
 Empieza por el capítulo «Cómo utilizar este libro» y trabaja en una carpeta de aprendizaje independiente. El código del anexo corresponde a los archivos del prototipo en el momento de generar el manual. Si los cambias después, conserva el ZIP como referencia de esta edición.

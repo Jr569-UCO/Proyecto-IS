@@ -45,6 +45,9 @@ export function validateSlot(startsAt: string, endsAt: string, now: number): [nu
       || startsAt.slice(11) < '08:00' || endsAt.slice(11) > '20:00') {
     throw new DomainError('El horario permitido es de 08:00 a 20:00 en un mismo día.');
   }
+  if (!startsAt.endsWith(':00') || !endsAt.endsWith(':00')) {
+    throw new DomainError('Selecciona horas enteras, por ejemplo, de 09:00 a 10:00.');
+  }
   return [start, end];
 }
 

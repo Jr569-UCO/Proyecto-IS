@@ -8,7 +8,7 @@ Fuente: `docs/entregas/P2_equipo204.pdf` del repositorio. «Implementado» se re
 | RF-02 | **Simulado**: cuenta UCO local; integración Moodle pendiente | `auth.ts`, `seed.ts` |
 | RF-03 | Alta externa por administración | `system.ts`, usuarios |
 | RF-04 | Catálogo, ocupación y consulta de disponibilidad | `snapshot`, `availability` |
-| RF-05 | Reservas ajenas anonimizadas para investigación/consulta | `snapshot` |
+| RF-05 | Catálogo de reservas anónimo para todos los perfiles (HU6) | `snapshot` |
 | RF-06 | Reserva de instrumento e intervalo | `createBooking` |
 | RF-07 | Experimentos entre 08:00 y 20:00 de Madrid | `validateSlot` |
 | RF-08 | Sin máximo artificial de reservas por persona | `createBooking` |

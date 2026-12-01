@@ -22,7 +22,8 @@ test('Persistencia: reserva y sesión sobreviven al cierre y reapertura de SQLit
     seedDatabase(second,now());
     assert.equal(second.prepare('SELECT COUNT(*) AS n FROM users').get()!.n,8);
     assert.equal(new Auth(second,now).session(session.token).user.id,2);
-    assert.equal(new CictSystem(second,now).snapshot(session.user).bookings.find(b=>b.id===id)?.purpose,'Comprobación de persistencia entre arranques');
+    assert.equal(second.prepare('SELECT purpose FROM bookings WHERE id=?').get(id)!.purpose,'Comprobación de persistencia entre arranques');
+    assert.equal(new CictSystem(second,now).snapshot(session.user).bookings.find(b=>b.id===id)?.own,true);
   } finally { second.close(); }
 });
 

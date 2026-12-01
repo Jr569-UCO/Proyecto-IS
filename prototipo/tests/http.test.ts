@@ -35,6 +35,26 @@ test('HTTP: sesión, formularios, permisos, recursos y exportación', async t =>
     assert.equal((await call('/api/bookings',payload)).status,201);
     assert.equal((await call('/api/bookings',payload)).status,409);
   });
+  await t.test('La API rechaza minutos en disponibilidad y reservas de experimento o mantenimiento',async()=>{
+    const before=(await(await call('/api/state')).json()).bookings.length;
+    for (const kind of ['experimento','mantenimiento']) {
+      for (const path of ['/api/availability','/api/bookings']) {
+        const response=await call(path,{instrumentId:4,kind,startsAt:'2026-11-30T09:12',endsAt:'2026-11-30T10:10',purpose:'Intento de reserva con minutos'});
+        assert.equal(response.status,400);
+        assert.match((await response.json()).error,/horas enteras/);
+      }
+    }
+    assert.equal((await(await call('/api/state')).json()).bookings.length,before);
+  });
+  await t.test('El catálogo recibido por administración omite identidades y conserva las marcas de permisos',async()=>{
+    const state=await(await call('/api/state')).json();
+    assert.ok(state.bookings.length>0);
+    for (const booking of state.bookings) {
+      for (const field of ['userId','userName','company','purpose','technicianId','technicianName']) assert.equal(field in booking,false);
+      assert.equal(typeof booking.own,'boolean');
+      assert.equal(typeof booking.assignedToMe,'boolean');
+    }
+  });
   await t.test('Errores de validación son 400, no fallos internos',async()=>{
     assert.equal((await call('/api/bookings',{})).status,400);
     assert.equal((await call('/api/incidents',{instrumentId:4})).status,400);

@@ -12,6 +12,7 @@ Este documento diferencia las reglas de vuestra P2 de las decisiones adoptadas p
 | Exactamente siete días, P-02 | La reserva externa queda protegida | Solo se desplaza cuando faltan estrictamente más de 168 horas |
 | Prioridad, P-03 | UCO desplaza únicamente experimentos externos futuros confirmados | Nunca desplaza UCO, mantenimiento ni uso iniciado |
 | Intervalos | `[inicio, fin)` | Las franjas consecutivas son compatibles |
+| Horas de reserva | Inicio y fin en horas enteras, dentro de 08:00–20:00 | Desplegables en formato de 24 horas; el fin ofrece horas posteriores al inicio. La API rechaza minutos distintos de `00`; el uso real mantiene la precisión del reloj |
 | Antelación de cancelación | Al menos 24 horas es gratis | A 23 h 59 min se registra duración prevista facturable |
 | Contrato | Debe estar vigente al acceder y cubrir el fin de la nueva reserva | Fin del contrato inclusivo hasta 23:59:59.999 del día indicado |
 | Sala, P-04 | Se reserva el instrumento | Se permite compartir sala usando equipos distintos |
@@ -25,7 +26,7 @@ Este documento diferencia las reglas de vuestra P2 de las decisiones adoptadas p
 | Informes | Solo usos finalizados; recorte al mes en Madrid; horas separadas | Las cancelaciones tardías pertenecen al mes de la sesión prevista |
 | Tarifas, P-01/P-05 | No se asignan importes ni se cobran pagos | Se exportan horas para el proceso contable |
 | Consulta, P-07 | Lectura del catálogo, ocupación, incidencias y contacto | No crea reservas ni modifica recursos |
-| Privacidad | Investigación/consulta no recibe identidad, entidad ni motivo de reserva ajena | Administración, técnicos y contabilidad conservan acceso operativo |
+| Privacidad, HU6/RF-05 | Catálogo de reservas anónimo para todos los perfiles | No incluye nombres, motivos, entidades ni identificadores personales; `own` y `assignedToMe` conservan las acciones permitidas. La gestión de cuentas y los informes tienen accesos específicos |
 | Registro | Solo administración crea cuentas externas | No hay autorregistro público ni recuperación de contraseña |
 | Contacto | Dirección ficticia con dominio `.invalid` | Debe sustituirse por el contacto oficial |
 | Idioma | Español para estudiar el ejemplo | Revisar idioma de la entrega final; la P2 menciona documentación en inglés |
