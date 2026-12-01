@@ -69,6 +69,10 @@ export function createApplication(options: { databasePath?: string; now?: () => 
         res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'no-cache' });
         return res.end(readFileSync(resolve(ROOT, 'public/styles.css')));
       }
+      if (method === 'GET' && pathname === '/assets/uco-logo.png') {
+        res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-cache' });
+        return res.end(readFileSync(resolve(ROOT, 'public/images/uco-logo.png')));
+      }
       if (method === 'GET' && pathname === '/favicon.svg') {
         res.writeHead(200, { 'Content-Type': 'image/svg+xml' });
         return res.end(readFileSync(resolve(ROOT, 'public/favicon.svg')));

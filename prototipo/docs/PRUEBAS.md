@@ -61,7 +61,8 @@ Se usa `--test-isolation=none` para que los resultados individuales sean visible
 | Correos | El correo de destino ya pertenece a otra cuenta | Se revierte toda la actualización y se conservan las cuentas |
 | HTTP | CSRF incorrecto u origen diferente | 403 |
 | HTTP | JSON sin campos obligatorios | 400, sin excepción interna expuesta |
-| Archivos | Solicitar `src/` o SQLite | 404 |
+| Archivos | Solicitar `src/`, SQLite o las capturas de referencia | 404 |
+| Identidad | Solicitar el logotipo UCO | PNG válido, disponible en acceso y navegación |
 | CSV | Exportar mes con consumo | Descarga con cabecera y filas esperadas |
 
 ## Revisión del navegador

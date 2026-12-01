@@ -55,9 +55,11 @@ test('Navegador: acceso, pantallas, formularios, permisos y móvil', async t => 
   };
   await send('browsingContext.setViewport', { context, viewport: { width: 1440, height: 1080 }, devicePixelRatio: 1 });
   await send('browsingContext.navigate', { context, url: 'http://127.0.0.1:' + address.port, wait: 'complete' });
-  await wait('!!document.querySelector("#login-form")'); await capture('01-acceso');
+  await wait('!!document.querySelector("#login-form")');
+  await wait('document.querySelector(".login-brand img")?.naturalWidth > 0'); await capture('01-acceso');
   await fill('#email', 'admin@uco.es'); await fill('#password', 'Demo2026!');
-  await click('#login-form button[type="submit"]'); await wait('!!document.querySelector(".workspace")'); await capture('02-panel');
+  await click('#login-form button[type="submit"]'); await wait('!!document.querySelector(".workspace")');
+  await wait('document.querySelector(".sidebar .brand img")?.naturalWidth > 0'); await capture('02-panel');
   assert.equal(await evaluate('document.querySelectorAll(".stat-card").length'), 4);
   await go('catalog'); await wait('document.querySelectorAll(".instrument-card").length===6');
   await fill('#catalog-search', 'balanza'); assert.equal(await evaluate('document.querySelectorAll(".instrument-card").length'), 1);
@@ -125,6 +127,7 @@ test('Navegador: acceso, pantallas, formularios, permisos y móvil', async t => 
   await capture('07-reserva-movil'); await click('[data-action="close-dialog"]');
   await click('[data-action="menu"]'); assert.ok(await evaluate('document.querySelector(".workspace").classList.contains("sidebar-open")'));
   await click('[data-action="logout"]'); await wait('!!document.querySelector("#login-form")');
+  assert.ok(await evaluate('document.documentElement.scrollWidth<=innerWidth'), 'El acceso móvil no debe desbordarse horizontalmente.');
   await fill('#email', 'uco@uco.es'); await fill('#password', 'Demo2026!');
   await click('#login-form button[type="submit"]'); await wait('!!document.querySelector(".workspace")');
   assert.equal(await evaluate('document.querySelector(' + JSON.stringify('nav a[href="#users"]') + ')===null'), true);

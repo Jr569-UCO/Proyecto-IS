@@ -76,6 +76,10 @@ No se permite elegir otro perfil al crear una cuenta externa. La contraseña se 
 
 Los errores tienen forma `{ "error": "Mensaje legible" }`. El formulario conserva su contenido y muestra ese mensaje.
 
+## Recursos de identidad
+
+`GET /assets/uco-logo.png` sirve el logotipo local de `public/images/uco-logo.png` como `image/png`, sin autenticación. Las capturas de referencia de `assets/` se usan para orientar el diseño y no se sirven como recursos de la aplicación.
+
 ## Privacidad del estado
 
 Las reservas de `GET /api/state` son anónimas para todos los perfiles, incluida administración. Omiten nombres, entidades, motivos e identificadores de usuarios y técnicos (`userId`, `technicianId`, `userName`, `technicianName`, `company` y `purpose`). Las marcas booleanas `own` y `assignedToMe` permiten mostrar las acciones autorizadas sin identificar a otras personas. El listado de cuentas se entrega solo a administración; los informes contables mantienen su acceso específico. Los avisos son siempre los del destinatario autenticado y nunca se incluyen resúmenes de contraseñas.

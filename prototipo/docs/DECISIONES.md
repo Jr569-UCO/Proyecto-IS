@@ -4,6 +4,7 @@ Este documento diferencia las reglas de vuestra P2 de las decisiones adoptadas p
 
 | Tema | Decisión del prototipo | Implicación |
 | --- | --- | --- |
+| Estética | Referencias locales de Moodle UCO: malva, ocre, fondos gris claro y tarjetas blancas cálidas | Barra superior morada; botones y filtros con bordes de 2 px, radio común de 12 px y sombras. Logotipo UCO servido localmente, acceso con tarjeta central y dibujo arquitectónico decorativo |
 | Tecnología | TypeScript, HTML, CSS y módulos incluidos en Node | Sigue la petición de este chat; no ejemplifica Eclipse/CUTE/C++ |
 | Datos | SQLite local con semilla relativa al primer arranque | Persiste; las fechas no se desplazan automáticamente cada día |
 | Moodle, RF-02 | Cuentas UCO locales de demostración | Integración institucional pendiente |

@@ -40,6 +40,8 @@ Para acceder, escribe el correo y la contraseña en el formulario de inicio de s
 
 ## Vista del resultado
 
+Estética inspirada en las capturas aportadas de Moodle UCO: fondos gris claro, tarjetas blancas cálidas y barra superior en morado malva **#684D70**. Los botones y filtros comparten esquinas redondeadas, bordes visibles y sombras; las acciones principales conservan el dorado. El acceso utiliza el logotipo UCO suministrado y un motivo arquitectónico decorativo.
+
 [Panel de escritorio](docs/capturas/02-panel.png) · [Catálogo](docs/capturas/03-catalogo.png) · [Vista móvil](docs/capturas/05-movil.png) · [Reserva por horas](docs/capturas/06-reserva.png) · [Reserva en móvil](docs/capturas/07-reserva-movil.png) · [Catálogo de reservas](docs/capturas/08-catalogo-reservas.png)
 
 ## Qué puedes hacer

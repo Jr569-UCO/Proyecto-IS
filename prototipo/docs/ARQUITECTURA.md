@@ -24,6 +24,7 @@ prototipo/
 │   ├── app.ts             Estado de interfaz, peticiones, diálogos y eventos
 │   ├── views.ts           Construcción del HTML de cada pantalla
 │   ├── ui.ts              Iconos, formatos y escape de datos
+│   ├── images/uco-logo.png Logotipo UCO suministrado, utilizado en la identidad
 │   └── favicon.svg        Identidad visual local
 ├── src/
 │   ├── server.ts          Arranque, HTTP, recursos públicos y exportación
