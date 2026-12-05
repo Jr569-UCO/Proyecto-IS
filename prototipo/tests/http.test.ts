@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { request } from 'node:http';
+import { setTimeout } from 'node:timers/promises';
 import { createApplication } from '../src/server.ts';
-import { parseLocalDateTime } from '../src/time.ts';
+import { HOUR, parseLocalDateTime } from '../src/time.ts';
 
 test('HTTP: sesión, formularios, permisos, recursos y exportación', async t => {
   const app=createApplication({databasePath:':memory:',now:()=>parseLocalDateTime('2026-11-24T09:00')});
@@ -59,6 +61,40 @@ test('HTTP: sesión, formularios, permisos, recursos y exportación', async t =>
     assert.equal((await call('/api/incidents',{instrumentId:4})).status,400);
     assert.equal((await call('/api/reports?month=incorrecto')).status,400);
   });
+  await t.test('Los formularios conservan UTF-8 cuando los caracteres llegan entre fragmentos',async()=>{
+    const description='Máquina con señal extraña 🔬 durante el ensayo';
+    const payload=Buffer.from(JSON.stringify({instrumentId:4,description}));
+    const cuts=['á','ñ','🔬'].map(character=>payload.indexOf(Buffer.from(character))+1).sort((a,b)=>a-b);
+    const result=await new Promise<{status:number;body:string}>((resolve,reject)=>{
+      const req=request(base+'/api/incidents',{method:'POST',headers:{'Content-Type':'application/json',Cookie:cookie,'X-CSRF-Token':csrf}},res=>{
+        let body=''; res.setEncoding('utf8'); res.on('data',chunk=>body+=chunk);
+        res.on('end',()=>resolve({status:res.statusCode!,body})); res.on('error',reject);
+      });
+      req.on('error',reject);
+      void (async()=>{
+        let start=0;
+        for (const end of cuts) { req.write(payload.subarray(start,end)); start=end; await setTimeout(20); }
+        req.end(payload.subarray(start));
+      })().catch(reject);
+    });
+    assert.equal(result.status,201);
+    const id=JSON.parse(result.body).id;
+    const state=await(await call('/api/state')).json();
+    assert.equal(state.incidents.find((incident:{id:number})=>incident.id===id)?.description,description);
+  });
+  await t.test('El lector JSON mantiene errores de formato y limita el cuerpo a 16384 bytes reales',async()=>{
+    const send=(body:string,contentType='application/json')=>fetch(base+'/api/notifications/read',{
+      method:'POST',headers:{Cookie:cookie,'Content-Type':contentType,'X-CSRF-Token':csrf},body,
+    });
+    assert.equal((await send('{}','text/plain')).status,415);
+    assert.equal((await send('{')).status,400);
+    assert.equal((await send('[]')).status,400);
+    const json=JSON.stringify({padding:'é'.repeat(8000)});
+    const atLimit=json+' '.repeat(16_384-Buffer.byteLength(json));
+    assert.equal(Buffer.byteLength(atLimit),16_384);
+    assert.equal((await send(atLimit)).status,200);
+    assert.equal((await send(atLimit+' ')).status,413);
+  });
   await t.test('CSV descargable; código y base de datos no son públicos',async()=>{
     const csv=await call('/api/reports.csv?month=2026-11'); assert.equal(csv.status,200);
     assert.match(csv.headers.get('content-disposition')!,/consumo-2026-11.csv/);
@@ -77,4 +113,49 @@ test('HTTP: sesión, formularios, permisos, recursos y exportación', async t =>
   await t.test('Logout invalida la sesión',async()=>{
     assert.equal((await call('/api/logout',{})).status,200); assert.equal((await call('/api/state')).status,401);
   });
+});
+
+test('HTTP: cerrar sesión sigue disponible al perder acceso a la cuenta', async t => {
+  for (const reason of ['contrato vencido', 'cuenta desactivada']) {
+    await t.test(reason, async t => {
+      let now = parseLocalDateTime('2026-11-24T09:00');
+      const app = createApplication({ databasePath: ':memory:', now: () => now });
+      app.db.prepare('UPDATE users SET contractEnd = ? WHERE id = 3').run(now + HOUR);
+      await new Promise<void>((resolve, reject) => { app.server.once('error', reject); app.server.listen(0, '127.0.0.1', resolve); });
+      t.after(() => new Promise<void>(resolve => app.server.close(() => resolve())));
+      const base = 'http://127.0.0.1:' + (app.server.address() as { port: number }).port;
+      const login = await fetch(base + '/api/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'externa@emailex.es', password: 'Demo2026!' }),
+      });
+      assert.equal(login.status, 200);
+      const cookie = login.headers.get('set-cookie')!.split(';')[0];
+      const { csrf } = await login.json();
+      const post = (path: string, headers: Record<string, string> = {}) => fetch(base + path, {
+        method: 'POST', headers: { Cookie: cookie, 'Content-Type': 'application/json', 'X-CSRF-Token': csrf, ...headers }, body: '{}',
+      });
+      if (reason === 'cuenta desactivada') app.db.prepare('UPDATE users SET active = 0 WHERE id = 3').run();
+      else now += 2 * HOUR;
+      const state = () => fetch(base + '/api/state', { headers: { Cookie: cookie } });
+      assert.equal((await state()).status, 403);
+      assert.equal((await post('/api/notifications/read')).status, 403);
+      assert.throws(() => app.auth.session(cookie.slice('cict_session='.length)), /contrato no está vigente|cuenta está desactivada/);
+      assert.equal((await post('/api/logout', { 'X-CSRF-Token': 'incorrecto' })).status, 403);
+      assert.equal((await post('/api/logout', { Origin: 'https://otro.example.invalid' })).status, 403);
+      assert.equal((app.db.prepare('SELECT COUNT(*) AS count FROM sessions').get() as { count: number }).count, 1);
+      const logout = await post('/api/logout');
+      assert.equal(logout.status, 200);
+      assert.match(logout.headers.get('set-cookie')!, /^cict_session=; HttpOnly; SameSite=Strict; Path=\/; Max-Age=0$/);
+      assert.equal((await state()).status, 401);
+      assert.equal((await post('/api/logout')).status, 401);
+      assert.equal((app.db.prepare('SELECT COUNT(*) AS count FROM sessions').get() as { count: number }).count, 0);
+      const nextLogin = await fetch(base + '/api/login', {
+        method: 'POST', headers: { Cookie: cookie, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'admin@uco.es', password: 'Demo2026!' }),
+      });
+      assert.equal(nextLogin.status, 200);
+      const nextCookie = nextLogin.headers.get('set-cookie')!.split(';')[0];
+      assert.equal((await fetch(base + '/api/state', { headers: { Cookie: nextCookie } })).status, 200);
+    });
+  }
 });

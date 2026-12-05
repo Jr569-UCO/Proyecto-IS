@@ -4,7 +4,7 @@ import type { BookingInput } from "../src/model.ts";
 import type { Api } from "./context.ts";
 import { useApp } from "./context.ts";
 import { Button, Icon } from "./components.tsx";
-import { date, dateKey, hours, time } from "./ui.ts";
+import { calendarDay, date, dateKey, hours, time } from "./ui.ts";
 
 export interface DialogSelection {
   operation: string;
@@ -119,7 +119,7 @@ function BookingFields({
         name="date"
         type="date"
         min={dateKey(s.now)}
-        defaultValue={dateKey(s.now + 86_400_000)}
+        defaultValue={dateKey(calendarDay(s.now, 1))}
         required
       />
       <div className="form-columns">

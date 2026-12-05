@@ -57,7 +57,7 @@ function Login({
     }
   };
   return (
-    <main className="login-layout" id="main">
+    <main className="login-layout" id="main" tabIndex={-1}>
       <LoginBackdrop />
       <section className="login-panel" aria-labelledby="login-title">
         <Brand login />
@@ -109,6 +109,7 @@ function Login({
 }
 function App() {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null),
+    [now, setNow] = useState(0),
     [booting, setBooting] = useState(true),
     [page, setPage] = useState<Page>(currentPage);
   const [filters, setFilters] = useState<Filters>({
@@ -133,7 +134,14 @@ function App() {
   } | null>(null);
   const csrf = useRef(""),
     generation = useRef(0),
-    noticeSequence = useRef(0);
+    noticeSequence = useRef(0),
+    mounted = useRef(true),
+    requests = useRef(new Set<AbortController>()),
+    clock = useRef<{ server: number; local: number } | null>(null),
+    refreshWork = useRef<{
+      promise: Promise<void>;
+      repeat: boolean;
+    } | null>(null);
   const notify = useCallback(
     (message: string, error = false) =>
       setNotice({ message, error, sequence: ++noticeSequence.current }),
@@ -141,8 +149,10 @@ function App() {
   );
   const api: Api = useCallback(
     async <T,>(path: string, body?: unknown): Promise<T> => {
-      const controller = new AbortController(),
+      const version = generation.current,
+        controller = new AbortController(),
         timer = window.setTimeout(() => controller.abort(), 15_000);
+      requests.current.add(controller);
       try {
         const response = await fetch("/api/" + path, {
           method: body === undefined ? "GET" : "POST",
@@ -159,7 +169,12 @@ function App() {
         });
         const data = await response.json();
         if (!response.ok) {
-          if (response.status === 401 && path !== "login") {
+          if (
+            response.status === 401 &&
+            path !== "login" &&
+            mounted.current &&
+            version === generation.current
+          ) {
             generation.current++;
             csrf.current = "";
             setSnapshot(null);
@@ -183,15 +198,91 @@ function App() {
         throw error;
       } finally {
         window.clearTimeout(timer);
+        requests.current.delete(controller);
       }
     },
     [],
   );
-  const refresh = useCallback(async () => {
-    const version = generation.current;
-    const state = await api<Snapshot>("state");
-    if (version === generation.current) setSnapshot(state);
+  const refresh = useCallback((afterChange = true): Promise<void> => {
+    if (refreshWork.current) {
+      // An action may have completed after the current read began. Read again
+      // before resolving its refresh, without overlapping state requests.
+      if (afterChange) refreshWork.current.repeat = true;
+      return refreshWork.current.promise;
+    }
+    const work = { promise: Promise.resolve(), repeat: false };
+    work.promise = (async () => {
+      do {
+        work.repeat = false;
+        const version = generation.current;
+        try {
+          const state = await api<Snapshot>("state");
+          if (mounted.current && version === generation.current) {
+            clock.current = { server: state.now, local: performance.now() };
+            setNow(state.now);
+            setSnapshot(state);
+          }
+        } catch (error) {
+          if (version === generation.current) throw error;
+        }
+      } while (mounted.current && work.repeat);
+    })().finally(() => {
+      if (refreshWork.current === work) refreshWork.current = null;
+    });
+    refreshWork.current = work;
+    return work.promise;
   }, [api]);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      generation.current++;
+      for (const controller of requests.current) controller.abort();
+    };
+  }, []);
+  useEffect(() => {
+    const link = document.querySelector<HTMLAnchorElement>(".skip-link");
+    let frame = 0;
+    const skip = (event: MouseEvent) => {
+      event.preventDefault();
+      setMobileOpen(false);
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        document.getElementById("main")?.focus();
+      });
+    };
+    link?.addEventListener("click", skip);
+    return () => {
+      link?.removeEventListener("click", skip);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  useEffect(() => {
+    if (!snapshot) return;
+    const tick = () => {
+      if (document.visibilityState !== "hidden" && clock.current)
+        setNow(clock.current.server + performance.now() - clock.current.local);
+    };
+    let lastAttempt = performance.now();
+    const synchronize = () => {
+      if (document.visibilityState === "hidden") return;
+      tick();
+      if (performance.now() - lastAttempt < 1000) return;
+      lastAttempt = performance.now();
+      // Transient background failures should not interrupt an open form.
+      void refresh(false).catch(() => {});
+    };
+    const clockTimer = window.setInterval(tick, 1000),
+      stateTimer = window.setInterval(synchronize, 30_000);
+    window.addEventListener("focus", synchronize);
+    document.addEventListener("visibilitychange", synchronize);
+    return () => {
+      window.clearInterval(clockTimer);
+      window.clearInterval(stateTimer);
+      window.removeEventListener("focus", synchronize);
+      document.removeEventListener("visibilitychange", synchronize);
+    };
+  }, [!!snapshot, refresh]);
   useEffect(() => {
     const media = matchMedia("(max-width: 760px)");
     const change = () => {
@@ -228,13 +319,13 @@ function App() {
   }, [isMobile, mobileOpen]);
   useEffect(() => {
     let mounted = true;
+    const version = generation.current;
     void (async () => {
       try {
         const session = await api<{ csrf: string }>("session");
-        if (!mounted) return;
+        if (!mounted || version !== generation.current) return;
         csrf.current = session.csrf;
-        const state = await api<Snapshot>("state");
-        if (mounted) setSnapshot(state);
+        await refresh();
       } catch (error) {
         if (mounted && !(error instanceof HttpError && error.status === 401))
           notify(errorText(error), true);
@@ -245,7 +336,7 @@ function App() {
     return () => {
       mounted = false;
     };
-  }, [api, notify]);
+  }, [api, notify, refresh]);
   useEffect(() => {
     const change = () => {
       setPage(currentPage());
@@ -280,20 +371,24 @@ function App() {
     };
   }, [snapshot, page, filters.month, reportVersion, api]);
   const login = async (email: string, password: string) => {
+    const version = ++generation.current;
     const session = await api<{ csrf: string }>("login", { email, password });
-    generation.current++;
+    if (version !== generation.current) return;
     csrf.current = session.csrf;
     location.hash = "#overview";
     setPage("overview");
     await refresh();
-    requestAnimationFrame(() =>
-      document.querySelector<HTMLElement>("#main")?.focus(),
-    );
+    if (version === generation.current)
+      requestAnimationFrame(() =>
+        document.querySelector<HTMLElement>("#main")?.focus(),
+      );
   };
   const dispatch = async (action: string, id?: number) => {
     try {
       if (action === "logout") {
+        const version = ++generation.current;
         await api("logout", {});
+        if (version !== generation.current) return;
         generation.current++;
         csrf.current = "";
         setSnapshot(null);
@@ -339,7 +434,7 @@ function App() {
   if (booting)
     return (
       <>
-        <main className="initial-loading" id="main">
+        <main className="initial-loading" id="main" tabIndex={-1}>
           <span className="loading-orbit" aria-hidden="true" />
           <p>Cargando…</p>
         </main>
@@ -353,7 +448,7 @@ function App() {
         {toast}
       </>
     );
-  const s = snapshot,
+  const s = { ...snapshot, now },
     unread = s.notifications.filter((n) => n.readAt === null).length;
   const nav: [Page, string, string][] = [
     ["overview", "grid", "Vista general"],
@@ -418,6 +513,7 @@ function App() {
               <a
                 key={id}
                 href={"#" + id}
+                onClick={() => setMobileOpen(false)}
                 className={"nav-link" + (page === id ? " active" : "")}
                 aria-current={page === id ? "page" : undefined}
               >
@@ -436,6 +532,7 @@ function App() {
             <a
               className={"nav-link" + (page === "guide" ? " active" : "")}
               href="#guide"
+              onClick={() => setMobileOpen(false)}
             >
               <Icon name="book" />
               Documentación
@@ -443,6 +540,7 @@ function App() {
             <a
               className={"nav-link" + (page === "contact" ? " active" : "")}
               href="#contact"
+              onClick={() => setMobileOpen(false)}
             >
               <Icon name="pin" />
               Contacto del centro
@@ -453,7 +551,7 @@ function App() {
               </span>
               <h3>Hecho para aprender</h3>
               <p>Explora el código y entiende cómo funciona cada parte.</p>
-              <a href="#guide">
+              <a href="#guide" onClick={() => setMobileOpen(false)}>
                 Guía del prototipo
                 <Icon name="chevron" />
               </a>

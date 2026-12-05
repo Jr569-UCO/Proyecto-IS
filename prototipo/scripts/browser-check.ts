@@ -2,11 +2,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createApplication } from '../src/server.ts';
+import { HOUR, parseLocalDateTime } from '../src/time.ts';
 
 test('Navegador: acceso, pantallas, formularios, permisos y móvil', async t => {
-  const app = createApplication({ databasePath: ':memory:' });
+  let controlledClock: { server: number; local: number } | null = null;
+  const now = () => controlledClock ? controlledClock.server + performance.now() - controlledClock.local : Date.now();
+  const app = createApplication({ databasePath: ':memory:', now });
+  let stateRequests = 0, reportRequests = 0;
+  app.server.on('request', request => {
+    if (request.url === '/api/state') stateRequests++;
+    if (request.url?.startsWith('/api/reports?')) reportRequests++;
+  });
   await new Promise<void>((done, reject) => { app.server.once('error', reject); app.server.listen(0, '127.0.0.1', done); });
   t.after(() => new Promise<void>(done => { app.server.closeAllConnections(); app.server.close(() => done()); }));
   const address = app.server.address() as { port: number };
@@ -32,7 +41,7 @@ test('Navegador: acceso, pantallas, formularios, permisos y móvil', async t => 
   const send = (method: string, params: object = {}): Promise<any> => new Promise((resolve, reject) => {
     if (ws.readyState !== WebSocket.OPEN) { reject(new Error('El navegador ha cerrado la conexión.')); return; }
     const id = ++sequence;
-    const timer = setTimeout(() => { pending.delete(id); reject(new Error('Tiempo agotado: ' + method)); }, 15_000);
+    const timer = setTimeout(() => { pending.delete(id); reject(new Error('Tiempo agotado: ' + method)); }, 45_000);
     pending.set(id, { resolve, reject, timer }); ws.send(JSON.stringify({ id, method, params }));
   });
   await send('session.new', { capabilities: { alwaysMatch: { browserName: 'firefox' } } });
@@ -44,17 +53,18 @@ test('Navegador: acceso, pantallas, formularios, permisos y móvil', async t => 
     if (result.type === 'exception') throw new Error(result.exceptionDetails.text);
     return result.result.value === undefined ? undefined : JSON.parse(result.result.value);
   };
-  const wait = async (condition: string) => evaluate('(async()=>{for(let n=0;n<100;n++){if(' + condition + ')return true;await new Promise(r=>setTimeout(r,70))}throw new Error(' + JSON.stringify('No se cumplió: ' + condition) + ')})()');
+  const wait = async (condition: string, attempts = 100) => evaluate('(async()=>{for(let n=0;n<' + attempts + ';n++){if(' + condition + ')return true;await new Promise(r=>setTimeout(r,70))}throw new Error(' + JSON.stringify('No se cumplió: ' + condition) + ')})()');
   const click = async (selector: string) => evaluate('(()=>{const x=document.querySelector(' + JSON.stringify(selector) + ');if(!x)throw new Error("Elemento ausente");x.click();return true})()');
   const fill = async (selector: string, value: string) => evaluate('(()=>{const x=document.querySelector(' + JSON.stringify(selector) + ');(Object.getOwnPropertyDescriptor(x instanceof HTMLSelectElement?HTMLSelectElement.prototype:x instanceof HTMLTextAreaElement?HTMLTextAreaElement.prototype:HTMLInputElement.prototype,"value").set).call(x,' + JSON.stringify(value) + ');x.dispatchEvent(new Event("input",{bubbles:true}));x.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
   const go = async (page: string) => { await evaluate('(()=>{location.hash=' + JSON.stringify(page) + ';return true})()'); await wait('!!document.querySelector(' + JSON.stringify('a[href="#' + page + '"].active') + ')'); };
-  const folder = fileURLToPath(new URL('../docs/capturas/', import.meta.url)); mkdirSync(folder, { recursive: true });
+  const folder = process.env.BROWSER_CAPTURE_DIR ? resolve(process.env.BROWSER_CAPTURE_DIR) : fileURLToPath(new URL('../docs/capturas/', import.meta.url));
+  mkdirSync(folder, { recursive: true });
   const capture = async (name: string) => {
     const pointer = await evaluate('({x:innerWidth-1,y:1})');
     await send('input.performActions',{context,actions:[{type:'pointer',id:'ui-pointer',parameters:{pointerType:'mouse'},actions:[{type:'pointerMove',...pointer}]}]});
     await evaluate('new Promise(resolve=>setTimeout(resolve,200))');
     const result = await send('browsingContext.captureScreenshot', { context, origin: 'viewport', format: { type: 'image/png' } });
-    writeFileSync(folder + name + '.png', Buffer.from(result.data, 'base64'));
+    writeFileSync(join(folder, name + '.png'), Buffer.from(result.data, 'base64'));
   };
   await send('browsingContext.setViewport', { context, viewport: { width: 1440, height: 1080 }, devicePixelRatio: 1 });
   await send('browsingContext.navigate', { context, url: 'http://127.0.0.1:' + address.port, wait: 'complete' });
@@ -84,6 +94,12 @@ test('Navegador: acceso, pantallas, formularios, permisos y móvil', async t => 
   assert.match(await evaluate('getComputedStyle(document.querySelector(".topbar")).backdropFilter'),/blur/);
   assert.equal(await evaluate('document.querySelectorAll(".stat-card").length'), 4);
   await go('catalog'); await wait('document.querySelectorAll(".instrument-card").length===6');
+  await evaluate('document.querySelector(".skip-link").focus()');
+  await send('input.performActions', { context, actions: [{ type: 'key', id: 'keyboard', actions: [{ type: 'keyDown', value: '\uE007' }, { type: 'keyUp', value: '\uE007' }] }] });
+  await wait('document.activeElement?.id === "main"');
+  assert.equal(await evaluate('location.hash'), '#catalog', 'Saltar al contenido con Enter conserva la sección actual.');
+  assert.equal(await evaluate('document.querySelector(".breadcrumb strong").textContent'), 'Instrumentos');
+  assert.ok(await evaluate('!!document.querySelector("#catalog-search")'));
   await evaluate('document.querySelector("#catalog-search").focus()');
   await fill('#catalog-search', 'balanza'); assert.equal(await evaluate('document.querySelectorAll(".instrument-card").length'), 1);
   assert.equal(await evaluate('document.activeElement.id'), 'catalog-search', 'La búsqueda conserva el foco al actualizar los componentes.');
@@ -155,6 +171,10 @@ test('Navegador: acceso, pantallas, formularios, permisos y móvil', async t => 
   await capture('07-reserva-movil'); await click('[data-action="close-dialog"]');
   await click('[data-action="menu"]'); assert.ok(await evaluate('document.querySelector(".workspace").classList.contains("sidebar-open")'));
   assert.ok(await evaluate('document.querySelector(".workspace-main").inert'), 'El menú móvil aísla el contenido de fondo.');
+  await click('nav a[href="#overview"]');
+  await wait('!document.querySelector(".workspace").classList.contains("sidebar-open") && !document.querySelector(".workspace-main").inert');
+  assert.equal(await evaluate('location.hash'), '#overview', 'Seleccionar la sección activa cierra el menú a 390 px.');
+  await click('[data-action="menu"]');
   await click('.sidebar-close');
   assert.ok(await evaluate('!document.querySelector(".workspace-main").inert'));
   await click('[data-action="logout"]'); await wait('!!document.querySelector("#login-form")');
@@ -186,8 +206,71 @@ test('Navegador: acceso, pantallas, formularios, permisos y móvil', async t => 
       }
     }
   }
+  // El servidor y la interfaz avanzan juntos desde una franja conocida. La BD
+  // temporal permite reproducir el cambio de hora sin esperar al reloj real.
+  await click('[data-action="logout"]'); await wait('!!document.querySelector("#login-form")');
+  const slotStart = parseLocalDateTime('2026-12-10T10:00');
+  app.db.prepare('UPDATE users SET contractStart=?,contractEnd=?').run(slotStart - 365 * 24 * HOUR, slotStart + 365 * 24 * HOUR);
+  app.db.exec('DELETE FROM bookings');
+  const timedBooking = Number(app.db.prepare("INSERT INTO bookings (userId,instrumentId,technicianId,startsAt,endsAt,status,kind,purpose,createdAt) VALUES (2,4,4,?,?,'confirmada','experimento','Reserva del reloj de regresión',?)")
+    .run(slotStart, slotStart + HOUR, slotStart - HOUR).lastInsertRowid);
+  controlledClock = { server: slotStart - 3_000, local: performance.now() };
+  await fill('#email', 'admin@uco.es'); await fill('#password', 'Demo2026!');
+  await click('#login-form button[type="submit"]'); await wait('!!document.querySelector(".workspace")');
+  await go('bookings');
+  const startSelector = '[data-action="start"][data-id="' + timedBooking + '"]';
+  assert.equal(await evaluate('document.querySelector(' + JSON.stringify(startSelector) + ')'), null, 'La franja todavía no ha comenzado.');
+  const beforeTickRequests = stateRequests;
+  await wait('!!document.querySelector(' + JSON.stringify(startSelector) + ')');
+  assert.equal(stateRequests, beforeTickRequests, 'El botón aparece al llegar la hora sin recarga, interacción ni petición de estado.');
+  await click(startSelector); await wait('document.querySelector("#modal")?.open');
+  await click('#operation-form button[type="submit"]'); await wait('!document.querySelector("#modal")?.open');
+  await wait('!!document.querySelector(' + JSON.stringify('[data-action="finish"][data-id="' + timedBooking + '"]') + ')');
+
+  // El sondeo recibe cambios de otra sesión sin cerrar ni reiniciar un borrador.
+  await click('[data-action="book"]'); await wait('document.querySelector("#modal")?.open');
+  const draft = 'Este borrador y su foco sobreviven al reloj y a la sincronización';
+  await fill('#purpose', draft);
+  await evaluate('document.querySelector("#purpose").focus()');
+  const polledName = 'Balanza actualizada mediante sondeo';
+  const instrumentOption = JSON.stringify('#instrumentId option[value="4"]');
+  app.db.prepare('UPDATE instruments SET name=? WHERE id=4').run(polledName);
+  await wait('document.querySelector(' + instrumentOption + ')?.textContent.includes(' + JSON.stringify(polledName) + ')', 500);
+  assert.deepEqual(await evaluate('({open:document.querySelector("#modal")?.open,value:document.querySelector("#purpose")?.value,focus:document.activeElement?.id})'), { open: true, value: draft, focus: 'purpose' }, 'Los ticks y el sondeo conservan el diálogo, el borrador y el foco.');
+
+  const { context: otherTab } = await send('browsingContext.create', { type: 'tab' });
+  await send('browsingContext.activate', { context: otherTab });
+  await wait('document.visibilityState === "hidden"');
+  const focusedName = 'Balanza actualizada al volver a la pestaña';
+  app.db.prepare('UPDATE instruments SET name=? WHERE id=4').run(focusedName);
+  await evaluate('new Promise(resolve=>setTimeout(resolve,1100))');
+  const beforeFocusRequests = stateRequests;
+  await send('browsingContext.activate', { context });
+  await wait('document.visibilityState === "visible" && document.querySelector(' + instrumentOption + ')?.textContent.includes(' + JSON.stringify(focusedName) + ')');
+  assert.equal(stateRequests, beforeFocusRequests + 1, 'Visibilidad y foco simultáneos se agrupan en una sola lectura.');
+  assert.deepEqual(await evaluate('({open:document.querySelector("#modal")?.open,value:document.querySelector("#purpose")?.value,focus:document.activeElement?.id})'), { open: true, value: draft, focus: 'purpose' });
+  await send('browsingContext.close', { context: otherTab });
+  await click('[data-action="close-dialog"]');
+  await go('reports'); await wait('!!document.querySelector("#report-month") && !document.querySelector("#page").textContent.includes("Cargando informe…")');
+  // Esperamos una respuesta real y después varios ticks: el reloj no debe
+  // invalidar ni volver a descargar el informe cada segundo.
+  const beforeReportTicks = reportRequests;
+  await evaluate('new Promise(resolve=>setTimeout(resolve,2200))');
+  assert.equal(reportRequests, beforeReportTicks, 'Los ticks del reloj no vuelven a solicitar /api/reports.');
+
+  await click('[data-action="logout"]'); await wait('!!document.querySelector("#login-form")');
+  const expiry = now() + 60_000;
+  app.db.prepare('UPDATE users SET contractEnd=? WHERE email=?').run(expiry, 'externa@emailex.es');
+  await fill('#email', 'externa@emailex.es'); await fill('#password', 'Demo2026!');
+  await click('#login-form button[type="submit"]'); await wait('!!document.querySelector(".workspace")');
+  controlledClock = { server: expiry + 1, local: performance.now() };
+  await click('[data-action="logout"]'); await wait('!!document.querySelector("#login-form")');
+  assert.equal(await evaluate('(async()=> (await fetch("/api/session")).status)()'), 401, 'Cerrar sesión después de caducar el contrato elimina la sesión.');
+  await fill('#email', 'admin@uco.es'); await fill('#password', 'Demo2026!');
+  await click('#login-form button[type="submit"]'); await wait('document.querySelector(".profile-role")?.textContent === "Administración"');
   assert.deepEqual(browserErrors, []);
   console.log('Verificados: acceso, búsqueda, reserva con desplegables de horas enteras, cancelación, incidencia, reparación, alta, informe, documentación, móvil, permisos y contrato vencido.');
-  console.log('Ocho capturas guardadas en docs/capturas/. Base de prueba en memoria; datos de la aplicación intactos.');
+  console.log('Ocho capturas guardadas en ' + folder + '. Base de prueba en memoria; datos de la aplicación intactos.');
   console.log('React: búsqueda sin perder foco, disponibilidad invalidada al editar, contenido HTML mostrado como texto y 45 combinaciones de pantalla/ancho verificadas.');
+  console.log('Regresiones: salto con Enter sin cambiar sección, menú activo a 390 px, reloj autónomo, guardado y sincronización por sondeo/foco/visibilidad sin perder borrador ni foco, informes sin peticiones por tick y cambio de cuenta tras vencer el contrato.');
 });

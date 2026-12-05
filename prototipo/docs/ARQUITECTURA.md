@@ -26,7 +26,7 @@ prototipo/
 │   ├── dialogs.tsx        Formularios, validación de interfaz y diálogos
 │   ├── components.tsx     Botones, iconos, etiquetas y componentes compartidos
 │   ├── context.ts         Estado compartido y permisos de presentación
-│   ├── ui.ts              Formatos de fechas, horas y nombres de estado
+│   ├── ui.ts              Formatos, desplazamiento de días de calendario y estados
 │   ├── images/uco-logo.png Logotipo UCO suministrado, utilizado en la identidad
 │   └── favicon.svg        Identidad visual local
 ├── src/
@@ -51,9 +51,11 @@ prototipo/
 
 El constructor recibe la base y una función `now`. Las pruebas pueden usar una base en memoria y un reloj fijo, mientras que el servidor usa la hora real. No hace falta simular clics para comprobar una regla de prioridad.
 
-`server.ts` interpreta HTTP y devuelve JSON o archivos públicos. `client-build.ts` genera en memoria un módulo JavaScript con React y los componentes de la interfaz; no expone TSX ni `node_modules`. `app.tsx` usa `createRoot`, estado y efectos de React para gestionar sesión, navegación y peticiones. `pages.tsx` representa las pantallas y `dialogs.tsx` sus formularios, con componentes compartidos de `components.tsx`. React representa los datos de las personas como texto, sin construir HTML con `innerHTML`. `ui.ts` conserva únicamente los formatos.
+`server.ts` interpreta HTTP y devuelve JSON o archivos públicos. Reúne los fragmentos del cuerpo antes de decodificar UTF-8 y limita su tamaño en bytes. `client-build.ts` genera en memoria un módulo JavaScript con React y los componentes de la interfaz; no expone TSX ni `node_modules`. `app.tsx` usa `createRoot`, estado y efectos de React para gestionar sesión, navegación y peticiones. `pages.tsx` representa las pantallas y `dialogs.tsx` sus formularios, con componentes compartidos de `components.tsx`. React representa los datos de las personas como texto, sin construir HTML con `innerHTML`. `ui.ts` comparte formatos y desplazamientos por días del calendario de Madrid, sin asumir que todos duran 24 horas.
 
 `context.ts` comparte el estado de la sesión, filtros y acciones. Las respuestas de informes antiguos se ignoran al cambiar de mes o pantalla; editar una reserva invalida el resultado previo de disponibilidad. `tsconfig.json` comprueba los tipos de la interfaz y los contratos compartidos. Los permisos efectivos siguen comprobándose en el servidor.
+
+La interfaz hace avanzar cada segundo un reloj basado en la hora recibida del servidor y el tiempo monotónico del navegador. Consulta el estado cada 30 segundos mientras está visible y al recuperar foco o visibilidad. Las lecturas de estado se coordinan para evitar solapamientos y las respuestas de una sesión anterior se descartan al cambiar de cuenta. Los formularios abiertos conservan su contenido durante esas actualizaciones.
 
 ## Un recorrido completo: reservar
 
@@ -83,6 +85,8 @@ Comprobar disponibilidad es informativo. Confirmar siempre vuelve a validar: otr
 | `activity` | Eventos del recorrido para el panel de actividad |
 
 La sala se almacena como texto del instrumento: no se reserva ni se convierte en recurso exclusivo. Contrato y cliente se representan con campos de la cuenta, suficientes para este ejemplo. En un sistema con varios contratos y facturación jurídica se separarían esas entidades.
+
+La semilla crea cuentas y equipos solo en una base vacía. En bases existentes migra únicamente los ocho alias antiguos conocidos y normaliza los contratos originales reconocibles a días completos de Madrid. Los destinos de correo ocupados se conservan sin bloquear otras migraciones; no se cambian los dominios de las cuentas adicionales ni los contratos editados.
 
 ## Estados
 

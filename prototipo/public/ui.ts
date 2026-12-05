@@ -24,6 +24,12 @@ export const dateKey = (timestamp: number) =>
     month: "2-digit",
     day: "2-digit",
   }).format(timestamp);
+/** Día de Madrid desplazado por calendario, representado al mediodía UTC. */
+export const calendarDay = (timestamp: number, offset = 0) => {
+  const day = new Date(dateKey(timestamp) + "T12:00:00Z");
+  day.setUTCDate(day.getUTCDate() + offset);
+  return day.getTime();
+};
 export const hours = (value: number) =>
   new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 }).format(value) +
   " h";

@@ -121,6 +121,28 @@ test('Incidencias: bloqueo, conservación de citas y aviso a cada usuario afecta
   assert.equal(f.booking(1).status,before);
   assert.equal(f.db.prepare("SELECT COUNT(DISTINCT userId) AS n FROM notifications WHERE title='Una avería afecta a tu reserva'").get()!.n,2);
 });
+test('Incidencias: se avisa al propietario de un uso que supera su franja sin reservas futuras', t => {
+  const f=fixture(t), id=f.system.createBooking(f.user(2),f.input(4,5,'10:00','11:00'));
+  f.setNow(f.booking(id).startsAt); f.system.recordUsage(f.user(1),id,'start');
+  f.setNow(f.booking(id).endsAt+60_000);
+  f.system.createIncident(f.user(1),4,'La balanza falla durante una sesión prolongada.');
+  assert.equal(f.booking(id).status,'en_uso');
+  const notices=f.system.snapshot(f.user(2)).notifications.filter(n=>n.title==='Una avería afecta a tu reserva');
+  assert.equal(notices.length,1);
+});
+test('Incidencias: varias reservas afectadas generan un solo aviso por usuario', t => {
+  const f=fixture(t), id=f.system.createBooking(f.user(2),f.input(4,5,'10:00','11:00'));
+  f.system.createBooking(f.user(2),f.input(4,6));
+  f.system.createBooking(f.user(3),f.input(4,7));
+  f.system.createBooking(f.user(3),f.input(4,8));
+  f.setNow(f.booking(id).startsAt); f.system.recordUsage(f.user(1),id,'start');
+  f.setNow(f.booking(id).endsAt+60_000);
+  f.system.createIncident(f.user(1),4,'La balanza presenta un fallo de lectura persistente.');
+  for (const userId of [2,3]) {
+    const notices=f.system.snapshot(f.user(userId)).notifications.filter(n=>n.title==='Una avería afecta a tu reserva');
+    assert.equal(notices.length,1);
+  }
+});
 test('Incidencias: resolver una de dos averías no libera el instrumento', t => {
   const f=fixture(t), first=f.system.createIncident(f.user(2),4,'El panel presenta un fallo persistente.'), second=f.system.createIncident(f.user(2),4,'El sensor necesita una calibración completa.');
   f.system.resolveIncident(f.user(4),first,'Panel sustituido y verificado correctamente.');
@@ -164,6 +186,43 @@ test('Informes: cancelaciones tardías separadas del uso real', t => {
   f.setNow(f.booking(id).startsAt-HOUR); f.system.cancelBooking(f.user(2),id);
   const row=f.system.report(f.user(6),'2026-11').find(r => r.instrumentName==='Balanza analítica');
   assert.equal(row?.usageHours,0); assert.equal(row?.cancellationHours,2);
+});
+test('Informes: el total suma los conceptos publicados tras redondear a dos decimales', t => {
+  const f=fixture(t), first=f.system.createBooking(f.user(2),f.input(4,5,'10:00','11:00'));
+  const second=f.system.createBooking(f.user(2),f.input(4,5,'12:00','13:00'));
+  f.setNow(f.booking(first).startsAt); f.system.recordUsage(f.user(1),first,'start');
+  f.setNow(f.booking(first).startsAt+18_000); f.system.recordUsage(f.user(1),first,'finish');
+  f.system.cancelBooking(f.user(2),second);
+  const row=f.system.report(f.user(6),'2026-11').find(r=>r.userId===2 && r.instrumentName==='Balanza analítica');
+  assert.ok(row);
+  assert.deepEqual({usageHours:row.usageHours,cancellationHours:row.cancellationHours,totalHours:row.totalHours},
+    {usageHours:0.01,cancellationHours:1,totalHours:1.01});
+});
+test('Informes: las sesiones de un grupo se suman antes de redondear el uso', t => {
+  const f=fixture(t);
+  for (const [start,end] of [['10:00','11:00'],['12:00','13:00']]) {
+    const id=f.system.createBooking(f.user(2),f.input(4,5,start,end));
+    f.setNow(f.booking(id).startsAt); f.system.recordUsage(f.user(1),id,'start');
+    f.setNow(f.booking(id).startsAt+9_000); f.system.recordUsage(f.user(1),id,'finish');
+  }
+  const rows=f.system.report(f.user(6),'2026-11').filter(r=>r.userId===2 && r.instrumentName==='Balanza analítica');
+  assert.equal(rows.length,1);
+  assert.deepEqual({usageHours:rows[0].usageHours,cancellationHours:rows[0].cancellationHours,totalHours:rows[0].totalHours},
+    {usageHours:0.01,cancellationHours:0,totalHours:0.01});
+});
+test('Informes: los empates decimales redondean hacia arriba sin pérdida de precisión', t => {
+  const f=fixture(t);
+  for (const [userId,start,end,duration] of [[2,'10:00','11:00',522_000],[3,'12:00','14:00',3_618_000]] as const) {
+    const id=f.system.createBooking(f.user(userId),f.input(4,5,start,end));
+    f.setNow(f.booking(id).startsAt); f.system.recordUsage(f.user(1),id,'start');
+    f.setNow(f.booking(id).startsAt+duration); f.system.recordUsage(f.user(1),id,'finish');
+  }
+  const rows=f.system.report(f.user(6),'2026-11').filter(r=>r.instrumentName==='Balanza analítica')
+    .sort((a,b)=>a.userId-b.userId).map(({userId,usageHours,cancellationHours,totalHours})=>({userId,usageHours,cancellationHours,totalHours}));
+  assert.deepEqual(rows,[
+    {userId:2,usageHours:0.15,cancellationHours:0,totalHours:0.15},
+    {userId:3,usageHours:1.01,cancellationHours:0,totalHours:1.01},
+  ]);
 });
 test('Permisos: consulta no reserva; investigación no ve informes ni crea cuentas', t => {
   const f=fixture(t); assert.throws(() => f.system.createBooking(f.user(7),f.input()), /permiso/);

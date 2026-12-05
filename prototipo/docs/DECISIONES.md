@@ -8,23 +8,25 @@ Este documento diferencia las reglas de vuestra P2 de las decisiones adoptadas p
 | Tecnología | React y TypeScript para la interfaz; CSS, Node y SQLite | Migración solicitada por el usuario; conserva las reglas del servidor y no ejemplifica Eclipse/CUTE/C++ |
 | Datos | SQLite local con semilla relativa al primer arranque | Persiste; las fechas no se desplazan automáticamente cada día |
 | Moodle, RF-02 | Cuentas UCO locales de demostración | Integración institucional pendiente |
-| Correos de ejemplo | UCO y personal interno usan `@uco.es`; externos usan `@emailex.es` | Los antiguos correos `@demo.local` se actualizan en una transacción al arrancar; los permisos siguen dependiendo del rol |
+| Correos de ejemplo | UCO y personal interno usan `@uco.es`; externos usan `@emailex.es` | Se migran los ocho alias antiguos de ejemplo al arrancar. Un destino ocupado conserva ambas cuentas sin impedir el resto; las cuentas adicionales no cambian de dominio |
 | Correo, RF-14/RF-23 | Notificaciones persistentes por destinatario | Envío SMTP pendiente; ningún mensaje sale del equipo |
 | Exactamente siete días, P-02 | La reserva externa queda protegida | Solo se desplaza cuando faltan estrictamente más de 168 horas |
 | Prioridad, P-03 | UCO desplaza únicamente experimentos externos futuros confirmados | Nunca desplaza UCO, mantenimiento ni uso iniciado |
 | Intervalos | `[inicio, fin)` | Las franjas consecutivas son compatibles |
 | Horas de reserva | Inicio y fin en horas enteras, dentro de 08:00–20:00 | Desplegables en formato de 24 horas; el fin ofrece horas posteriores al inicio. La API rechaza minutos distintos de `00`; el uso real mantiene la precisión del reloj |
 | Antelación de cancelación | Al menos 24 horas es gratis | A 23 h 59 min se registra duración prevista facturable |
-| Contrato | Debe estar vigente al acceder y cubrir el fin de la nueva reserva | Fin del contrato inclusivo hasta 23:59:59.999 del día indicado |
+| Contrato | Debe estar vigente al acceder y cubrir el fin de la nueva reserva | Días completos de Madrid, hasta 23:59:59.999 inclusive. La migración de la semilla solo normaliza las identidades y los intervalos originales reconocibles; conserva los contratos editados |
 | Sala, P-04 | Se reserva el instrumento | Se permite compartir sala usando equipos distintos |
 | Mantenimiento, P-06 | Rechazar la franja incompatible | Conserva citas anteriores; no decide desplazarlas |
 | Técnicos | Dos perfiles de ejemplo, disponibles 08–20 mientras no tengan otra reserva | No hay festivos, turnos, bajas ni especialidades por instrumento |
 | Asignación técnica | Primer técnico activo libre por identificador | No incluye optimización de cargas |
 | Equipos autónomos | El administrador puede registrar su uso real | No se asigna técnico a una reserva que no lo requiere |
 | Uso real | Solo se inicia durante la franja prevista; puede finalizar después | El técnico debe cerrar la sesión; mientras tanto impide otro uso real incompatible |
-| Avería | Conserva citas, bloquea nuevas reservas y genera avisos | Los afectados deben revisar el estado; no se inventa una recolocación automática |
+| Avería | Conserva citas, bloquea nuevas reservas y genera un aviso por usuario afectado | Incluye los usos que continúan después del fin previsto; los afectados deben revisar el estado |
 | Varias incidencias | Solo la última resolución devuelve el equipo a disponible | Evita liberar un aparato que todavía tiene una avería abierta |
-| Informes | Solo usos finalizados; recorte al mes en Madrid; horas separadas | Las cancelaciones tardías pertenecen al mes de la sesión prevista |
+| Informes | Solo usos finalizados; recorte al mes en Madrid; horas separadas | Se suman las sesiones antes de redondear cada concepto a dos decimales; el total suma los conceptos publicados. Las cancelaciones tardías pertenecen al mes de la sesión prevista |
+| Actualización de pantalla | Reloj sincronizado con el servidor y avance cada segundo | El estado se consulta cada 30 segundos y al recuperar foco o visibilidad; las acciones horarias aparecen sin recargar |
+| Cierre de sesión | Una sesión vigente puede cerrarse aunque la cuenta haya perdido acceso | Mantiene la validación del origen y del token CSRF |
 | Tarifas, P-01/P-05 | No se asignan importes ni se cobran pagos | Se exportan horas para el proceso contable |
 | Consulta, P-07 | Lectura del catálogo, ocupación, incidencias y contacto | No crea reservas ni modifica recursos |
 | Privacidad, HU6/RF-05 | Catálogo de reservas anónimo para todos los perfiles | No incluye nombres, motivos, entidades ni identificadores personales; `own` y `assignedToMe` conservan las acciones permitidas. La gestión de cuentas y los informes tienen accesos específicos |

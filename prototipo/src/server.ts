@@ -18,11 +18,14 @@ const json = (response: ServerResponse, status: number, payload: unknown) => {
 };
 async function readBody(request: IncomingMessage): Promise<Record<string, unknown>> {
   if (!request.headers['content-type']?.startsWith('application/json')) throw new DomainError('Usa contenido JSON.', 415);
-  let body = '';
+  const chunks: Buffer[] = [];
+  let bytes = 0;
   for await (const chunk of request) {
-    body += chunk.toString();
-    if (Buffer.byteLength(body) > 16_384) throw new DomainError('El formulario es demasiado grande.', 413);
+    bytes += chunk.length;
+    if (bytes > 16_384) throw new DomainError('El formulario es demasiado grande.', 413);
+    chunks.push(chunk);
   }
+  const body = Buffer.concat(chunks, bytes).toString('utf8');
   try {
     const parsed = JSON.parse(body);
     if (!parsed || Array.isArray(parsed) || typeof parsed !== 'object') throw new Error();
@@ -102,12 +105,15 @@ export function createApplication(options: { databasePath?: string; now?: () => 
           throw error;
         }
       }
-      const token = cookieToken(req), session = auth.session(token), actor = session.user;
+      const isLogout = method === 'POST' && pathname === '/api/logout';
+      // Cerrar la sesión solo exige una sesión vigente: debe seguir disponible
+      // si la cuenta pierde acceso. Conservamos las comprobaciones de CSRF y origen.
+      const token = cookieToken(req), session = auth.session(token, { requireAccess: !isLogout }), actor = session.user;
       if (isWrite && req.headers['x-csrf-token'] !== session.csrf) throw new DomainError('El formulario ha caducado. Recarga la página.', 403);
       const body = isWrite ? await readBody(req) : {};
       if (method === 'GET' && pathname === '/api/session') return json(res, 200, session);
       if (method === 'GET' && pathname === '/api/state') return json(res, 200, system.snapshot(actor));
-      if (method === 'POST' && pathname === '/api/logout') {
+      if (isLogout) {
         auth.logout(token);
         res.setHeader('Set-Cookie', 'cict_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');
         return json(res, 200, { ok: true });

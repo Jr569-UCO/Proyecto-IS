@@ -15,3 +15,4 @@ export function transaction<T>(db: DatabaseSync, work: () => T): T {
   try { const result = work(); db.exec('COMMIT'); return result; }
   catch (error) { db.exec('ROLLBACK'); throw error; }
 }
+5

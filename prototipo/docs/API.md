@@ -2,6 +2,8 @@
 
 La aplicación sirve HTML y recursos en el mismo origen que `/api`. Las respuestas del sistema son JSON, salvo la exportación CSV. Todos los cambios usan `POST` con `Content-Type: application/json`, cookie de sesión y cabecera `X-CSRF-Token`. El acceso es la única operación de escritura que no necesita sesión previa.
 
+El cuerpo JSON admite hasta 16 384 bytes. Sus fragmentos se reúnen antes de decodificar UTF-8 para conservar los caracteres multibyte recibidos en paquetes distintos.
+
 ## Rutas
 
 | Método y ruta | Acceso | Entrada / resultado |
@@ -9,7 +11,7 @@ La aplicación sirve HTML y recursos en el mismo origen que `/api`. Las respuest
 | `GET /health` | Público | `{ "ok": true }` |
 | `POST /api/login` | Público, con límite de intentos | `email`, `password`; devuelve `user`, `csrf` y cookie |
 | `GET /api/session` | Sesión vigente | Persona y token CSRF |
-| `POST /api/logout` | Sesión | `{}`; invalida la sesión |
+| `POST /api/logout` | Sesión vigente, incluso sin acceso a la cuenta | `{}`; invalida la sesión y elimina la cookie |
 | `GET /api/state` | Sesión | Estado adaptado a los permisos del perfil |
 | `POST /api/availability` | Investigación/admin o mantenimiento técnico | Instrumento, fecha/hora y tipo; sin mutaciones |
 | `POST /api/bookings` | Investigación/admin | Reserva de experimento; devuelve `id` |
@@ -26,6 +28,8 @@ La aplicación sirve HTML y recursos en el mismo origen que `/api`. Las respuest
 | `GET /api/reports.csv?month=AAAA-MM` | Contabilidad/admin | Descarga CSV con separador `;` y UTF-8 |
 
 El administrador supera las restricciones de perfil, pero respeta horario, conflictos y estados de las operaciones. No se puede alterar una reserva enviando un `userId` inventado: la identidad procede de la sesión.
+
+Cerrar sesión sigue permitido si el contrato vence o la cuenta se desactiva mientras la sesión continúa vigente. La ruta mantiene las comprobaciones del origen y del token CSRF; no habilita ninguna otra operación sobre la cuenta.
 
 ## Reserva de ejemplo
 
@@ -59,6 +63,10 @@ El inicio y el fin de las reservas deben ser **horas enteras**, con minutos `00`
 ```
 
 No se permite elegir otro perfil al crear una cuenta externa. La contraseña se almacena con scrypt y una sal aleatoria. No se devuelve en el estado.
+
+Las fechas de contrato abarcan el día completo de Madrid: inicio a las 00:00 y fin a las 23:59:59.999 inclusive.
+
+Los informes suman las duraciones de cada grupo antes de redondear las horas de uso y cancelación a dos decimales. `totalHours` suma esos dos conceptos publicados; JSON y CSV usan el mismo resultado.
 
 ## Respuestas y errores
 

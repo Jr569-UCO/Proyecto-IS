@@ -16,7 +16,15 @@ import {
   isStaff,
   useApp,
 } from "./context.ts";
-import { date, dateKey, hours, roleName, statusName, time } from "./ui.ts";
+import {
+  calendarDay,
+  date,
+  dateKey,
+  hours,
+  roleName,
+  statusName,
+  time,
+} from "./ui.ts";
 
 export function ActionButton({
   action,
@@ -229,7 +237,7 @@ export function Overview() {
     },
   ];
   const week = Array.from({ length: 5 }, (_, i) => {
-    const day = s.now + i * 86_400_000;
+    const day = calendarDay(s.now, i);
     const bookings = active.filter((b) => dateKey(b.startsAt) === dateKey(day));
     const percent =
       (bookings.reduce((n, b) => n + (b.endsAt - b.startsAt) / 3_600_000, 0) /

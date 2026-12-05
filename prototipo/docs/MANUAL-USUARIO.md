@@ -6,7 +6,11 @@ En una copia nueva, instala primero las dependencias con `npm ci`. Después ejec
 
 La aplicación muestra la hora del centro en Madrid. Los datos se guardan en una base local. Cambiar de perfil no borra reservas ni incidencias.
 
-Las cuentas UCO y del personal interno utilizan `@uco.es`, y las externas utilizan `@emailex.es`. Si ya tenías una base con los correos antiguos de ejemplo, se actualizan al arrancar sin borrar datos. La contraseña sigue siendo la misma.
+Las cuentas UCO y del personal interno utilizan `@uco.es`, y las externas utilizan `@emailex.es`. Al arrancar se actualizan los ocho alias antiguos de ejemplo sin borrar datos. Si el nuevo correo ya pertenece a otra cuenta, se conservan ambos correos; accede con el anterior. Las cuentas adicionales mantienen su dominio y la contraseña sigue siendo la misma.
+
+Los contratos incluyen el día completo de Madrid. Al abrir una base antigua solo se ajustan las fechas originales reconocibles de la semilla; los contratos editados se conservan.
+
+La pantalla actualiza las acciones horarias sin recargar y consulta los cambios del servidor cada 30 segundos y al volver a la ventana. **Saltar al contenido** mueve el foco al contenido de la sección actual. En móvil, pulsar una sección del menú lo cierra aunque ya estuviera seleccionada.
 
 ## Investigación: reservar un equipo
 
@@ -40,7 +44,7 @@ No se puede cancelar una sesión ya iniciada ni una reserva que ya ha comenzado.
 
 1. Investigación, técnicos o administración abren **Incidencias → Comunicar incidencia**.
 2. Seleccionan el instrumento y escriben una descripción de al menos diez caracteres.
-3. Al guardar, el equipo queda averiado y se generan avisos para las personas con sesiones afectadas. Las citas no desaparecen.
+3. Al guardar, el equipo queda averiado y se genera un aviso por persona con sesiones afectadas, incluido un uso que continúe después del fin previsto. Las citas no desaparecen.
 4. Un técnico o administrador pulsa **Registrar reparación** y explica el trabajo realizado.
 5. Si ya no quedan otras incidencias abiertas del equipo, vuelve a estar disponible.
 
@@ -58,11 +62,13 @@ Cuando el primer arranque se realiza entre 08:00 y 20:00, existe una sesión de 
 
 En **Usuarios y contratos**, pulsa **Alta de cuenta externa**. Introduce nombre, correo, entidad, contraseña de al menos diez caracteres y fechas del contrato. Después puedes cerrar sesión y acceder con la nueva cuenta.
 
-**Editar contrato** permite ampliar o reducir la vigencia y habilitar/deshabilitar la cuenta. Guardar invalida sus sesiones abiertas. Las cuentas con contrato vencido no pueden acceder. La cuenta `caducado@emailex.es` permite comprobar ese caso.
+**Editar contrato** permite ampliar o reducir la vigencia y habilitar/deshabilitar la cuenta. Guardar invalida sus sesiones abiertas. Las cuentas con contrato vencido no pueden acceder. Si el contrato vence mientras la página está abierta, **Cerrar sesión** sigue disponible para cambiar de cuenta. La cuenta `caducado@emailex.es` permite comprobar ese caso.
 
 ## Contabilidad: informe y CSV
 
 Entra como contabilidad o administración. Abre **Informes de consumo** y selecciona el mes. El informe agrupa persona e instrumento, separando horas reales y duración prevista de cancelaciones tardías.
+
+Cada concepto se suma antes de redondear a dos decimales. El total suma las horas de uso y cancelación mostradas.
 
 **Exportar CSV** descarga las mismas filas para abrirlas con una hoja de cálculo. Se utiliza punto y coma como separador. Las sesiones de ejemplo finalizadas están uno y dos días antes del primer arranque; si quedan en el mes anterior, selecciónalo. Las sesiones en curso no se cuentan hasta finalizarlas.
 
@@ -83,7 +89,7 @@ La campana abre la bandeja del perfil actual. **Marcar todo como leído** elimin
 | No hay técnico disponible | Elige otra franja o revisa las sesiones activas |
 | Instrumento averiado | Espera a que se registren todas las reparaciones |
 | Franja protegida | Consulta otra hora; las reglas no permiten desplazar esa reserva |
-| No aparecen cambios al tocar `seed.ts` | La semilla solo se aplica a una base vacía; reinicia la demo con copia |
+| No aparecen nuevos ejemplos al tocar `seed.ts` | Los datos de ejemplo se insertan solo en una base vacía; reinicia la demo con copia |
 
 ## Reiniciar los datos
 

@@ -43,11 +43,11 @@ export class Auth {
     return { token, csrf, user };
   }
 
-  session(token: string): { user: User; csrf: string } {
+  session(token: string, options: { requireAccess?: boolean } = {}): { user: User; csrf: string } {
     const row = this.db.prepare('SELECT userId, csrf FROM sessions WHERE tokenHash = ? AND expiresAt > ?').get(digest(token), this.now()) as { userId: number; csrf: string } | undefined;
     if (!row) throw new DomainError('Inicia sesión para continuar.', 401);
     const user = this.db.prepare('SELECT ' + USER_COLUMNS + ' FROM users WHERE id = ?').get(row.userId) as unknown as User;
-    assertAccess(user, this.now());
+    if (options.requireAccess !== false) assertAccess(user, this.now());
     return { user, csrf: row.csrf };
   }
   logout(token: string): void { this.db.prepare('DELETE FROM sessions WHERE tokenHash = ?').run(digest(token)); }

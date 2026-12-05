@@ -24,7 +24,9 @@ El servidor compila automáticamente React/TSX con esbuild al arrancar. Tras edi
 
 Todas estas cuentas utilizan la contraseña **`Demo2026!`**. Son credenciales públicas de demostración.
 
-Las cuentas UCO y del personal interno del CICT usan `@uco.es`; las externas usan `@emailex.es`. Al arrancar, los correos antiguos de ejemplo con `@demo.local` se actualizan automáticamente conservando contraseñas, contratos, reservas y sesiones.
+Las cuentas UCO y del personal interno del CICT usan `@uco.es`; las externas usan `@emailex.es`. Al arrancar, se actualizan los ocho alias antiguos de ejemplo con `@demo.local`. Si un destino ya está ocupado, ambas cuentas conservan sus correos y se continúa con los demás. Las cuentas adicionales mantienen su dominio, sus datos y sus sesiones.
+
+Los contratos de ejemplo abarcan días completos de Madrid. En bases anteriores solo se normalizan los intervalos originales de las cuentas de la semilla reconocibles; los contratos editados se conservan.
 
 | Correo | Perfil | Qué probar |
 | --- | --- | --- |

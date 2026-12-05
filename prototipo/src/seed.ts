@@ -3,13 +3,14 @@ import { hashPassword } from './auth.ts';
 import { localDateTime, parseLocalDateTime, DAY, HOUR } from './time.ts';
 import { transaction } from './database.ts';
 
-/** Datos ficticios: actualiza correos antiguos y crea ejemplos solo en una BD vacía. */
+const contractDays = (start: number, end: number): [number, number] => [
+  parseLocalDateTime(localDateTime(start).slice(0, 10) + 'T00:00'),
+  parseLocalDateTime(localDateTime(end).slice(0, 10) + 'T23:59') + 59_999,
+];
+
+/** Datos ficticios: migra ejemplos reconocibles y crea datos solo en una BD vacía. */
 export function seedDatabase(db: DatabaseSync, now = Date.now()): void {
   transaction(db, () => {
-    db.prepare(`UPDATE users SET email = substr(email, 1, instr(email, '@')) ||
-      CASE WHEN role = 'externo' THEN 'emailex.es' ELSE 'uco.es' END
-      WHERE email LIKE '%@demo.local'`).run();
-    if ((db.prepare('SELECT COUNT(*) AS n FROM users').get() as { n: number }).n) return;
     const accounts = [
       ['Administración CICT', 'admin', 'admin', 'CICT'],
       ['Elena Martín', 'uco', 'uco', 'Universidad de Córdoba'],
@@ -20,9 +21,28 @@ export function seedDatabase(db: DatabaseSync, now = Date.now()): void {
       ['Personal de consulta', 'consulta', 'consulta', 'CICT'],
       ['Cuenta con contrato vencido', 'caducado', 'externo', 'Contrato de ejemplo'],
     ];
+    // Solo los ocho correos originales son ejemplos migrables. Una cuenta creada
+    // por administración puede usar @demo.local, y un destino ya ocupado se respeta.
+    const migrateEmail = db.prepare(`UPDATE users SET email = ?
+      WHERE email = ? AND role = ? AND NOT EXISTS (SELECT 1 FROM users WHERE email = ?)`);
+    const originalContract = db.prepare(`SELECT contractStart,contractEnd FROM users
+      WHERE id=? AND name=? AND role=? AND company=? AND email IN (?,?)
+        AND contractEnd-contractStart=?`);
+    for (const [index, [name, login, role, company]] of accounts.entries()) {
+      const email = login + (role === 'externo' ? '@emailex.es' : '@uco.es');
+      migrateEmail.run(email, login + '@demo.local', role, email);
+      // Solo las identidades originales con sus dos fechas intactas conservan
+      // este intervalo exacto. Los contratos editados ya incluyen el día completo.
+      const contract = originalContract.get(index + 1, name, role, company, email, login + '@demo.local',
+        (login === 'caducado' ? 364 : 730) * DAY) as { contractStart: number; contractEnd: number } | undefined;
+      if (contract) db.prepare('UPDATE users SET contractStart=?,contractEnd=? WHERE id=?')
+        .run(...contractDays(contract.contractStart, contract.contractEnd), index + 1);
+    }
+    if ((db.prepare('SELECT COUNT(*) AS n FROM users').get() as { n: number }).n) return;
     for (const [name, login, role, company] of accounts) {
       db.prepare('INSERT INTO users (name,email,role,company,passwordHash,contractStart,contractEnd) VALUES (?,?,?,?,?,?,?)')
-        .run(name, login + (role === 'externo' ? '@emailex.es' : '@uco.es'), role, company, hashPassword('Demo2026!'), now - 365 * DAY, login === 'caducado' ? now - DAY : now + 365 * DAY);
+        .run(name, login + (role === 'externo' ? '@emailex.es' : '@uco.es'), role, company, hashPassword('Demo2026!'),
+          ...contractDays(now - 365 * DAY, login === 'caducado' ? now - DAY : now + 365 * DAY));
     }
     const instruments = [
       ['Microscopio electrónico', 'MIC-001', 'Microscopía', 'Sala 01', 'Imagen de alta resolución para estudiar la estructura y superficie de tus muestras.', 1, 'mint', 'microscope'],

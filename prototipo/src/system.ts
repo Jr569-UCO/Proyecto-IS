@@ -146,7 +146,7 @@ export class CictSystem {
       const instrument = this.instrument(instrumentId);
       const result = this.db.prepare('INSERT INTO incidents (instrumentId,userId,description,createdAt) VALUES (?,?,?,?)').run(instrument.id, actor.id, detail, this.now());
       this.db.prepare("UPDATE instruments SET state='averiado' WHERE id=?").run(instrument.id);
-      const affected = this.db.prepare("SELECT DISTINCT userId FROM bookings WHERE instrumentId=? AND endsAt>? AND status IN ('confirmada','en_uso')").all(instrument.id, this.now()) as { userId: number }[];
+      const affected = this.db.prepare("SELECT DISTINCT userId FROM bookings WHERE instrumentId=? AND (status='en_uso' OR (status='confirmada' AND endsAt>?))").all(instrument.id, this.now()) as { userId: number }[];
       for (const user of affected) this.notify(user.userId, 'Una avería afecta a tu reserva', instrument.name + ': ' + detail + ' Las citas se conservan; revisa el estado antes de acudir.');
       this.log(actor.id, 'Incidencia registrada · ' + instrument.name);
       return Number(result.lastInsertRowid);
@@ -207,16 +207,20 @@ export class CictSystem {
     this.allow(actor, ['contable']);
     const [start, end] = monthRange(month);
     const rows = this.db.prepare("SELECT b.*, u.name AS userName, u.company, i.name AS instrumentName FROM bookings b JOIN users u ON u.id=b.userId JOIN instruments i ON i.id=b.instrumentId WHERE kind='experimento' AND ((status='finalizada' AND actualStart<? AND actualEnd>?) OR (status='cancelada' AND billableCancellation=1 AND startsAt>=? AND startsAt<?))").all(end, start, start, end) as unknown as (Booking & { userName: string; company: string; instrumentName: string })[];
-    const groups = new Map<string, ReportRow>();
+    const groups = new Map<string, Omit<ReportRow, 'usageHours' | 'cancellationHours' | 'totalHours'> & { usageMs: number; cancellationMs: number }>();
     for (const b of rows) {
       const key = String(b.userId) + ':' + b.instrumentId;
-      const row = groups.get(key) ?? { userId: b.userId, userName: b.userName, company: b.company, instrumentName: b.instrumentName, usageHours: 0, cancellationHours: 0, totalHours: 0 };
-      if (b.status === 'finalizada') row.usageHours += (Math.min(b.actualEnd!, end) - Math.max(b.actualStart!, start)) / HOUR;
-      else row.cancellationHours += (b.endsAt - b.startsAt) / HOUR;
+      const row = groups.get(key) ?? { userId: b.userId, userName: b.userName, company: b.company, instrumentName: b.instrumentName, usageMs: 0, cancellationMs: 0 };
+      if (b.status === 'finalizada') row.usageMs += Math.min(b.actualEnd!, end) - Math.max(b.actualStart!, start);
+      else row.cancellationMs += b.endsAt - b.startsAt;
       groups.set(key, row);
     }
-    return [...groups.values()].map(row => ({ ...row, usageHours: Math.round(row.usageHours * 100) / 100,
-      cancellationHours: Math.round(row.cancellationHours * 100) / 100, totalHours: Math.round((row.usageHours + row.cancellationHours) * 100) / 100 }));
+    return [...groups.values()].map(({ usageMs, cancellationMs, ...row }) => {
+      // Conservamos milisegundos enteros hasta redondear cada concepto agregado a centésimas.
+      const usageHundredths = Math.round(usageMs / (HOUR / 100)), cancellationHundredths = Math.round(cancellationMs / (HOUR / 100));
+      return { ...row, usageHours: usageHundredths / 100, cancellationHours: cancellationHundredths / 100,
+        totalHours: (usageHundredths + cancellationHundredths) / 100 };
+    });
   }
 
   readNotifications(actor: User): void {
