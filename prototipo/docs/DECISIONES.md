@@ -6,7 +6,8 @@ Este documento diferencia las reglas de vuestra P2 de las decisiones adoptadas p
 | --- | --- | --- |
 | Estética | Referencias locales de Moodle UCO: morados oscuros, dorado, fondos lavanda y tarjetas claras | Navegación lateral morada y cabecera translúcida; controles con acabado glass más transparente y radio de 18 px, tarjetas de 28 px y diálogos de 32 px. Nombre y rol separados en el perfil. Logotipo UCO servido localmente, acceso con formulario central y panel sin eslogan |
 | Tecnología | React y TypeScript para la interfaz; CSS, Node y SQLite | Migración solicitada por el usuario; conserva las reglas del servidor y no ejemplifica Eclipse/CUTE/C++ |
-| Datos | SQLite local con semilla relativa al primer arranque | Persiste; las fechas no se desplazan automáticamente cada día |
+| Datos | SQLite local con semilla relativa al primer arranque | Persiste en local; las fechas no se desplazan automáticamente cada día |
+| Demo en Vercel | Función HTTP y recursos compilados durante el build; SQLite en `/tmp` | Datos y sesiones temporales por instancia; requiere una base externa para persistencia duradera |
 | Moodle, RF-02 | Cuentas UCO locales de demostración | Integración institucional pendiente |
 | Correos de ejemplo | UCO y personal interno usan `@uco.es`; externos usan `@emailex.es` | Se migran los ocho alias antiguos de ejemplo al arrancar. Un destino ocupado conserva ambas cuentas sin impedir el resto; las cuentas adicionales no cambian de dominio |
 | Correo, RF-14/RF-23 | Notificaciones persistentes por destinatario | Envío SMTP pendiente; ningún mensaje sale del equipo |
@@ -38,7 +39,7 @@ Este documento diferencia las reglas de vuestra P2 de las decisiones adoptadas p
 
 La app no se integra en el portal UCO, no autentica contra Moodle, no envía correo, no gestiona turnos ni tarifas y no certifica RGPD/IPS. La documentación no se presenta como evaluación de cumplimiento. El tiempo de carga no se ha certificado bajo condiciones de producción.
 
-Tampoco hay gestión completa del inventario, edición de todas las reservas, recuperación de contraseñas, despliegue TLS o migraciones de esquema. Las credenciales de demostración son públicas. El servidor escucha solo en loopback.
+Tampoco hay gestión completa del inventario, edición de todas las reservas, recuperación de contraseñas ni migraciones de esquema. Las credenciales de demostración son públicas. En local el servidor escucha solo en loopback; el despliegue de demostración en Vercel utiliza su HTTPS y almacenamiento temporal, sin persistencia compartida entre instancias.
 
 `check.ts` verifica sintaxis, compilación React/TSX y construcción. `npm run typecheck` añade un chequeo estricto de la interfaz y los contratos compartidos; no certifica los tipos de todo el servidor. Ampliar el chequeo al backend requiere configurar también sus tipos de Node.
 

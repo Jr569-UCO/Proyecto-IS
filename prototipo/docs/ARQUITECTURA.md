@@ -51,7 +51,7 @@ prototipo/
 
 El constructor recibe la base y una función `now`. Las pruebas pueden usar una base en memoria y un reloj fijo, mientras que el servidor usa la hora real. No hace falta simular clics para comprobar una regla de prioridad.
 
-`server.ts` interpreta HTTP y devuelve JSON o archivos públicos. Reúne los fragmentos del cuerpo antes de decodificar UTF-8 y limita su tamaño en bytes. `client-build.ts` genera en memoria un módulo JavaScript con React y los componentes de la interfaz; no expone TSX ni `node_modules`. `app.tsx` usa `createRoot`, estado y efectos de React para gestionar sesión, navegación y peticiones. `pages.tsx` representa las pantallas y `dialogs.tsx` sus formularios, con componentes compartidos de `components.tsx`. React representa los datos de las personas como texto, sin construir HTML con `innerHTML`. `ui.ts` comparte formatos y desplazamientos por días del calendario de Madrid, sin asumir que todos duran 24 horas.
+`server.ts` interpreta HTTP y devuelve JSON o archivos públicos. Reúne los fragmentos del cuerpo antes de decodificar UTF-8 y limita su tamaño en bytes. `createApplication` devuelve tanto el servidor local como su función HTTP; la exportación por defecto inicializa y reutiliza una aplicación cuando Vercel entrega la primera petición. Importar el módulo no abre un puerto ni crea una base. `client-build.ts` genera en memoria un módulo JavaScript con React y los componentes de la interfaz; no expone TSX ni `node_modules`. En Vercel se leen los recursos previamente compilados en `dist/`. `app.tsx` usa `createRoot`, estado y efectos de React para gestionar sesión, navegación y peticiones. `pages.tsx` representa las pantallas y `dialogs.tsx` sus formularios, con componentes compartidos de `components.tsx`. React representa los datos de las personas como texto, sin construir HTML con `innerHTML`. `ui.ts` comparte formatos y desplazamientos por días del calendario de Madrid, sin asumir que todos duran 24 horas.
 
 `context.ts` comparte el estado de la sesión, filtros y acciones. Las respuestas de informes antiguos se ignoran al cambiar de mes o pantalla; editar una reserva invalida el resultado previo de disponibilidad. `tsconfig.json` comprueba los tipos de la interfaz y los contratos compartidos. Los permisos efectivos siguen comprobándose en el servidor.
 
@@ -100,9 +100,11 @@ Las operaciones de negocio son síncronas dentro de una transacción. SQLite per
 
 Es un diseño local y de volumen pequeño. `DatabaseSync` y `scryptSync` bloquean el proceso mientras trabajan. Una aplicación desplegada para muchos usuarios necesitaría revisar la concurrencia, el coste de autenticación y la organización de la persistencia.
 
+En Vercel la demostración crea SQLite en `/tmp/sg-cict/prototipo.sqlite` y reutiliza la conexión durante la vida de la instancia. Ese almacenamiento es temporal y no se comparte entre instancias: también las sesiones pueden perderse. No sustituye a una base externa para persistencia duradera. El esquema se empaqueta con la función, mientras que los archivos SQLite locales se excluyen del despliegue.
+
 ## Navegador y TypeScript
 
-React representa toda la interfaz mediante componentes TSX. Esbuild compila `public/app.tsx` y sus dependencias al arrancar, elimina los tipos y agrupa React y React DOM en un módulo servido desde `/assets/app.js`. El navegador no recibe TSX, código del servidor ni dependencias mediante un CDN. El documento HTML se conserva como punto de entrada y el CSS define el sistema visual.
+React representa toda la interfaz mediante componentes TSX. En local, esbuild compila `public/app.tsx` y sus dependencias al arrancar, elimina los tipos y agrupa React y React DOM en un módulo servido desde `/assets/app.js`. En Vercel, `npm run build` realiza esa compilación durante el despliegue y publica `dist/`; el servidor lee el resultado sin cargar esbuild. El navegador no recibe TSX ni código del servidor. El documento HTML se conserva como punto de entrada y el CSS define el sistema visual.
 
 `npm ci` instala las versiones fijadas en `package-lock.json`. `npm run typecheck` comprueba estrictamente los tipos de la interfaz y del modelo compartido; `npm run build` genera una copia de los recursos en `dist/`. El servidor mantiene el arranque con `node src/server.ts` y necesita sus dependencias locales instaladas. Su TypeScript utiliza la eliminación de tipos de Node; el chequeo estático no cubre todo el backend.
 
@@ -110,4 +112,4 @@ React representa toda la interfaz mediante componentes TSX. Esbuild compila `pub
 
 Contraseñas con scrypt y sal aleatoria; cookies `HttpOnly` y `SameSite=Strict`; sesiones con caducidad; validación del origen y token CSRF en cambios; consultas preparadas; límites de campos/cuerpo; escape de contenido; política CSP; recursos públicos en lista cerrada; catálogo de reservas anónimo para todos los perfiles, con marcas de propiedad y asignación técnica calculadas en el servidor.
 
-Estos controles no equivalen a certificar seguridad de producción ni cumplimiento normativo. El prototipo utiliza HTTP en loopback y cuentas públicas ficticias.
+Estos controles no equivalen a certificar seguridad de producción ni cumplimiento normativo. El prototipo utiliza HTTP en loopback en local y HTTPS gestionado por Vercel al desplegar la demo. Solo en Vercel se confía en `X-Forwarded-Proto` para reconocer HTTPS; la validación del origen sigue activa y las cookies HTTPS añaden `Secure`. Las cuentas son públicas y ficticias.

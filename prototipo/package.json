@@ -5,7 +5,7 @@
   "type": "module",
   "description": "SG-CICT: interfaz React y TypeScript con servidor Node y SQLite.",
   "engines": {
-    "node": ">=24.0.0"
+    "node": "24.x"
   },
   "scripts": {
     "start": "node src/server.ts",

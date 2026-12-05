@@ -4,7 +4,7 @@ Aplicación web funcional del Sistema de Gestión del Centro de Instrumentación
 
 ## Arranque en un minuto
 
-Necesitas **Node.js 24 o superior** y npm para instalar las dependencias de una copia nueva. Se ha verificado con Node 26.13.1. React y sus dependencias se sirven desde tu propio servidor; no se utiliza un CDN ni un servidor SQL externo. En esta carpeta las dependencias ya están instaladas.
+Necesitas **Node.js 24.x** y npm para instalar las dependencias de una copia nueva. También se ha verificado la ejecución directa con Node 26.13.1. React y sus dependencias se sirven desde tu propio servidor; no se utiliza un CDN ni un servidor SQL externo. En esta carpeta las dependencias ya están instaladas.
 
 Desde la raíz del repositorio:
 
@@ -19,6 +19,19 @@ Abre **http://localhost:4173**. El primer arranque crea y rellena `data/prototip
 Si tienes npm, `npm start` ejecuta el mismo comando. Para reiniciar automáticamente el servidor al editar el código del servidor: `node --watch src/server.ts`.
 
 El servidor compila automáticamente React/TSX con esbuild al arrancar. Tras editar componentes (`public/*.tsx`) o utilidades de la interfaz, reinicia el servidor y recarga. Los cambios de HTML y CSS se leen al recargar. `npm run build` también permite generar los recursos en `dist/`; la aplicación necesita la API Node para acceder a las reservas y SQLite.
+
+## Desplegar la demo en Vercel
+
+1. Sube estos cambios al repositorio que has conectado a Vercel.
+2. En **Settings → Build and Deployment**, configura **Root Directory: `prototipo`** si has importado el repositorio completo. Si el repositorio contiene directamente esta aplicación, usa su raíz.
+3. La configuración de [vercel.json](vercel.json) selecciona el preset **Node**, ejecuta **`npm run build`** y publica los recursos de **`dist`**. El servidor sigue siendo necesario: no publiques solo esa carpeta como una web estática.
+4. Vuelve a desplegar. Comprueba **`/health`** y entra con una de las cuentas de ejemplo indicadas debajo.
+
+No necesitas variables de entorno para probar la demo. Vercel establece `VERCEL=1` automáticamente y `package.json` fija Node **24.x**. Elimina cualquier valor anterior de `CICT_DB` que apunte al directorio del proyecto; por defecto se utiliza `/tmp/sg-cict/prototipo.sqlite`. No configures un comando de arranque: Vercel importa la función HTTP exportada por `src/server.ts`.
+
+La interfaz se compila durante el build y se sirve desde `dist/`, sin compilar React al arrancar la función. La API reconoce HTTPS a través de la cabecera de Vercel, permite los formularios del mismo origen y añade `Secure` a las cookies HTTPS. El esquema y los manuales se incluyen en la función; la base local y las copias de seguridad quedan excluidas.
+
+**Persistencia de la demo:** Vercel tiene un sistema de archivos de solo lectura y permite escribir en `/tmp`, que es temporal y propio de cada instancia ([documentación de Vercel](https://vercel.com/docs/functions/runtimes)). Las reservas, incidencias y sesiones se conservan mientras siga disponible esa instancia; pueden desaparecer al reiniciar, desplegar o escalar, y no se comparten entre instancias. Si se pierde la sesión, vuelve a entrar con una cuenta de ejemplo. Para conservar datos de varios usuarios de forma duradera hace falta conectar una base externa y adaptar la persistencia. En local, SQLite sigue guardándose en `data/`.
 
 ## Perfiles de ejemplo
 
@@ -62,7 +75,7 @@ Interfaz React con navegación lateral en morado oscuro, nombre y rol en líneas
 - Crear cuentas externas, editar contratos, cerrar sesiones y leer notificaciones.
 - Consultar desde la propia web la guía y los documentos de implementación.
 
-El navegador muestra el resultado; **las comprobaciones importantes se ejecutan en el servidor**. SQLite conserva los cambios al recargar o reiniciar.
+El navegador muestra el resultado; **las comprobaciones importantes se ejecutan en el servidor**. En local, SQLite conserva los cambios al recargar o reiniciar; en Vercel se aplica la persistencia temporal descrita arriba.
 
 ## Cómo estudiar el proyecto
 
@@ -86,12 +99,14 @@ npm run build
 
 `typecheck` comprueba estrictamente los tipos de la interfaz React y los contratos compartidos. `check.ts` comprueba sintaxis del servidor y las pruebas, compila React/TSX y construye el esquema; no comprueba estáticamente todo el servidor. Las pruebas usan bases temporales/en memoria y no cambian los datos de tu aplicación. Las pruebas HTTP necesitan abrir puertos locales temporales.
 
+`tests/deployment.test.ts` comprueba la exportación HTTP y ejecuta una copia compilada en un directorio sin permisos de escritura, sin fuentes React ni esbuild. Verifica los recursos, SQLite temporal, el inicio de sesión HTTPS, las cookies, CSRF y las operaciones de la API. Es una simulación local del entorno de la función; el despliegue en la cuenta de Vercel se comprueba después con `/health` y el formulario de acceso.
+
 ## Datos y configuración
 
 - `PORT=4300 node src/server.ts`: cambiar el puerto en Linux/macOS.
 - `CICT_DB=/tmp/otra-demo.sqlite node src/server.ts`: usar otra base.
 - En PowerShell: `$env:PORT = '4300'`, después `node src/server.ts`.
-- Escucha en `127.0.0.1`; es un entorno local de estudio.
+- Con `node src/server.ts` escucha en `127.0.0.1`; en Vercel la plataforma gestiona las peticiones y el puerto.
 - Las fechas se interpretan en `Europe/Madrid`, también en verano.
 - Las cuentas y equipos de ejemplo se insertan solo si la base está vacía.
 - Para reiniciar la demostración, detén el servidor y ejecuta `node scripts/reset.ts --confirmar`. Se genera antes una copia de seguridad.

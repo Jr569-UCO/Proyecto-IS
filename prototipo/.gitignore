@@ -3,6 +3,7 @@ data/*.db*
 data/backups/
 node_modules/
 dist/
+.vercel/
 coverage/
 *.log
 .DS_Store

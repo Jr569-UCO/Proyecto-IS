@@ -3,6 +3,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
 import { buildClient } from './client-build.ts';
 import { openDatabase } from './database.ts';
 import { Auth } from './auth.ts';
@@ -43,14 +44,23 @@ function csvCell(value: unknown): string {
 }
 
 export function createApplication(options: { databasePath?: string; now?: () => number; seed?: boolean } = {}) {
-  const client = buildClient();
-  const path = options.databasePath ?? resolve(ROOT, 'data/prototipo.sqlite');
+  const onVercel = process.env.VERCEL === '1';
+  const publicRoot = resolve(ROOT, onVercel ? 'dist' : 'public');
+  // En Vercel la interfaz ya está compilada: no ejecutamos esbuild en cada arranque.
+  const client = onVercel ? readFileSync(resolve(publicRoot, 'assets/app.js')) : buildClient();
+  const path = options.databasePath ?? process.env.CICT_DB ?? (onVercel
+    ? resolve(tmpdir(), 'sg-cict/prototipo.sqlite')
+    : resolve(ROOT, 'data/prototipo.sqlite'));
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true });
   const db = openDatabase(path), now = options.now ?? Date.now;
   if (options.seed !== false) seedDatabase(db, now());
   const auth = new Auth(db, now), system = new CictSystem(db, now);
   const attempts = new Map<string, { count: number; until: number }>();
-  const server = createServer(async (req, res) => {
+  const handler = async (req: IncomingMessage, res: ServerResponse) => {
+    // Vercel termina TLS antes de entregar la petición al servidor Node.
+    const secure = ('encrypted' in req.socket && req.socket.encrypted === true)
+      || (onVercel && req.headers['x-forwarded-proto'] === 'https');
+    const cookieOptions = '; HttpOnly; SameSite=Strict; Path=/; Max-Age=';
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Referrer-Policy', 'same-origin');
@@ -61,7 +71,7 @@ export function createApplication(options: { databasePath?: string; now?: () => 
       if (method === 'GET' && pathname === '/health') return json(res, 200, { ok: true });
       if (method === 'GET' && pathname === '/') {
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
-        return res.end(readFileSync(resolve(ROOT, 'public/index.html')));
+        return res.end(readFileSync(resolve(publicRoot, 'index.html')));
       }
       if (method === 'GET' && pathname === '/assets/app.js') {
         res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
@@ -69,19 +79,19 @@ export function createApplication(options: { databasePath?: string; now?: () => 
       }
       if (method === 'GET' && pathname === '/assets/styles.css') {
         res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8', 'Cache-Control': 'no-cache' });
-        return res.end(readFileSync(resolve(ROOT, 'public/styles.css')));
+        return res.end(readFileSync(resolve(publicRoot, onVercel ? 'assets/styles.css' : 'styles.css')));
       }
       if (method === 'GET' && pathname === '/assets/uco-logo.png') {
         res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-cache' });
-        return res.end(readFileSync(resolve(ROOT, 'public/images/uco-logo.png')));
+        return res.end(readFileSync(resolve(publicRoot, onVercel ? 'assets/uco-logo.png' : 'images/uco-logo.png')));
       }
       if (method === 'GET' && Object.values(instrumentImages).includes(pathname)) {
         res.writeHead(200, { 'Content-Type': pathname.endsWith('.png') ? 'image/png' : 'image/jpeg', 'Cache-Control': 'no-cache' });
-        return res.end(readFileSync(resolve(ROOT, pathname.slice(1))));
+        return res.end(readFileSync(resolve(onVercel ? publicRoot : ROOT, pathname.slice(1))));
       }
       if (method === 'GET' && pathname === '/favicon.svg') {
         res.writeHead(200, { 'Content-Type': 'image/svg+xml' });
-        return res.end(readFileSync(resolve(ROOT, 'public/favicon.svg')));
+        return res.end(readFileSync(resolve(publicRoot, 'favicon.svg')));
       }
       // Lista cerrada: nunca exponemos src/, SQLite, contraseñas o rutas arbitrarias.
       const manuals = ['README.md', 'ARQUITECTURA.md', 'MANUAL-USUARIO.md', 'API.md', 'PRUEBAS.md', 'REQUISITOS.md', 'DECISIONES.md', 'GUIA-CODIGO.md', 'PLAN-TRABAJO.md'];
@@ -92,7 +102,7 @@ export function createApplication(options: { databasePath?: string; now?: () => 
       }
       if (!pathname.startsWith('/api/')) throw new DomainError('La página no existe.', 404);
       const isWrite = !['GET', 'HEAD'].includes(method);
-      if (isWrite && req.headers.origin && req.headers.origin !== 'http://' + req.headers.host) {
+      if (isWrite && req.headers.origin && req.headers.origin !== (secure ? 'https://' : 'http://') + req.headers.host) {
         throw new DomainError('El origen de la petición no está permitido.', 403);
       }
       if (method === 'POST' && pathname === '/api/login') {
@@ -103,7 +113,7 @@ export function createApplication(options: { databasePath?: string; now?: () => 
         try {
           const result = auth.login(requiredText(body.email, 'Correo', 3, 150), requiredText(body.password, 'Contraseña', 1, 128));
           attempts.delete(ip);
-          res.setHeader('Set-Cookie', 'cict_session=' + result.token + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800');
+          res.setHeader('Set-Cookie', 'cict_session=' + result.token + cookieOptions + '28800' + (secure ? '; Secure' : ''));
           return json(res, 200, { user: result.user, csrf: result.csrf });
         } catch (error) {
           attempts.set(ip, { count: (current?.count ?? 0) + 1, until: current?.until ?? now() + 60_000 });
@@ -120,7 +130,7 @@ export function createApplication(options: { databasePath?: string; now?: () => 
       if (method === 'GET' && pathname === '/api/state') return json(res, 200, system.snapshot(actor));
       if (isLogout) {
         auth.logout(token);
-        res.setHeader('Set-Cookie', 'cict_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');
+        res.setHeader('Set-Cookie', 'cict_session=' + cookieOptions + '0' + (secure ? '; Secure' : ''));
         return json(res, 200, { ok: true });
       }
       if (method === 'POST' && pathname === '/api/availability') return json(res, 200, system.availability(actor, body as unknown as BookingInput));
@@ -150,9 +160,18 @@ export function createApplication(options: { databasePath?: string; now?: () => 
       console.error('[SG-CICT]', error);
       return json(res, 500, { error: 'No se ha podido completar la operación. Consulta la terminal del servidor.' });
     }
-  });
+  };
+  const server = createServer(handler);
   server.on('close', () => db.close());
-  return { server, db, system, auth };
+  return { server, handler, db, system, auth };
+}
+
+// Vercel importa esta función y le entrega las peticiones; no abrimos otro puerto.
+// Reutilizar la aplicación conserva la sesión y SQLite mientras viva la instancia.
+let application: ReturnType<typeof createApplication> | undefined;
+export default function handleRequest(req: IncomingMessage, res: ServerResponse) {
+  application ??= createApplication();
+  return application.handler(req, res);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

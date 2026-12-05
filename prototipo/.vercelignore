@@ -1,0 +1,8 @@
+data/
+coverage/
+tests/
+plans/
+manual/
+docs/capturas/
+*.log
+.env*

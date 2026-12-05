@@ -1,8 +1,10 @@
 /** Compila React/TSX sin exponer fuentes, dependencias o datos del servidor. */
-import { buildSync } from "esbuild";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
 export function buildClient(): Uint8Array {
+  // Solo desarrollo y build: la función desplegada lee el JavaScript de dist/.
+  const { buildSync } = createRequire(import.meta.url)("esbuild") as typeof import("esbuild");
   const result = buildSync({
     absWorkingDir: fileURLToPath(new URL("../", import.meta.url)),
     entryPoints: ["public/app.tsx"],
