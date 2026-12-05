@@ -1,4 +1,5 @@
 import type { ReactNode, ButtonHTMLAttributes } from "react";
+import { instrumentImages } from "../src/instrument-images.ts";
 import { statusName } from "./ui.ts";
 
 const symbols: Record<string, ReactNode> = {
@@ -203,6 +204,29 @@ export function Brand({ login = false }: { login?: boolean }) {
         <small>Universidad de Córdoba</small>
       </span>
     </a>
+  );
+}
+export function InstrumentImage({
+  code,
+  name,
+  icon = "atom",
+  decorative = false,
+}: {
+  code: string;
+  name: string;
+  icon?: string;
+  decorative?: boolean;
+}) {
+  const src = instrumentImages[code];
+  return src ? (
+    <img
+      className="instrument-image"
+      src={src}
+      alt={decorative ? "" : name}
+      decoding="async"
+    />
+  ) : (
+    <Icon name={icon} />
   );
 }
 export function Badge({ status, label }: { status: string; label?: string }) {

@@ -6,6 +6,7 @@ import {
   Empty,
   Heading,
   Icon,
+  InstrumentImage,
   SectionHeading,
 } from "./components.tsx";
 import {
@@ -111,7 +112,12 @@ function BookingTable({ bookings }: { bookings: BookingView[] }) {
                     <span
                       className={"mini-art " + (instrument?.accent ?? "mint")}
                     >
-                      <Icon name={instrument?.icon ?? "atom"} />
+                      <InstrumentImage
+                        code={b.code}
+                        name={b.instrumentName}
+                        icon={instrument?.icon}
+                        decorative
+                      />
                     </span>
                     <span>
                       <strong>{b.instrumentName}</strong>
@@ -335,7 +341,12 @@ export function Overview() {
               .map((i) => (
                 <a href="#catalog" className="featured-item" key={i.id}>
                   <span className={"mini-art " + i.accent}>
-                    <Icon name={i.icon} />
+                    <InstrumentImage
+                      code={i.code}
+                      name={i.name}
+                      icon={i.icon}
+                      decorative
+                    />
                   </span>
                   <span>
                     <strong>{i.name}</strong>
@@ -408,11 +419,9 @@ function InstrumentCard({ instrument: i }: { instrument: Instrument }) {
         : "disponible";
   return (
     <article className="instrument-card">
-      <div className={"instrument-art " + i.accent}>
+      <div className="instrument-art">
         <span className="instrument-category">{i.category}</span>
-        <div className="instrument-drawing">
-          <Icon name={i.icon} />
-        </div>
+        <InstrumentImage code={i.code} name={i.name} icon={i.icon} />
         <span className="instrument-code-art">{i.code}</span>
       </div>
       <div className="instrument-info">

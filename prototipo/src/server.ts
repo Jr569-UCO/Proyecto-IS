@@ -10,6 +10,7 @@ import { CictSystem, requiredText, positiveId } from './system.ts';
 import { DomainError } from './model.ts';
 import type { BookingInput } from './model.ts';
 import { seedDatabase } from './seed.ts';
+import { instrumentImages } from './instrument-images.ts';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const json = (response: ServerResponse, status: number, payload: unknown) => {
@@ -73,6 +74,10 @@ export function createApplication(options: { databasePath?: string; now?: () => 
       if (method === 'GET' && pathname === '/assets/uco-logo.png') {
         res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-cache' });
         return res.end(readFileSync(resolve(ROOT, 'public/images/uco-logo.png')));
+      }
+      if (method === 'GET' && Object.values(instrumentImages).includes(pathname)) {
+        res.writeHead(200, { 'Content-Type': pathname.endsWith('.png') ? 'image/png' : 'image/jpeg', 'Cache-Control': 'no-cache' });
+        return res.end(readFileSync(resolve(ROOT, pathname.slice(1))));
       }
       if (method === 'GET' && pathname === '/favicon.svg') {
         res.writeHead(200, { 'Content-Type': 'image/svg+xml' });

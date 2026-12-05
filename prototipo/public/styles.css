@@ -188,8 +188,9 @@ tr:last-child td { border-bottom: 0; }
 td strong { color: var(--ink); font-size: var(--type-small); }
 td small { display: block; color: var(--muted); margin-top: 8px; }
 .table-instrument { display: flex; align-items: center; gap: 12px; }
-.mini-art { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0; }
+.mini-art { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0; overflow: hidden; }
 .mini-art .icon { width: 21px; height: 21px; }
+.instrument-image { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; background: var(--surface); }
 .row-actions { text-align: right; }
 .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 6px; font-size: var(--type-caption); font-weight: 500; white-space: nowrap; }
 .badge > span { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
@@ -232,12 +233,10 @@ td small { display: block; color: var(--muted); margin-top: 8px; }
 .filter-chip.selected { --button-fill: #35213fc7; --button-border: #765a86b3; background-color: var(--button-fill); color: #fff; }
 .instrument-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
 .instrument-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
-.instrument-art { position: relative; display: grid; place-items: center; height: 180px; overflow: hidden; }
-.instrument-art::before { content: ''; position: absolute; width: 140px; height: 140px; border: 1px solid #ffffffb3; border-radius: 50%; }
+.instrument-art { position: relative; display: grid; place-items: center; height: 240px; padding: 44px 20px 30px; overflow: hidden; border-bottom: 1px solid var(--line); }
 .instrument-category { position: absolute; top: 17px; left: 20px; color: var(--text); font-size: var(--type-caption); }
 .instrument-code-art { position: absolute; bottom: 14px; right: 18px; font-size: var(--type-caption); color: var(--text); }
-.instrument-drawing { position: relative; }
-.instrument-drawing .icon { width: 86px; height: 86px; stroke-width: 1.1; }
+.instrument-art > .icon { width: 86px; height: 86px; stroke-width: 1.1; }
 .instrument-info { display: flex; flex: 1; flex-direction: column; padding: 22px; }
 .instrument-status { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 .instrument-status > span:last-child { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: var(--type-caption); }
@@ -445,7 +444,7 @@ input:not([type='checkbox']):not([type='hidden']):hover, select:hover, textarea:
   .stats-grid { gap: 12px; }.stat-card { padding: 16px; }.stat-top { align-items: start; }.stat-icon { display: none; }
   .stat-value small { font-size: var(--type-caption); }.stat-link { align-items: start; }.stat-label { font-size: 13px; }
   .instrument-grid, .guide-grid, .report-stats { grid-template-columns: minmax(0, 1fr); }
-  .instrument-art { height: 190px; }.instrument-info > p { min-height: 0; }.instrument-info h2 { font-size: 20px; }
+  .instrument-art { height: 220px; }.instrument-info > p { min-height: 0; }.instrument-info h2 { font-size: 20px; }
   .report-stat > strong { font-size: 30px; }.report-period { gap: 10px; }.report-period input { width: 180px !important; }
   .page-footer { flex-direction: column; gap: 8px; padding-block: 25px; margin-top: 20px; }
   dialog { padding: 24px 20px; border-radius: var(--layer-radius); }.dialog-heading h2 { font-size: 24px; }.form-columns { gap: 12px; }
