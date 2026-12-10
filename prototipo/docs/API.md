@@ -47,7 +47,7 @@ Las fechas siguientes son ilustrativas: selecciona un día futuro y dentro del c
 
 Son fechas locales de Madrid, no del huso del ordenador del visitante. El servidor guarda instantes numéricos en milisegundos. La disponibilidad acepta la misma estructura; no guarda nada.
 
-El inicio y el fin de las reservas deben ser **horas enteras**, con minutos `00`, dentro de **08:00–20:00** del mismo día y con el fin posterior al inicio. Por ejemplo, `09:00–10:00` es válido; `09:12–10:10` se rechaza con HTTP **400**. La regla se aplica tanto a la consulta de disponibilidad como a la creación de experimentos y mantenimientos. El registro del uso real conserva la precisión del reloj.
+Las reservas solo se permiten **de lunes a viernes en Madrid**. El inicio y el fin deben ser **horas enteras**, con minutos `00`, dentro de **08:00–20:00** del mismo día y con el fin posterior al inicio. Por ejemplo, `09:00–10:00` de un día entre semana es válido; un sábado, domingo o `09:12–10:10` se rechaza con HTTP **400**. La regla se aplica tanto a la consulta de disponibilidad como a la creación de experimentos y mantenimientos. El registro del uso real conserva la precisión del reloj.
 
 ## Alta externa de ejemplo
 
@@ -90,4 +90,4 @@ Los errores tienen forma `{ "error": "Mensaje legible" }`. El formulario conserv
 
 ## Privacidad del estado
 
-Las reservas de `GET /api/state` son anónimas para todos los perfiles, incluida administración. Omiten nombres, entidades, motivos e identificadores de usuarios y técnicos (`userId`, `technicianId`, `userName`, `technicianName`, `company` y `purpose`). Las marcas booleanas `own` y `assignedToMe` permiten mostrar las acciones autorizadas sin identificar a otras personas. El listado de cuentas se entrega solo a administración; los informes contables mantienen su acceso específico. Los avisos son siempre los del destinatario autenticado y nunca se incluyen resúmenes de contraseñas.
+Las reservas de `GET /api/state` preservan la identidad de quienes han reservado para todos los perfiles, incluida administración. Omiten `userId`, `technicianId`, `userName`, `company` y `purpose`. Incluyen `technicianName` con el nombre del técnico asignado, o `null` si no requieren técnico (HU8). Las marcas booleanas `own` y `assignedToMe` permiten mostrar las acciones autorizadas. El listado de cuentas se entrega solo a administración; los informes contables mantienen su acceso específico. Los avisos son siempre los del destinatario autenticado y nunca se incluyen resúmenes de contraseñas. Al desplazar una reserva externa por prioridad UCO, el aviso identifica la reserva y su franja, indica que se ha perdido y pide revisar el email; el correo se simula en la bandeja (HU13).

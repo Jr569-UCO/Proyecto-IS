@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { hashPassword } from './auth.ts';
-import { localDateTime, parseLocalDateTime, DAY, HOUR } from './time.ts';
+import { isWorkingDate, localDateTime, parseLocalDateTime, DAY, HOUR } from './time.ts';
 import { transaction } from './database.ts';
 
 const contractDays = (start: number, end: number): [number, number] => [
@@ -57,8 +57,12 @@ export function seedDatabase(db: DatabaseSync, now = Date.now()): void {
         .run(name, code, category, room, description, code === 'CEN-006' ? 'averiado' : 'disponible', needs, accent, icon);
     }
     const slot = (days: number, hour: string) => {
-      const date = localDateTime(now + days * DAY).slice(0, 10);
-      return parseLocalDateTime(date + 'T' + hour);
+      const date = new Date(localDateTime(now).slice(0, 10) + 'T12:00:00Z');
+      date.setUTCDate(date.getUTCDate() + days);
+      while (!isWorkingDate(date.toISOString().slice(0, 10))) {
+        date.setUTCDate(date.getUTCDate() + (days < 0 ? -1 : 1));
+      }
+      return parseLocalDateTime(date.toISOString().slice(0, 10) + 'T' + hour);
     };
     const insert = (user: number, instrument: number, tech: number | null, days: number, from: string, to: string, purpose: string, completed = false) => {
       const start = slot(days, from), end = slot(days, to);
@@ -75,7 +79,7 @@ export function seedDatabase(db: DatabaseSync, now = Date.now()): void {
     insert(3, 2, 5, -1, '10:00', '12:00', 'Sesión finalizada de demostración', true);
     // Una sesión en curso permite probar «Finalizar uso» inmediatamente con el técnico.
     const madridHour = Number(localDateTime(now).slice(11, 13));
-    if (madridHour >= 8 && madridHour < 20) {
+    if (isWorkingDate(localDateTime(now).slice(0, 10)) && madridHour >= 8 && madridHour < 20) {
       db.prepare("INSERT INTO bookings (userId,instrumentId,technicianId,startsAt,endsAt,status,kind,purpose,actualStart,createdAt) VALUES (2,3,4,?,?,'en_uso','experimento','Sesión en curso de demostración',?,?)")
         .run(slot(0, '08:00'), slot(0, '20:00'), now - 15 * 60_000, now - HOUR);
     }

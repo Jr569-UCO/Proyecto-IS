@@ -81,6 +81,7 @@ function BookingTable({ bookings }: { bookings: BookingView[] }) {
           <tr>
             <th>Instrumento</th>
             <th>Fecha y horario</th>
+            <th>Técnico asignado</th>
             <th>Estado</th>
             <th>
               <span className="sr-only">Acciones</span>
@@ -134,6 +135,7 @@ function BookingTable({ bookings }: { bookings: BookingView[] }) {
                     {time(b.startsAt)} — {time(b.endsAt)}
                   </small>
                 </td>
+                <td>{b.technicianName ?? "No requiere técnico"}</td>
                 <td>
                   <Badge status={b.status} />
                   {!!b.billableCancellation && (
@@ -275,6 +277,11 @@ export function Overview() {
         title="Vista general"
         detail="Reservas, instrumentos e incidencias del centro."
       >
+        {canMaintain(s) && (
+          <ActionButton action="maintenance" glyph="shield">
+            Programar mantenimiento
+          </ActionButton>
+        )}
         {canBook(s) && <ActionButton action="book">Nueva reserva</ActionButton>}
       </Heading>
       <section className="stats-grid" aria-label="Resumen del centro">
@@ -455,8 +462,19 @@ function InstrumentCard({ instrument: i }: { instrument: Instrument }) {
         </div>
         <div className="instrument-card-bottom">
           <span>
-            Horario<strong>08:00 — 20:00</strong>
+            Lunes a viernes<strong>08:00 — 20:00</strong>
           </span>
+          {canMaintain(s) && (
+            <ActionButton
+              action="maintenance"
+              id={i.id}
+              kind="secondary"
+              className="small"
+              glyph="shield"
+            >
+              Programar mantenimiento
+            </ActionButton>
+          )}
           {canBook(s) && state !== "averiado" ? (
             <ActionButton
               action="book"
@@ -467,14 +485,14 @@ function InstrumentCard({ instrument: i }: { instrument: Instrument }) {
             >
               Reservar
             </ActionButton>
-          ) : (
+          ) : !canMaintain(s) ? (
             <a
               className="text-link"
               href={"#" + (state === "averiado" ? "incidents" : "bookings")}
             >
               {state === "averiado" ? "Ver incidencia" : "Ver reservas"}
             </a>
-          )}
+          ) : null}
         </div>
       </div>
     </article>
@@ -562,7 +580,7 @@ export function Bookings() {
       >
         {canMaintain(s) && (
           <ActionButton action="maintenance" kind="secondary" glyph="shield">
-            Mantenimiento
+            Programar mantenimiento
           </ActionButton>
         )}
         {canBook(s) && <ActionButton action="book">Nueva reserva</ActionButton>}
@@ -571,7 +589,7 @@ export function Bookings() {
         <Icon name="shield" />
         <span>
           Consulta la ocupación de los instrumentos sin identificar a las
-          personas que han reservado.
+          personas que han reservado. Puedes ver el técnico asignado a cada reserva.
         </span>
         <strong>
           {

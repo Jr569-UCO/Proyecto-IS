@@ -37,6 +37,12 @@ export function overlaps(aStart: number, aEnd: number, bStart: number, bEnd: num
   return aStart < bEnd && bStart < aEnd;
 }
 
+/** Recibe el día de calendario de Madrid (AAAA-MM-DD), sin depender de la zona del proceso. */
+export function isWorkingDate(value: string): boolean {
+  const day = new Date(value + 'T12:00:00Z').getUTCDay();
+  return day >= 1 && day <= 5;
+}
+
 export function validateSlot(startsAt: string, endsAt: string, now: number): [number, number] {
   const start = parseLocalDateTime(startsAt), end = parseLocalDateTime(endsAt);
   if (start < now) throw new DomainError('La reserva debe comenzar en el futuro.');
@@ -47,6 +53,9 @@ export function validateSlot(startsAt: string, endsAt: string, now: number): [nu
   }
   if (!startsAt.endsWith(':00') || !endsAt.endsWith(':00')) {
     throw new DomainError('Selecciona horas enteras, por ejemplo, de 09:00 a 10:00.');
+  }
+  if (!isWorkingDate(startsAt.slice(0, 10))) {
+    throw new DomainError('Solo se puede reservar de lunes a viernes. Los fines de semana no están disponibles.');
   }
   return [start, end];
 }

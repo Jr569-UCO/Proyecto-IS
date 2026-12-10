@@ -246,7 +246,7 @@ td small { display: block; color: var(--muted); margin-top: 8px; }
 .instrument-meta, .next-slot { display: flex; align-items: start; gap: 7px; font-size: var(--type-caption); color: var(--muted); }
 .instrument-meta .icon, .next-slot .icon { width: 14px; height: 14px; margin-top: 2px; }
 .next-slot { margin-top: 9px; }
-.instrument-card-bottom { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-top: 20px; margin-top: 22px; border-top: 1px solid var(--line); }
+.instrument-card-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding-top: 20px; margin-top: 22px; border-top: 1px solid var(--line); }
 .instrument-card-bottom > span { color: var(--muted); font-size: var(--type-caption); }
 .instrument-card-bottom strong { display: block; color: var(--text); font-size: var(--type-caption); }
 

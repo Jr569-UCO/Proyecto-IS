@@ -14,7 +14,7 @@ function fixture(t: TestContext) {
   seedDatabase(db, now); t.after(() => db.close());
   const system = new CictSystem(db, () => now), auth = new Auth(db, () => now);
   const user = (id: number) => db.prepare('SELECT ' + USER_COLUMNS + ' FROM users WHERE id=?').get(id) as unknown as User;
-  const input = (instrumentId = 4, days = 5, start = '10:00', end = '12:00'): BookingInput => ({ instrumentId,
+  const input = (instrumentId = 4, days = 3, start = '10:00', end = '12:00'): BookingInput => ({ instrumentId,
     startsAt: localDateTime(BASE + days * DAY).slice(0,10) + 'T' + start,
     endsAt: localDateTime(BASE + days * DAY).slice(0,10) + 'T' + end, purpose: 'Experimento para verificar las reglas' });
   const booking = (id: number) => db.prepare('SELECT * FROM bookings WHERE id=?').get(id) as unknown as Booking;
@@ -44,9 +44,47 @@ test('Intervalos: franjas adyacentes no se solapan', () => {
   assert.equal(overlaps(8,10,10,12),false); assert.equal(overlaps(8,11,10,12),true);
 });
 test('Reservas: 08:00–20:00 es válido; se rechazan horario nocturno e intervalos invertidos', t => {
-  const f=fixture(t); assert.ok(f.system.createBooking(f.user(2),f.input(4,5,'08:00','20:00')));
+  const f=fixture(t); assert.ok(f.system.createBooking(f.user(2),f.input(4,3,'08:00','20:00')));
   assert.throws(() => f.system.createBooking(f.user(2),f.input(4,6,'07:59','10:00')), /horario permitido/);
   assert.throws(() => f.system.createBooking(f.user(2),f.input(4,6,'12:00','10:00')), /posterior/);
+});
+test('Reservas: sábados y domingos se rechazan al consultar y confirmar, también para mantenimiento', t => {
+  const f=fixture(t), before=f.db.prepare('SELECT COUNT(*) AS n FROM bookings').get()!.n;
+  for (const day of ['2026-11-28','2026-11-29']) {
+    for (const [id,kind] of [[2,'experimento'],[3,'experimento'],[4,'mantenimiento'],[1,'mantenimiento']] as const) {
+      const input={instrumentId:4,startsAt:day+'T10:00',endsAt:day+'T11:00',purpose:'Comprobación de fin de semana',kind};
+      assert.throws(()=>f.system.availability(f.user(id),input),/lunes a viernes/);
+      assert.throws(()=>f.system.createBooking(f.user(id),input),/lunes a viernes/);
+    }
+  }
+  assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM bookings').get()!.n,before);
+});
+test('Catálogo: investigadores UCO y externos ven el nombre del técnico asignado y los usos autónomos', t => {
+  const f=fixture(t);
+  const supervised=f.system.createBooking(f.user(2),f.input(1,6));
+  const autonomous=f.system.createBooking(f.user(2),f.input(4,6));
+  for (const id of [2,3]) {
+    const state=f.system.snapshot(f.user(id));
+    assert.equal(state.bookings.find(b=>b.id===supervised)?.technicianName,f.user(f.booking(supervised).technicianId!).name);
+    assert.equal(state.bookings.find(b=>b.id===autonomous)?.technicianName,null);
+  }
+});
+test('Prioridad: el externo pierde la reserva y recibe un aviso para revisar el email, solo una vez', t => {
+  const f=fixture(t), input=f.input(4,10);
+  const external=f.system.createBooking(f.user(3),input);
+  const before=f.system.snapshot(f.user(3)).notifications.length;
+  f.system.availability(f.user(2),input);
+  assert.equal(f.system.snapshot(f.user(3)).notifications.length,before);
+  f.system.createBooking(f.user(2),input);
+  assert.equal(f.booking(external).status,'desplazada');
+  const notices=f.system.snapshot(f.user(3)).notifications.filter(n=>n.title==='Reserva desplazada por prioridad UCO');
+  assert.equal(notices.length,1);
+  assert.match(notices[0].message,/has perdido/i);
+  assert.match(notices[0].message,/revisa.*email/i);
+  assert.match(notices[0].message,/2026-12-04.*10:00.*12:00/);
+  assert.ok(!f.system.snapshot(f.user(2)).notifications.some(n=>n.title==='Reserva desplazada por prioridad UCO'));
+  assert.throws(()=>f.system.createBooking(f.user(2),input),/ocupada/);
+  assert.equal(f.system.snapshot(f.user(3)).notifications.filter(n=>n.title==='Reserva desplazada por prioridad UCO').length,1);
 });
 test('Reservas: inicio y fin deben ser horas enteras al consultar y reservar, también en mantenimiento', t => {
   const f=fixture(t), before=f.db.prepare('SELECT COUNT(*) AS n FROM bookings').get()!.n;
@@ -68,7 +106,7 @@ test('Reservas: se rechazan pasado, cambio de día y fechas fuera del contrato',
 });
 test('Reservas: franjas consecutivas sin límite artificial de reservas', t => {
   const f=fixture(t);
-  for (const [start,end] of [['10:00','11:00'],['11:00','12:00'],['12:00','13:00']]) f.system.createBooking(f.user(2),f.input(4,5,start,end));
+  for (const [start,end] of [['10:00','11:00'],['11:00','12:00'],['12:00','13:00']]) f.system.createBooking(f.user(2),f.input(4,3,start,end));
   assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM bookings WHERE instrumentId=4 AND startsAt>=?').get(parseLocalDateTime(f.input().startsAt))!.n,3);
 });
 test('Reservas: prevalece la primera reserva UCO', t => {
@@ -90,9 +128,9 @@ test('Prioridad: menos de siete días tampoco permite desplazar', t => {
   assert.throws(() => f.system.createBooking(f.user(2),f.input(1,10)), /protegida/);
 });
 test('Técnicos: asignación automática y rechazo cuando ambos están ocupados', t => {
-  const f=fixture(t), first=f.system.createBooking(f.user(2),f.input(1)), second=f.system.createBooking(f.user(2),f.input(2));
+  const f=fixture(t), first=f.system.createBooking(f.user(2),f.input(1,6)), second=f.system.createBooking(f.user(2),f.input(2,6));
   assert.notEqual(f.booking(first).technicianId,f.booking(second).technicianId);
-  assert.throws(() => f.system.createBooking(f.user(2),f.input(3)), /técnico disponible/);
+  assert.throws(() => f.system.createBooking(f.user(2),f.input(3,6)), /técnico disponible/);
 });
 test('Sala compartida: instrumentos autónomos distintos admiten el mismo horario', t => {
   const f=fixture(t); f.system.resolveIncident(f.user(4),1,'Rotor revisado y equilibrado correctamente.');
@@ -122,7 +160,7 @@ test('Incidencias: bloqueo, conservación de citas y aviso a cada usuario afecta
   assert.equal(f.db.prepare("SELECT COUNT(DISTINCT userId) AS n FROM notifications WHERE title='Una avería afecta a tu reserva'").get()!.n,2);
 });
 test('Incidencias: se avisa al propietario de un uso que supera su franja sin reservas futuras', t => {
-  const f=fixture(t), id=f.system.createBooking(f.user(2),f.input(4,5,'10:00','11:00'));
+  const f=fixture(t), id=f.system.createBooking(f.user(2),f.input(4,3,'10:00','11:00'));
   f.setNow(f.booking(id).startsAt); f.system.recordUsage(f.user(1),id,'start');
   f.setNow(f.booking(id).endsAt+60_000);
   f.system.createIncident(f.user(1),4,'La balanza falla durante una sesión prolongada.');
@@ -131,7 +169,7 @@ test('Incidencias: se avisa al propietario de un uso que supera su franja sin re
   assert.equal(notices.length,1);
 });
 test('Incidencias: varias reservas afectadas generan un solo aviso por usuario', t => {
-  const f=fixture(t), id=f.system.createBooking(f.user(2),f.input(4,5,'10:00','11:00'));
+  const f=fixture(t), id=f.system.createBooking(f.user(2),f.input(4,3,'10:00','11:00'));
   f.system.createBooking(f.user(2),f.input(4,6));
   f.system.createBooking(f.user(3),f.input(4,7));
   f.system.createBooking(f.user(3),f.input(4,8));
@@ -166,7 +204,7 @@ test('Mantenimiento: programar una reparación no declara reparado el equipo', t
 });
 test('Uso real: técnico asignado, inicio dentro de la franja y fin posterior', t => {
   const f=fixture(t), id=f.system.createBooking(f.user(2),f.input(1));
-  // Cerramos la sesión de ejemplo antes de avanzar el reloj cinco días.
+  // Cerramos la sesión de ejemplo antes de avanzar el reloj al viernes.
   const running=f.db.prepare("SELECT id FROM bookings WHERE status='en_uso'").get() as {id:number};
   f.system.recordUsage(f.user(4),running.id,'finish');
   assert.throws(() => f.system.recordUsage(f.user(4),id,'start'), /durante la franja/);
@@ -188,8 +226,8 @@ test('Informes: cancelaciones tardías separadas del uso real', t => {
   assert.equal(row?.usageHours,0); assert.equal(row?.cancellationHours,2);
 });
 test('Informes: el total suma los conceptos publicados tras redondear a dos decimales', t => {
-  const f=fixture(t), first=f.system.createBooking(f.user(2),f.input(4,5,'10:00','11:00'));
-  const second=f.system.createBooking(f.user(2),f.input(4,5,'12:00','13:00'));
+  const f=fixture(t), first=f.system.createBooking(f.user(2),f.input(4,3,'10:00','11:00'));
+  const second=f.system.createBooking(f.user(2),f.input(4,3,'12:00','13:00'));
   f.setNow(f.booking(first).startsAt); f.system.recordUsage(f.user(1),first,'start');
   f.setNow(f.booking(first).startsAt+18_000); f.system.recordUsage(f.user(1),first,'finish');
   f.system.cancelBooking(f.user(2),second);
@@ -201,7 +239,7 @@ test('Informes: el total suma los conceptos publicados tras redondear a dos deci
 test('Informes: las sesiones de un grupo se suman antes de redondear el uso', t => {
   const f=fixture(t);
   for (const [start,end] of [['10:00','11:00'],['12:00','13:00']]) {
-    const id=f.system.createBooking(f.user(2),f.input(4,5,start,end));
+    const id=f.system.createBooking(f.user(2),f.input(4,3,start,end));
     f.setNow(f.booking(id).startsAt); f.system.recordUsage(f.user(1),id,'start');
     f.setNow(f.booking(id).startsAt+9_000); f.system.recordUsage(f.user(1),id,'finish');
   }
@@ -213,7 +251,7 @@ test('Informes: las sesiones de un grupo se suman antes de redondear el uso', t 
 test('Informes: los empates decimales redondean hacia arriba sin pérdida de precisión', t => {
   const f=fixture(t);
   for (const [userId,start,end,duration] of [[2,'10:00','11:00',522_000],[3,'12:00','14:00',3_618_000]] as const) {
-    const id=f.system.createBooking(f.user(userId),f.input(4,5,start,end));
+    const id=f.system.createBooking(f.user(userId),f.input(4,3,start,end));
     f.setNow(f.booking(id).startsAt); f.system.recordUsage(f.user(1),id,'start');
     f.setNow(f.booking(id).startsAt+duration); f.system.recordUsage(f.user(1),id,'finish');
   }
@@ -229,17 +267,19 @@ test('Permisos: consulta no reserva; investigación no ve informes ni crea cuent
   assert.throws(() => f.system.report(f.user(2),'2026-11'), /permiso/);
   assert.throws(() => f.system.createExternal(f.user(2),{}), /permiso/);
 });
-test('Privacidad: catálogo de reservas sin identidades para ningún perfil, conservando permisos propios', t => {
+test('Privacidad: catálogo sin identidad del investigador, con técnico asignado y permisos propios', t => {
   const f=fixture(t);
   for (const id of [1,2,3,4,5,6,7]) {
     const state=f.system.snapshot(f.user(id));
     assert.ok(state.bookings.length>0);
     for (const booking of state.bookings) {
-      for (const field of ['userId','userName','company','purpose','technicianId','technicianName']) {
+      for (const field of ['userId','userName','company','purpose','technicianId']) {
         assert.equal(field in booking,false,'El perfil '+state.user.role+' recibe '+field+' en una reserva');
       }
       assert.equal(booking.own,f.booking(booking.id).userId===id);
       assert.equal(booking.assignedToMe,f.booking(booking.id).technicianId===id);
+      const technicianId=f.booking(booking.id).technicianId;
+      assert.equal(booking.technicianName,technicianId===null?null:f.user(technicianId).name);
     }
     if (id!==1) assert.equal(state.users.length,0);
     assert.equal(JSON.stringify(state).includes('passwordHash'),false);

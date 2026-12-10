@@ -18,6 +18,7 @@ export interface Booking {
 }
 export interface BookingView extends Omit<Booking, 'userId' | 'technicianId' | 'purpose'> {
   instrumentName: string; room: string; code: string; own: boolean; assignedToMe: boolean;
+  technicianName: string | null;
 }
 export interface Incident {
   id: number; instrumentId: number; userId: number; description: string;

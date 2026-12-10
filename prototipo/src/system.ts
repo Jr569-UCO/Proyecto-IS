@@ -2,7 +2,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { User, Instrument, Booking, BookingInput, BookingView, Incident, Notification, ReportRow, Snapshot, Role } from './model.ts';
 import { DomainError } from './model.ts';
 import { assertAccess, hashPassword, USER_COLUMNS } from './auth.ts';
-import { DAY, HOUR, TIMEZONE, monthRange, parseLocalDateTime, validateSlot } from './time.ts';
+import { DAY, HOUR, TIMEZONE, localDateTime, monthRange, parseLocalDateTime, validateSlot } from './time.ts';
 import { transaction } from './database.ts';
 
 const STAFF: Role[] = ['admin', 'tecnico', 'contable'];
@@ -92,7 +92,12 @@ export class CictSystem {
       const plan = this.plan(actor, input);
       for (const old of plan.displaced) {
         this.db.prepare("UPDATE bookings SET status = 'desplazada' WHERE id = ?").run(old.id);
-        this.notify(old.userId, 'Reserva desplazada por prioridad UCO', 'La reserva #' + old.id + ' de ' + plan.item.name + ' ha sido desplazada al faltar más de siete días. Puedes elegir otra franja.');
+        const start = localDateTime(old.startsAt), end = localDateTime(old.endsAt);
+        this.notify(old.userId, 'Reserva desplazada por prioridad UCO',
+          'Has perdido la reserva #' + old.id + ' de ' + plan.item.name + ' del ' + start.slice(0, 10)
+          + ', de ' + start.slice(11) + ' a ' + end.slice(11) + ' (Europe/Madrid). '
+          + 'Un usuario UCO ha reservado una franja coincidente y tiene preferencia porque faltan más de siete días para tu reserva. '
+          + 'Revisa tu email para consultar el aviso. En esta demostración el correo se simula con esta notificación; puedes reservar otra franja.');
       }
       const result = this.db.prepare("INSERT INTO bookings (userId,instrumentId,technicianId,startsAt,endsAt,status,kind,purpose,createdAt) VALUES (?,?,?,?,?,'confirmada',?,?,?)")
         .run(actor.id, plan.item.id, plan.technicianId, plan.start, plan.end, plan.kind, purpose, this.now());
@@ -233,8 +238,10 @@ export class CictSystem {
     const staff = STAFF.includes(actor.role);
     const bookings = this.db.prepare(`SELECT b.id, b.instrumentId, b.startsAt, b.endsAt, b.status, b.kind,
       b.actualStart, b.actualEnd, b.cancelledAt, b.billableCancellation, b.createdAt,
-      i.name AS instrumentName, i.room, i.code, b.userId = ? AS own, b.technicianId = ? AS assignedToMe
-      FROM bookings b JOIN instruments i ON i.id = b.instrumentId ORDER BY b.startsAt DESC`)
+      i.name AS instrumentName, i.room, i.code, t.name AS technicianName,
+      b.userId = ? AS own, b.technicianId = ? AS assignedToMe
+      FROM bookings b JOIN instruments i ON i.id = b.instrumentId
+      LEFT JOIN users t ON t.id = b.technicianId ORDER BY b.startsAt DESC`)
       .all(actor.id, actor.id) as unknown as BookingView[];
     const safeBookings = bookings.map(b => ({ ...b, own: Boolean(b.own), assignedToMe: Boolean(b.assignedToMe) }));
     const incidents = this.db.prepare('SELECT n.*, i.name AS instrumentName, i.code FROM incidents n JOIN instruments i ON i.id=n.instrumentId ORDER BY n.createdAt DESC').all() as unknown as Incident[];

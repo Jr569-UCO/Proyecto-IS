@@ -1,3 +1,6 @@
+import { isWorkingDate } from "../src/time.ts";
+export { isWorkingDate };
+
 /** Formatos compartidos por los componentes React. */
 export const date = (
   timestamp: number,
@@ -29,6 +32,12 @@ export const calendarDay = (timestamp: number, offset = 0) => {
   const day = new Date(dateKey(timestamp) + "T12:00:00Z");
   day.setUTCDate(day.getUTCDate() + offset);
   return day.getTime();
+};
+/** Siguiente día de lunes a viernes, incluso al cambiar la hora o el año. */
+export const nextWorkingDay = (timestamp: number) => {
+  let day = calendarDay(timestamp, 1);
+  while (!isWorkingDate(dateKey(day))) day = calendarDay(day, 1);
+  return day;
 };
 export const hours = (value: number) =>
   new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 }).format(value) +

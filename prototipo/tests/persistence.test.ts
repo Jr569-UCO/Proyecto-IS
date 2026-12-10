@@ -9,7 +9,7 @@ import { CictSystem } from '../src/system.ts';
 import { Auth } from '../src/auth.ts';
 import { DAY, localDateTime, parseLocalDateTime } from '../src/time.ts';
 
-for (const date of ['2026-12-05T10:00', '2026-07-05T10:00']) {
+for (const date of ['2026-12-06T10:00', '2026-07-05T10:00']) {
   test('Contratos de ejemplo: permiten reservar el último día completo en Madrid desde ' + date, t => {
     const db=openDatabase(); t.after(()=>db.close());
     const seededAt=parseLocalDateTime(date);
@@ -69,7 +69,7 @@ test('Contratos de ejemplo: una base antigua normaliza solo las fechas originale
     assert.equal(user.contractStart,parseLocalDateTime('2025-12-05T00:00'));
     assert.equal(user.contractEnd,parseLocalDateTime('2027-12-05T23:59')+59_999);
     assert.equal(second.prepare('SELECT contractEnd FROM users WHERE id=8').get()!.contractEnd,parseLocalDateTime('2026-12-04T23:59')+59_999);
-    assert.equal(new CictSystem(second,now).availability(user,{instrumentId:4,startsAt:'2027-12-05T19:00',endsAt:'2027-12-05T20:00',purpose:'Último día después de migrar'}).available,true);
+    assert.equal(new CictSystem(second,now).availability(user,{instrumentId:4,startsAt:'2027-12-03T19:00',endsAt:'2027-12-03T20:00',purpose:'Último viernes después de migrar'}).available,true);
     assert.throws(()=>reopenedAuth.login('caducado@emailex.es','Demo2026!'),/no está vigente/);
   } finally { second.close(); }
 });
@@ -80,7 +80,7 @@ test('Persistencia: reserva y sesión sobreviven al cierre y reapertura de SQLit
   const now=()=>parseLocalDateTime('2026-11-24T09:00');
   const first=openDatabase(path); seedDatabase(first,now());
   const auth=new Auth(first,now), session=auth.login('uco@uco.es','Demo2026!');
-  const id=new CictSystem(first,now).createBooking(session.user,{instrumentId:4,startsAt:'2026-11-29T10:00',endsAt:'2026-11-29T11:00',purpose:'Comprobación de persistencia entre arranques'});
+  const id=new CictSystem(first,now).createBooking(session.user,{instrumentId:4,startsAt:'2026-11-27T10:00',endsAt:'2026-11-27T11:00',purpose:'Comprobación de persistencia entre arranques'});
   first.close();
   const second=openDatabase(path);
   try {

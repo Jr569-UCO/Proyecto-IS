@@ -8,16 +8,16 @@ Fuente: `docs/entregas/P2_equipo204.pdf` del repositorio. «Implementado» se re
 | RF-02 | **Simulado**: cuenta UCO local; integración Moodle pendiente | `auth.ts`, `seed.ts` |
 | RF-03 | Alta externa por administración | `system.ts`, usuarios |
 | RF-04 | Catálogo, ocupación y consulta de disponibilidad | `snapshot`, `availability` |
-| RF-05 | Catálogo de reservas anónimo para todos los perfiles (HU6) | `snapshot` |
+| RF-05 | Catálogo sin identidad de quien reserva (HU6), con nombre del técnico asignado (HU8) | `snapshot` |
 | RF-06 | Reserva de instrumento e intervalo | `createBooking` |
-| RF-07 | Experimentos entre 08:00 y 20:00 de Madrid | `validateSlot` |
+| RF-07 | Experimentos y mantenimientos de lunes a viernes entre 08:00 y 20:00 de Madrid | `validateSlot` |
 | RF-08 | Sin máximo artificial de reservas por persona | `createBooking` |
 | RF-09 | Asignación automática de técnico activo libre | `plan` |
 | RF-10 | Rechazo si no queda técnico disponible | `plan` |
 | RF-11 | Detección de solapamiento de instrumento y técnico | `plan` |
 | RF-12 | Una reserva UCO existente no se desplaza | `plan` |
 | RF-13 | UCO desplaza citas externas a más de siete días | `plan`, `createBooking` |
-| RF-14 | **Simulado**: aviso persistente al usuario desplazado | `notify`, bandeja |
+| RF-14 | **Simulado**: aviso al externo de pérdida de su reserva por prioridad UCO, con indicación de revisar el email (HU13) | `notify`, bandeja |
 | RF-15 | Reserva externa protegida a siete días o menos | `plan` |
 | RF-16 | Cancelación gratuita con al menos 24 horas | `cancelBooking` |
 | RF-17 | Cancelación posterior registrada como facturable | `cancelBooking`, `report` |
@@ -27,7 +27,7 @@ Fuente: `docs/entregas/P2_equipo204.pdf` del repositorio. «Implementado» se re
 | RF-21 | Equipo averiado rechaza nuevas sesiones | `plan` |
 | RF-22 | Avería persiste hasta resolver todos sus partes | `resolveIncident` |
 | RF-23 | **Simulado**: avisos por avería a cada afectado | `notify`, bandeja |
-| RF-24 | Reserva técnica de mantenimiento | `createBooking` |
+| RF-24 | Reserva técnica de mantenimiento desde la vista general, los instrumentos y el catálogo de reservas (HU21) | `createBooking` |
 | RF-25 | Mantenimiento incompatible se rechaza; no mueve citas | `plan` |
 | RF-26 | Inicio/fin por técnico asignado; admin en equipos autónomos | `recordUsage` |
 | RF-27 | Consumo mensual por cliente y equipo | `report` |
@@ -39,7 +39,7 @@ Fuente: `docs/entregas/P2_equipo204.pdf` del repositorio. «Implementado» se re
 
 Las cuentas distinguen UCO/externos y perfiles internos; el catálogo incluye sala, estado y necesidad de técnico. Las reservas conservan persona, equipo, técnico e intervalos previstos/reales. Los partes registran descripción y resolución. Los informes agrupan consumo.
 
-La disponibilidad no incluye turnos/festivos/especialidades: se utiliza el horario 08–20 y la ocupación registrada. Los contratos y clientes están simplificados como datos de cuenta. Consulta `DECISIONES.md` antes de ampliar esas entidades.
+La disponibilidad no incluye turnos/festivos/especialidades: se utiliza el horario de lunes a viernes de 08–20 y la ocupación registrada. Los contratos y clientes están simplificados como datos de cuenta. Consulta `DECISIONES.md` antes de ampliar esas entidades.
 
 ## Requisitos no funcionales
 

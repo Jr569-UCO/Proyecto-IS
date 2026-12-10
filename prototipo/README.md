@@ -63,13 +63,13 @@ Interfaz React con navegación lateral en morado oscuro, nombre y rol en líneas
 ## Qué puedes hacer
 
 - Consultar el catálogo, buscar por técnica/nombre/código y ver la ocupación.
-- Consultar el **Catálogo de reservas** sin identificar a quienes han reservado, con filtros de estado y reservas propias.
-- Crear reservas de 08:00 a 20:00, con asignación automática de técnico.
+- Consultar el **Catálogo de reservas** con el nombre del técnico asignado, sin identificar a quienes han reservado, con filtros de estado y reservas propias.
+- Crear reservas de lunes a viernes de 08:00 a 20:00, con asignación automática de técnico.
 - Verificar disponibilidad antes de reservar. El servidor vuelve a comprobarla al confirmar.
-- Aplicar prioridad UCO sobre reservas externas a más de siete días.
+- Aplicar prioridad UCO sobre reservas externas a más de siete días; el externo recibe un aviso de pérdida de la reserva que pide revisar el email, simulado en la bandeja.
 - Cancelar; distinguir cancelaciones gratuitas y tardías facturables.
 - Abrir incidencias, bloquear equipos, notificar afectados y registrar reparaciones.
-- Programar mantenimientos sin desplazar citas existentes.
+- Programar mantenimientos desde la vista general, las tarjetas de instrumentos o el catálogo de reservas con un perfil técnico o de administración, sin desplazar citas existentes.
 - Registrar comienzo y fin del uso real, con permisos técnicos.
 - Consultar consumo mensual por cliente/instrumento y descargarlo como CSV.
 - Crear cuentas externas, editar contratos, cerrar sesiones y leer notificaciones.

@@ -14,12 +14,12 @@ Este documento diferencia las reglas de vuestra P2 de las decisiones adoptadas p
 | Exactamente siete días, P-02 | La reserva externa queda protegida | Solo se desplaza cuando faltan estrictamente más de 168 horas |
 | Prioridad, P-03 | UCO desplaza únicamente experimentos externos futuros confirmados | Nunca desplaza UCO, mantenimiento ni uso iniciado |
 | Intervalos | `[inicio, fin)` | Las franjas consecutivas son compatibles |
-| Horas de reserva | Inicio y fin en horas enteras, dentro de 08:00–20:00 | Desplegables en formato de 24 horas; el fin ofrece horas posteriores al inicio. La API rechaza minutos distintos de `00`; el uso real mantiene la precisión del reloj |
+| Horas de reserva | De lunes a viernes en Madrid; inicio y fin en horas enteras, dentro de 08:00–20:00 | Formulario y API rechazan sábados y domingos en experimentos y mantenimientos; el día inicial salta al siguiente día entre semana. El uso real mantiene la precisión del reloj |
 | Antelación de cancelación | Al menos 24 horas es gratis | A 23 h 59 min se registra duración prevista facturable |
 | Contrato | Debe estar vigente al acceder y cubrir el fin de la nueva reserva | Días completos de Madrid, hasta 23:59:59.999 inclusive. La migración de la semilla solo normaliza las identidades y los intervalos originales reconocibles; conserva los contratos editados |
 | Sala, P-04 | Se reserva el instrumento | Se permite compartir sala usando equipos distintos |
 | Mantenimiento, P-06 | Rechazar la franja incompatible | Conserva citas anteriores; no decide desplazarlas |
-| Técnicos | Dos perfiles de ejemplo, disponibles 08–20 mientras no tengan otra reserva | No hay festivos, turnos, bajas ni especialidades por instrumento |
+| Técnicos | Dos perfiles de ejemplo, disponibles de lunes a viernes 08–20 mientras no tengan otra reserva | No hay calendario de festivos, turnos, bajas ni especialidades por instrumento |
 | Asignación técnica | Primer técnico activo libre por identificador | No incluye optimización de cargas |
 | Equipos autónomos | El administrador puede registrar su uso real | No se asigna técnico a una reserva que no lo requiere |
 | Uso real | Solo se inicia durante la franja prevista; puede finalizar después | El técnico debe cerrar la sesión; mientras tanto impide otro uso real incompatible |
@@ -30,7 +30,7 @@ Este documento diferencia las reglas de vuestra P2 de las decisiones adoptadas p
 | Cierre de sesión | Una sesión vigente puede cerrarse aunque la cuenta haya perdido acceso | Mantiene la validación del origen y del token CSRF |
 | Tarifas, P-01/P-05 | No se asignan importes ni se cobran pagos | Se exportan horas para el proceso contable |
 | Consulta, P-07 | Lectura del catálogo, ocupación, incidencias y contacto | No crea reservas ni modifica recursos |
-| Privacidad, HU6/RF-05 | Catálogo de reservas anónimo para todos los perfiles | No incluye nombres, motivos, entidades ni identificadores personales; `own` y `assignedToMe` conservan las acciones permitidas. La gestión de cuentas y los informes tienen accesos específicos |
+| Privacidad, HU6/RF-05 y HU8 | Catálogo sin identificar a quien reserva; muestra el técnico asignado | `technicianName` muestra el técnico o `null` para usos autónomos; se omiten los identificadores personales, la entidad y el motivo. `own` y `assignedToMe` conservan las acciones permitidas |
 | Registro | Solo administración crea cuentas externas | No hay autorregistro público ni recuperación de contraseña |
 | Contacto | Dirección ficticia con dominio `.invalid` | Debe sustituirse por el contacto oficial |
 | Idioma | Español para estudiar el ejemplo | Revisar idioma de la entrega final; la P2 menciona documentación en inglés |

@@ -46,9 +46,10 @@ Se usa `--test-isolation=none` para que los resultados individuales sean visible
 | Calendario | Gráfico de cinco días y fecha inicial del formulario durante cambios de hora | Fechas consecutivas de Madrid, sin omisiones ni duplicados |
 | Horario | 08–20; 07:59; fin antes de inicio | Aceptar / rechazar / rechazar |
 | Horas enteras | Inicio o fin con minutos distintos de `00` | Rechazo en disponibilidad y creación, también para mantenimiento y peticiones directas a la API |
+| Fin de semana | Sábado o domingo de Madrid | Formulario y API rechazan experimentos y mantenimientos; fecha inicial en el siguiente día entre semana |
 | Intervalos | Una termina cuando otra empieza | Compatibles |
 | UCO | Repetir una reserva UCO existente | Conflicto; se conserva la primera |
-| Prioridad | Externa a más de siete días | Desplazada, aviso y nueva reserva |
+| Prioridad | Externa a más de siete días | Desplazada, nueva reserva UCO y aviso solo al externo de que ha perdido su reserva y debe revisar el email; consultar disponibilidad no genera avisos |
 | Límite de prioridad | Exactamente siete días o menos | Reserva externa protegida |
 | Técnicos | Ambos ocupados en otros equipos | Nueva sesión rechazada |
 | Sala | Dos instrumentos autónomos distintos | Reservas simultáneas permitidas |
@@ -59,11 +60,12 @@ Se usa `--test-isolation=none` para que los resultados individuales sean visible
 | Avería | Uso que continúa tras el fin previsto, con varias citas de la misma persona | Un aviso por usuario afectado, aunque solo quede el uso prolongado |
 | Reparación | Resolver solo una de dos averías | El equipo permanece bloqueado |
 | Mantenimiento | Coincidir con una cita existente | Rechazo sin mover la cita |
+| Mantenimiento técnico | Programar desde la vista general o una tarjeta de instrumento | Formulario de mantenimiento con el instrumento preseleccionado; reserva el instrumento y al propio técnico |
 | Uso real | Técnico ajeno, inicio anticipado o fin sin inicio | Denegado |
 | Informe | Sesión que cruza un cambio de mes | Solo cuenta la parte del mes seleccionado |
 | Cancelación e informe | Sesión cancelada tarde | Horas previstas separadas del uso real |
 | Redondeo del informe | Varias sesiones pequeñas y medias centésimas como 522 s y 3618 s | Sumar duraciones antes de redondear; 0,15 h y 1,01 h respectivamente; total igual a la suma de los conceptos publicados |
-| Privacidad | Consultar el catálogo desde cualquier perfil | Sin nombres, entidades, motivos ni identificadores personales; conserva las marcas de propiedad y asignación técnica |
+| Privacidad | Consultar el catálogo desde cualquier perfil | Sin identidad, entidad ni motivo de quien reservó; incluye nombre del técnico o `null` para uso autónomo y conserva las marcas de permisos |
 | Persistencia | Cerrar y reabrir la base | Reserva y sesión siguen presentes |
 | Correos | Abrir una base con los ocho alias antiguos de ejemplo | Nuevos dominios, conservando cuentas, contraseñas, reservas y sesiones; actualización repetible |
 | Correos | El correo de destino ya pertenece a otra cuenta | Se conservan ambas cuentas y sus correos; los demás alias migran y el arranque continúa |
@@ -109,7 +111,7 @@ Las regresiones comprueban que **Saltar al contenido** con Enter conserva la sec
 - [Panel móvil](capturas/05-movil.png).
 - [Reserva con desplegables de horas](capturas/06-reserva.png).
 - [Reserva en móvil](capturas/07-reserva-movil.png).
-- [Catálogo de reservas anónimo](capturas/08-catalogo-reservas.png).
+- [Catálogo de reservas](capturas/08-catalogo-reservas.png).
 
 Las capturas proceden de la base de prueba y sus operaciones; no son diseños simulados ni pantallas con datos de producción.
 
@@ -119,7 +121,7 @@ La pasada del 5 de diciembre guardó sus ocho capturas en `/tmp/sg-cict-fixed-re
 
 | Hallazgo | Causa y corrección |
 | --- | --- |
-| El catálogo permitía identificar reservas con perfiles internos | La respuesta del servidor exceptuaba a administración, técnicos y contabilidad, y la tabla mostraba responsable y técnico. La consulta de reservas ahora selecciona solo datos anónimos para todos los perfiles; las acciones usan marcas booleanas. Verificado en dominio, HTTP y navegador. |
+| El catálogo permitía identificar a quien reservaba con perfiles internos | La respuesta exceptuaba a administración, técnicos y contabilidad. Ahora se omite la identidad de quien reserva para todos los perfiles y las acciones usan marcas booleanas. HU8 permite consultar el nombre del técnico asignado. Verificado en dominio, HTTP y navegador. |
 | Una prueba de uso real no podía empezar una nueva sesión | La semilla mantenía una sesión anterior del mismo técnico en uso. La prueba cierra esa sesión antes de avanzar su reloj; se conserva la protección real del sistema. |
 | El documento desbordaba a 390 px | Un texto accesible posicionado dentro de la tabla tomaba una referencia fuera del contenedor desplazable. Se posicionó el contenedor para que el contenido permanezca dentro de su área. La prueba del ancho del documento verifica la corrección. |
 | Captura móvil tomada durante la transición del menú | El script espera a que el panel lateral quede fuera de pantalla antes de capturar. |

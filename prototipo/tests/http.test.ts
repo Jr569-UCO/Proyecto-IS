@@ -32,9 +32,22 @@ test('HTTP: sesión, formularios, permisos, recursos y exportación', async t =>
     assert.equal((await call('/api/notifications/read',{}, {Origin:'https://otro.example.invalid'})).status,403);
   });
   await t.test('Se crea una reserva y el conflicto devuelve 409',async()=>{
-    const payload={instrumentId:4,startsAt:'2026-11-29T10:00',endsAt:'2026-11-29T11:00',purpose:'Ensayo de extremo a extremo'};
+    const payload={instrumentId:4,startsAt:'2026-11-27T10:00',endsAt:'2026-11-27T11:00',purpose:'Ensayo de extremo a extremo'};
     assert.equal((await call('/api/bookings',payload)).status,201);
     assert.equal((await call('/api/bookings',payload)).status,409);
+  });
+  await t.test('La API rechaza sábados y domingos sin crear reservas',async()=>{
+    const before=(await(await call('/api/state')).json()).bookings.length;
+    for (const day of ['2026-11-28','2026-11-29']) {
+      for (const kind of ['experimento','mantenimiento']) {
+        for (const path of ['/api/availability','/api/bookings']) {
+          const response=await call(path,{instrumentId:4,kind,startsAt:day+'T10:00',endsAt:day+'T11:00',purpose:'Intento de reserva en fin de semana'});
+          assert.equal(response.status,400);
+          assert.match((await response.json()).error,/lunes a viernes/);
+        }
+      }
+    }
+    assert.equal((await(await call('/api/state')).json()).bookings.length,before);
   });
   await t.test('La API rechaza minutos en disponibilidad y reservas de experimento o mantenimiento',async()=>{
     const before=(await(await call('/api/state')).json()).bookings.length;
@@ -51,7 +64,8 @@ test('HTTP: sesión, formularios, permisos, recursos y exportación', async t =>
     const state=await(await call('/api/state')).json();
     assert.ok(state.bookings.length>0);
     for (const booking of state.bookings) {
-      for (const field of ['userId','userName','company','purpose','technicianId','technicianName']) assert.equal(field in booking,false);
+      for (const field of ['userId','userName','company','purpose','technicianId']) assert.equal(field in booking,false);
+      assert.ok(booking.technicianName===null || typeof booking.technicianName==='string');
       assert.equal(typeof booking.own,'boolean');
       assert.equal(typeof booking.assignedToMe,'boolean');
     }

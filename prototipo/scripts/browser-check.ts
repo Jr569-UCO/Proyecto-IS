@@ -8,7 +8,7 @@ import { createApplication } from '../src/server.ts';
 import { HOUR, parseLocalDateTime } from '../src/time.ts';
 
 test('Navegador: acceso, pantallas, formularios, permisos y móvil', async t => {
-  let controlledClock: { server: number; local: number } | null = null;
+  let controlledClock: { server: number; local: number } | null = { server: parseLocalDateTime('2026-12-10T09:00'), local: performance.now() };
   const now = () => controlledClock ? controlledClock.server + performance.now() - controlledClock.local : Date.now();
   const app = createApplication({ databasePath: ':memory:', now });
   let stateRequests = 0, reportRequests = 0;
@@ -56,7 +56,12 @@ test('Navegador: acceso, pantallas, formularios, permisos y móvil', async t => 
   const wait = async (condition: string, attempts = 100) => evaluate('(async()=>{for(let n=0;n<' + attempts + ';n++){if(' + condition + ')return true;await new Promise(r=>setTimeout(r,70))}throw new Error(' + JSON.stringify('No se cumplió: ' + condition) + ')})()');
   const click = async (selector: string) => evaluate('(()=>{const x=document.querySelector(' + JSON.stringify(selector) + ');if(!x)throw new Error("Elemento ausente");x.click();return true})()');
   const fill = async (selector: string, value: string) => evaluate('(()=>{const x=document.querySelector(' + JSON.stringify(selector) + ');(Object.getOwnPropertyDescriptor(x instanceof HTMLSelectElement?HTMLSelectElement.prototype:x instanceof HTMLTextAreaElement?HTMLTextAreaElement.prototype:HTMLInputElement.prototype,"value").set).call(x,' + JSON.stringify(value) + ');x.dispatchEvent(new Event("input",{bubbles:true}));x.dispatchEvent(new Event("change",{bubbles:true}));return true})()');
-  const go = async (page: string) => { await evaluate('(()=>{location.hash=' + JSON.stringify(page) + ';return true})()'); await wait('!!document.querySelector(' + JSON.stringify('a[href="#' + page + '"].active') + ')'); };
+  const go = async (page: string) => {
+    await evaluate('(()=>{location.hash=' + JSON.stringify(page) + ';return true})()');
+    await wait(page==='inbox'
+      ? 'document.querySelector(".breadcrumb strong")?.textContent === "Notificaciones"'
+      : '!!document.querySelector(' + JSON.stringify('a[href="#' + page + '"].active') + ')');
+  };
   const folder = process.env.BROWSER_CAPTURE_DIR ? resolve(process.env.BROWSER_CAPTURE_DIR) : fileURLToPath(new URL('../docs/capturas/', import.meta.url));
   mkdirSync(folder, { recursive: true });
   const capture = async (name: string) => {
@@ -94,6 +99,7 @@ test('Navegador: acceso, pantallas, formularios, permisos y móvil', async t => 
   assert.match(await evaluate('getComputedStyle(document.querySelector(".topbar")).backdropFilter'),/blur/);
   assert.equal(await evaluate('document.querySelectorAll(".stat-card").length'), 4);
   await go('catalog'); await wait('document.querySelectorAll(".instrument-card").length===6');
+  assert.equal(await evaluate('document.querySelectorAll(\'.instrument-card [data-action="maintenance"]\').length'),6,'El personal técnico y administración pueden reservar mantenimiento desde cada instrumento.');
   await evaluate('document.querySelector(".skip-link").focus()');
   await send('input.performActions', { context, actions: [{ type: 'key', id: 'keyboard', actions: [{ type: 'keyDown', value: '\uE007' }, { type: 'keyUp', value: '\uE007' }] }] });
   await wait('document.activeElement?.id === "main"');
@@ -118,6 +124,13 @@ test('Navegador: acceso, pantallas, formularios, permisos y móvil', async t => 
   assert.equal(await evaluate('document.querySelector("#end-time").value'), '12:00');
   await fill('#start-time', '10:00'); await fill('#end-time', '11:00');
   await fill('#purpose', 'Reserva creada desde la verificación del navegador');
+  await fill('#booking-date', '2026-12-12');
+  assert.equal(await evaluate('document.querySelector("#booking-date").checkValidity()'),false);
+  assert.match(await evaluate('document.querySelector("#booking-date-error").textContent'),/lunes a viernes/);
+  await fill('#booking-date', '2026-12-13');
+  assert.equal(await evaluate('document.querySelector("#booking-date").checkValidity()'),false);
+  await fill('#booking-date', '2026-12-11');
+  assert.equal(await evaluate('document.querySelector("#booking-date").checkValidity()'),true);
   await capture('06-reserva');
   await click('[data-action="availability"]'); await wait('!!document.querySelector(".availability.success")');
   await fill('#purpose', 'Reserva creada desde React con el motivo actualizado');
@@ -127,11 +140,13 @@ test('Navegador: acceso, pantallas, formularios, permisos y móvil', async t => 
   await go('bookings'); await wait('!!document.querySelector(' + JSON.stringify('[data-action="cancel"][data-id="' + id + '"]') + ')');
   assert.equal(await evaluate('document.querySelector("#page h1").textContent'), 'Catálogo de reservas');
   assert.equal(await evaluate('document.querySelector(\'nav a[href="#bookings"]\').textContent.trim()'), 'Catálogo de reservas');
-  const catalogue = await evaluate('(async()=>{const s=await(await fetch("/api/state")).json();return {text:document.querySelector("#page").textContent,names:s.users.map(user=>user.name),bookings:s.bookings}})()');
+  const catalogue = await evaluate('(async()=>{const s=await(await fetch("/api/state")).json();return {text:document.querySelector("#page").textContent,names:s.users.filter(user=>["uco","externo"].includes(user.role)).map(user=>user.name),technicians:s.users.filter(user=>user.role==="tecnico").map(user=>user.name),bookings:s.bookings}})()');
   assert.ok(catalogue.names.every((name: string)=>!catalogue.text.includes(name)));
   for (const booking of catalogue.bookings) {
-    for (const field of ['userId','userName','company','purpose','technicianId','technicianName']) assert.equal(field in booking,false);
+    for (const field of ['userId','userName','company','purpose','technicianId']) assert.equal(field in booking,false);
+    assert.ok(booking.technicianName===null || catalogue.technicians.includes(booking.technicianName));
   }
+  assert.ok(catalogue.text.includes('Técnico asignado') && catalogue.text.includes('No requiere técnico'));
   await capture('08-catalogo-reservas');
   await click('[data-action="cancel"][data-id="' + id + '"]'); await click('#operation-form button[type="submit"]'); await wait('!document.querySelector("#modal")?.open');
   await go('incidents'); await click('[data-action="incident"]'); await fill('#incident-instrument', '4');
@@ -187,6 +202,55 @@ test('Navegador: acceso, pantallas, formularios, permisos y móvil', async t => 
   assert.equal(await evaluate('document.querySelector("#page h1").textContent'), 'Catálogo de reservas');
   const researcherCatalogue = await evaluate('document.querySelector("#page").textContent');
   assert.ok(catalogue.names.every((name: string)=>!researcherCatalogue.includes(name)));
+  assert.ok(catalogue.technicians.every((name: string)=>researcherCatalogue.includes(name)));
+  assert.equal(await evaluate('document.querySelector(\'[data-action="maintenance"]\')'),null);
+
+  // HU13: un externo reserva con más de siete días; UCO ocupa la misma franja y recibe el aviso el externo.
+  await click('[data-action="logout"]'); await wait('!!document.querySelector("#login-form")');
+  await fill('#email','externa@emailex.es'); await fill('#password','Demo2026!');
+  await click('#login-form button[type="submit"]'); await wait('!!document.querySelector(".workspace")');
+  await go('catalog');
+  await click('[data-action="book"][data-id="4"]'); await wait('document.querySelector("#modal")?.open');
+  await fill('#booking-date','2026-12-22'); await fill('#purpose','Reserva externa para comprobar la prioridad UCO');
+  await click('#operation-form button[type="submit"]'); await wait('!document.querySelector("#modal")?.open');
+  const displacedId=await evaluate('(async()=>{const s=await(await fetch("/api/state")).json();return Math.max(...s.bookings.filter(b=>b.own).map(b=>b.id))})()');
+  await click('[data-action="logout"]'); await wait('!!document.querySelector("#login-form")');
+  await fill('#email','uco@uco.es'); await fill('#password','Demo2026!');
+  await click('#login-form button[type="submit"]'); await wait('!!document.querySelector(".workspace")');
+  await go('catalog');
+  await click('[data-action="book"][data-id="4"]'); await wait('document.querySelector("#modal")?.open');
+  await fill('#booking-date','2026-12-22'); await fill('#purpose','Reserva UCO coincidente con una reserva externa');
+  await click('[data-action="availability"]'); await wait('document.querySelector("#availability-result")?.textContent.includes("prioridad UCO")');
+  await click('#operation-form button[type="submit"]'); await wait('!document.querySelector("#modal")?.open');
+  await click('[data-action="logout"]'); await wait('!!document.querySelector("#login-form")');
+  await fill('#email','externa@emailex.es'); await fill('#password','Demo2026!');
+  await click('#login-form button[type="submit"]'); await wait('!!document.querySelector(".workspace")');
+  await go('inbox');
+  const externalNotice=await evaluate('(async()=>{const s=await(await fetch("/api/state")).json();return {text:document.querySelector("#page").textContent,bookings:s.bookings}})()');
+  assert.match(externalNotice.text,/Has perdido la reserva/); assert.match(externalNotice.text,/Revisa tu email/);
+  assert.equal(externalNotice.bookings.find((b:{id:number})=>b.id===displacedId).status,'desplazada');
+
+  // HU21: el técnico reserva mantenimiento desde el instrumento, incluso si está averiado.
+  await click('[data-action="logout"]'); await wait('!!document.querySelector("#login-form")');
+  await fill('#email','tecnico@uco.es'); await fill('#password','Demo2026!');
+  await click('#login-form button[type="submit"]'); await wait('!!document.querySelector(".workspace")');
+  await go('overview');
+  await click('[data-action="maintenance"]'); await wait('document.querySelector("#modal")?.open');
+  assert.equal(await evaluate('document.querySelector("#dialog-title").textContent'),'Programar un mantenimiento');
+  await click('[data-action="close-dialog"]');
+  await go('catalog');
+  assert.equal(await evaluate('document.querySelectorAll(\'.instrument-card [data-action="maintenance"]\').length'),6);
+  await click('[data-action="maintenance"][data-id="6"]'); await wait('document.querySelector("#modal")?.open');
+  assert.equal(await evaluate('document.querySelector("#instrumentId").value'),'6');
+  assert.equal(await evaluate('document.querySelector(\'input[name="kind"]\').value'),'mantenimiento');
+  await fill('#booking-date','2026-12-23'); await fill('#purpose','Mantenimiento preventivo reservado por el técnico');
+  await click('[data-action="availability"]'); await wait('!!document.querySelector(".availability.success")');
+  await click('#operation-form button[type="submit"]'); await wait('!document.querySelector("#modal")?.open');
+  await go('bookings');
+  const maintenanceBooking=await evaluate('(async()=>{const s=await(await fetch("/api/state")).json();return s.bookings.find(b=>b.own&&b.kind==="mantenimiento"&&b.instrumentId===6)})()');
+  assert.ok(maintenanceBooking?.assignedToMe); assert.equal(maintenanceBooking.technicianName,'Lucía Torres');
+  assert.ok(await evaluate('document.querySelector("#page").textContent.includes("Mantenimiento")'));
+  await capture('09-mantenimiento-tecnico');
   await click('[data-action="logout"]'); await wait('!!document.querySelector("#login-form")');
   await fill('#email','caducado@emailex.es'); await fill('#password','Demo2026!'); await click('#login-form button[type="submit"]');
   await wait('document.querySelector("#login-error").textContent.includes("no está vigente")');
@@ -269,8 +333,8 @@ test('Navegador: acceso, pantallas, formularios, permisos y móvil', async t => 
   await fill('#email', 'admin@uco.es'); await fill('#password', 'Demo2026!');
   await click('#login-form button[type="submit"]'); await wait('document.querySelector(".profile-role")?.textContent === "Administración"');
   assert.deepEqual(browserErrors, []);
-  console.log('Verificados: acceso, búsqueda, reserva con desplegables de horas enteras, cancelación, incidencia, reparación, alta, informe, documentación, móvil, permisos y contrato vencido.');
-  console.log('Ocho capturas guardadas en ' + folder + '. Base de prueba en memoria; datos de la aplicación intactos.');
+  console.log('Verificados: acceso, búsqueda, reserva por horas de lunes a viernes, técnico visible, prioridad UCO con aviso al externo, mantenimiento técnico, cancelación, incidencia, reparación, alta, informe, documentación, móvil, permisos y contrato vencido.');
+  console.log('Capturas guardadas en ' + folder + '. Base de prueba en memoria; datos de la aplicación intactos.');
   console.log('React: búsqueda sin perder foco, disponibilidad invalidada al editar, contenido HTML mostrado como texto y 45 combinaciones de pantalla/ancho verificadas.');
   console.log('Regresiones: salto con Enter sin cambiar sección, menú activo a 390 px, reloj autónomo, guardado y sincronización por sondeo/foco/visibilidad sin perder borrador ni foco, informes sin peticiones por tick y cambio de cuenta tras vencer el contrato.');
 });

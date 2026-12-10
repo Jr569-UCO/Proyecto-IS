@@ -110,6 +110,6 @@ React representa toda la interfaz mediante componentes TSX. En local, esbuild co
 
 ## Controles incluidos
 
-Contraseñas con scrypt y sal aleatoria; cookies `HttpOnly` y `SameSite=Strict`; sesiones con caducidad; validación del origen y token CSRF en cambios; consultas preparadas; límites de campos/cuerpo; escape de contenido; política CSP; recursos públicos en lista cerrada; catálogo de reservas anónimo para todos los perfiles, con marcas de propiedad y asignación técnica calculadas en el servidor.
+Contraseñas con scrypt y sal aleatoria; cookies `HttpOnly` y `SameSite=Strict`; sesiones con caducidad; validación del origen y token CSRF en cambios; consultas preparadas; límites de campos/cuerpo; escape de contenido; política CSP; recursos públicos en lista cerrada; catálogo que preserva la identidad de quien reserva y muestra el nombre del técnico asignado, con marcas de propiedad y asignación técnica calculadas en el servidor.
 
 Estos controles no equivalen a certificar seguridad de producción ni cumplimiento normativo. El prototipo utiliza HTTP en loopback en local y HTTPS gestionado por Vercel al desplegar la demo. Solo en Vercel se confía en `X-Forwarded-Proto` para reconocer HTTPS; la validación del origen sigue activa y las cookies HTTPS añaden `Secure`. Las cuentas son públicas y ficticias.

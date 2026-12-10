@@ -4,7 +4,7 @@ import type { BookingInput } from "../src/model.ts";
 import type { Api } from "./context.ts";
 import { useApp } from "./context.ts";
 import { Button, Icon } from "./components.tsx";
-import { calendarDay, date, dateKey, hours, time } from "./ui.ts";
+import { date, dateKey, hours, isWorkingDate, nextWorkingDay, time } from "./ui.ts";
 
 export interface DialogSelection {
   operation: string;
@@ -80,7 +80,8 @@ function BookingFields({
 }) {
   const { snapshot: s } = useApp();
   const [start, setStart] = useState("10:00"),
-    [end, setEnd] = useState("11:00");
+    [end, setEnd] = useState("11:00"),
+    [dateError, setDateError] = useState("");
   const firstEnd = Number(start.slice(0, 2)) + 1;
   return (
     <>
@@ -119,9 +120,21 @@ function BookingFields({
         name="date"
         type="date"
         min={dateKey(s.now)}
-        defaultValue={dateKey(calendarDay(s.now, 1))}
+        defaultValue={dateKey(nextWorkingDay(s.now))}
+        onChange={(event) => {
+          const value = event.currentTarget.value;
+          const message = value && !isWorkingDate(value)
+            ? "Solo se puede reservar de lunes a viernes. Elige un día entre semana."
+            : "";
+          event.currentTarget.setCustomValidity(message);
+          setDateError(message);
+        }}
+        aria-describedby="booking-date-error booking-hours"
         required
       />
+      <p className="form-error" id="booking-date-error" aria-live="polite">
+        {dateError}
+      </p>
       <div className="form-columns">
         <div>
           <label htmlFor="start-time">Hora de inicio</label>
@@ -181,7 +194,7 @@ function BookingFields({
       />
       <div className="form-hint" id="booking-hours">
         <Icon name="clock" />
-        Horas enteras de 08:00 a 20:00 · Formato de 24 horas · Europe/Madrid.{" "}
+        De lunes a viernes, horas enteras de 08:00 a 20:00 · Formato de 24 horas · Europe/Madrid.{" "}
         {maintenance
           ? "El mantenimiento ocupa también al técnico."
           : "El técnico se asigna automáticamente cuando es necesario."}

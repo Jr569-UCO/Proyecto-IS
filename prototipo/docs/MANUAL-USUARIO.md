@@ -17,7 +17,7 @@ La pantalla actualiza las acciones horarias sin recargar y consulta los cambios 
 1. Entra con `uco@uco.es` o `externa@emailex.es`.
 2. Abre **Instrumentos**. Usa el buscador y los filtros de técnica.
 3. Pulsa **Reservar** en un equipo operativo.
-4. Selecciona un día futuro y las horas en los desplegables de 24 horas. El inicio va de **08:00 a 19:00** y el fin ofrece únicamente horas posteriores, hasta las **20:00**. Solo se admiten horas enteras, como **09:00–10:00**. Escribe un motivo de al menos cinco caracteres.
+4. Selecciona un día futuro **de lunes a viernes** y las horas en los desplegables de 24 horas. Los sábados y domingos se rechazan; el día inicial será el siguiente día entre semana. El inicio va de **08:00 a 19:00** y el fin ofrece únicamente horas posteriores, hasta las **20:00**. Solo se admiten horas enteras, como **09:00–10:00**. Escribe un motivo de al menos cinco caracteres.
 5. Pulsa **Comprobar disponibilidad**. Si no hay técnico o la franja está ocupada, aparece el motivo.
 6. Pulsa **Confirmar reserva**. La comprobación se repite antes de guardarla.
 7. Consulta **Catálogo de reservas → Mis reservas** y tu bandeja de notificaciones.
@@ -26,13 +26,13 @@ Elige una franja distinta si aparece un conflicto. Puedes reservar instrumentos 
 
 ## Catálogo de reservas
 
-Muestra instrumento, fecha, horario, estado y acciones permitidas. Preserva la identidad de quienes han reservado para todos los perfiles: no aparecen nombres de personas, empresas ni técnicos. **Todas las reservas** permite consultar la ocupación; **Mis reservas** filtra las propias. Las operaciones de cancelación y uso real siguen sujetas a sus permisos.
+Muestra instrumento, fecha, horario, **técnico asignado**, estado y acciones permitidas. Si el equipo es autónomo, indica **No requiere técnico**. Preserva la identidad de quienes han reservado para todos los perfiles: no aparecen sus nombres, empresas ni motivos. **Todas las reservas** permite consultar la ocupación; **Mis reservas** filtra las propias. Las operaciones de cancelación y uso real siguen sujetas a sus permisos.
 
 ## Probar la prioridad UCO
 
-Al crear la base se añade una reserva externa del microscopio para diez días después, de 10:00 a 12:00. Localiza su fecha en **Catálogo de reservas**. Entra como UCO y solicita esa misma franja.
+Al crear la base se añade una reserva externa del microscopio para diez días después (el siguiente lunes si cae en fin de semana), de 10:00 a 12:00. Localiza su fecha en **Catálogo de reservas**. Entra como UCO y solicita esa misma franja.
 
-Si todavía faltan más de siete días, se confirma la nueva cita y la externa pasa a **Desplazada**. Entra después con `externa@emailex.es` para ver el aviso. A siete días exactos o menos, se conserva la reserva externa. Las fechas iniciales no se actualizan cada vez que arranca el servidor.
+Si todavía faltan más de siete días, se confirma la nueva cita y la externa pasa a **Desplazada**. Entra después con `externa@emailex.es` para ver el aviso: indica que has perdido la reserva por prioridad UCO, identifica la franja y pide revisar el email. El envío del correo se simula con esa notificación. A siete días exactos o menos, se conserva la reserva externa. Las fechas iniciales no se actualizan cada vez que arranca el servidor.
 
 ## Cancelar una reserva
 
@@ -52,11 +52,11 @@ La centrífuga empieza con una incidencia para que puedas probar una reparación
 
 ## Personal técnico: mantenimiento y uso real
 
-Con `tecnico@uco.es`, abre **Catálogo de reservas → Mantenimiento**. Elige instrumento, fecha y horas enteras mediante los mismos desplegables, dentro de 08:00–20:00. La franja debe estar libre y el mantenimiento ocupa al técnico que lo programa. También se puede programar para un aparato averiado; programarlo no equivale a repararlo.
+Con `tecnico@uco.es`, pulsa **Programar mantenimiento** en la vista general, en la tarjeta de cualquier instrumento o en el catálogo de reservas. La tarjeta deja seleccionado ese instrumento. Elige fecha de lunes a viernes y horas enteras mediante los mismos desplegables, dentro de 08:00–20:00. Comprueba disponibilidad y confirma. La franja debe estar libre y el mantenimiento ocupa al técnico que lo programa. También se puede programar para un aparato averiado; programarlo no equivale a repararlo ni desplaza citas existentes.
 
 Para una reserva de experimento asignada a tu perfil, aparece **Iniciar uso** cuando llega su franja. **Finalizar uso** guarda el fin real y permite incluirla en el informe. No inventa horas ni permite elegir una fecha de cierre pasada. Si no se cierra una sesión, el instrumento/técnico sigue teniendo un uso real en curso.
 
-Cuando el primer arranque se realiza entre 08:00 y 20:00, existe una sesión de ejemplo en curso para el primer técnico; puedes finalizarla sin esperar. En los equipos sin supervisión, el administrador registra el uso real en esta demostración.
+Cuando el primer arranque se realiza de lunes a viernes entre 08:00 y 20:00, existe una sesión de ejemplo en curso para el primer técnico; puedes finalizarla sin esperar. En los equipos sin supervisión, el administrador registra el uso real en esta demostración.
 
 ## Administración: usuarios y contratos
 
