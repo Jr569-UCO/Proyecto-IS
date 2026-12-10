@@ -30,7 +30,7 @@ test('Función desplegada: recursos, sesión HTTPS, CSRF, operaciones y cierre d
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 
-  assert.deepEqual(await (await call('/health')).json(), { ok: true });
+  assert.deepEqual(await (await call('/health')).json(), { ok: true, storage:'temporary' });
   assert.equal(existsSync(database), true, 'SQLite se escribe en el directorio temporal');
   assert.equal(existsSync('data'), false, 'El despliegue no escribe en el proyecto');
   assert.equal((await call('/api/state')).status, 401);

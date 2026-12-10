@@ -30,6 +30,7 @@ test('Vercel: la entrada compilada funciona sin fuentes React ni esbuild, con SQ
   }
   copyFileSync(join(root, 'README.md'), join(deployment, 'README.md'));
   copyFileSync(join(root, 'src/schema.sql'), join(deployment, 'src/schema.sql'));
+  copyFileSync(join(root, 'src/libsql-worker.mjs'), join(deployment, 'src/libsql-worker.mjs'));
   // Vercel transforma TypeScript a ESM. Conservamos esa estructura sin instalar
   // dependencias ni copiar public/, assets/ o la base local al entorno simulado.
   for (const file of readdirSync(join(root, 'src')).filter(name => name.endsWith('.ts'))) {

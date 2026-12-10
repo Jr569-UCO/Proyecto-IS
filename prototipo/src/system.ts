@@ -108,7 +108,7 @@ export class CictSystem {
     });
   }
 
-  cancelBooking(actor: User, id: number): { billable: boolean } {
+  cancelBooking(actor: User, id: number): { billable: boolean; suspendedUntil: number | null } {
     assertAccess(actor, this.now());
     return transaction(this.db, () => {
       const b = this.booking(id);
@@ -118,9 +118,19 @@ export class CictSystem {
       if (b.status !== 'confirmada' || b.startsAt <= this.now()) throw new DomainError('Solo se pueden cancelar reservas confirmadas que aún no han comenzado.', 409);
       const billable = b.kind === 'experimento' && b.startsAt - this.now() < DAY;
       this.db.prepare("UPDATE bookings SET status='cancelada', cancelledAt=?, billableCancellation=? WHERE id=?").run(this.now(), Number(billable), b.id);
-      this.notify(b.userId, 'Reserva cancelada', 'Reserva #' + b.id + (billable ? ': cancelación con menos de 24 horas; queda registrada como facturable.' : ': cancelación sin cargo por antelación.'));
+      let suspendedUntil: number | null = null;
+      if (billable) {
+        this.db.prepare('INSERT INTO account_suspensions(userId,untilAt,createdAt) VALUES(?,?,?) '
+          + 'ON CONFLICT(userId) DO UPDATE SET untilAt=MAX(untilAt,excluded.untilAt),createdAt=excluded.createdAt')
+          .run(b.userId,this.now()+DAY,this.now());
+        suspendedUntil = Number(this.db.prepare('SELECT untilAt FROM account_suspensions WHERE userId=?').get(b.userId)!.untilAt);
+      }
+      this.notify(b.userId, 'Reserva cancelada', 'Reserva #' + b.id + (billable
+        ? ': cancelación con menos de 24 horas; queda registrada como facturable. Cuenta suspendida durante 24 horas, hasta '
+          + localDateTime(suspendedUntil!).replace('T',' ') + ' (Europe/Madrid). La franja queda disponible para otros usuarios.'
+        : ': cancelación sin cargo por antelación. La franja queda disponible.'));
       this.log(actor.id, 'Reserva #' + b.id + ' cancelada' + (billable ? ' · facturable' : ''));
-      return { billable };
+      return { billable, suspendedUntil };
     });
   }
 
@@ -215,7 +225,7 @@ export class CictSystem {
     const groups = new Map<string, Omit<ReportRow, 'usageHours' | 'cancellationHours' | 'totalHours'> & { usageMs: number; cancellationMs: number }>();
     for (const b of rows) {
       const key = String(b.userId) + ':' + b.instrumentId;
-      const row = groups.get(key) ?? { userId: b.userId, userName: b.userName, company: b.company, instrumentName: b.instrumentName, usageMs: 0, cancellationMs: 0 };
+      const row = groups.get(key) ?? { userId: b.userId, userName: b.userName, company: b.company, instrumentId: b.instrumentId, instrumentName: b.instrumentName, usageMs: 0, cancellationMs: 0 };
       if (b.status === 'finalizada') row.usageMs += Math.min(b.actualEnd!, end) - Math.max(b.actualStart!, start);
       else row.cancellationMs += b.endsAt - b.startsAt;
       groups.set(key, row);

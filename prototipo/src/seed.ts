@@ -38,7 +38,10 @@ export function seedDatabase(db: DatabaseSync, now = Date.now()): void {
       if (contract) db.prepare('UPDATE users SET contractStart=?,contractEnd=? WHERE id=?')
         .run(...contractDays(contract.contractStart, contract.contractEnd), index + 1);
     }
-    if ((db.prepare('SELECT COUNT(*) AS n FROM users').get() as { n: number }).n) return;
+    const seedRates = () => db.exec(`INSERT OR IGNORE INTO instrument_rates(instrumentId,hourlyRateCents)
+      SELECT id, CASE code WHEN 'MIC-001' THEN 9000 WHEN 'ESP-002' THEN 12000
+      WHEN 'CRO-003' THEN 7500 WHEN 'BAL-004' THEN 1500 WHEN 'DIF-005' THEN 10000 ELSE 2500 END FROM instruments`);
+    if ((db.prepare('SELECT COUNT(*) AS n FROM users').get() as { n: number }).n) { seedRates(); return; }
     for (const [name, login, role, company] of accounts) {
       db.prepare('INSERT INTO users (name,email,role,company,passwordHash,contractStart,contractEnd) VALUES (?,?,?,?,?,?,?)')
         .run(name, login + (role === 'externo' ? '@emailex.es' : '@uco.es'), role, company, hashPassword('Demo2026!'),
@@ -56,6 +59,7 @@ export function seedDatabase(db: DatabaseSync, now = Date.now()): void {
       db.prepare('INSERT INTO instruments (name,code,category,room,description,state,needsTechnician,accent,icon) VALUES (?,?,?,?,?,?,?,?,?)')
         .run(name, code, category, room, description, code === 'CEN-006' ? 'averiado' : 'disponible', needs, accent, icon);
     }
+    seedRates();
     const slot = (days: number, hour: string) => {
       const date = new Date(localDateTime(now).slice(0, 10) + 'T12:00:00Z');
       date.setUTCDate(date.getUTCDate() + days);
@@ -83,6 +87,12 @@ export function seedDatabase(db: DatabaseSync, now = Date.now()): void {
       db.prepare("INSERT INTO bookings (userId,instrumentId,technicianId,startsAt,endsAt,status,kind,purpose,actualStart,createdAt) VALUES (2,3,4,?,?,'en_uso','experimento','Sesión en curso de demostración',?,?)")
         .run(slot(0, '08:00'), slot(0, '20:00'), now - 15 * 60_000, now - HOUR);
     }
+    // Consumo de un mes ya cerrado para poder probar facturas y archivo histórico.
+    const currentDay = new Date(localDateTime(now).slice(0, 10) + 'T12:00:00Z');
+    const previousDay = new Date(currentDay);
+    previousDay.setUTCDate(0);
+    const previousOffset = Math.round((previousDay.getTime() - currentDay.getTime()) / DAY);
+    insert(2, 5, 5, previousOffset, '14:00', '16:00', 'Uso del mes anterior para facturación', true);
     db.prepare('INSERT INTO incidents (instrumentId,userId,description,createdAt) VALUES (6,4,?,?)')
       .run('El rotor presenta vibraciones anómalas. Equipo pendiente de revisión técnica.', now - DAY);
     db.prepare('INSERT INTO notifications (userId,title,message,createdAt) VALUES (2,?,?,?)')

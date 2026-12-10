@@ -45,6 +45,7 @@ export const isStaff = (s: Snapshot) =>
   ["admin", "tecnico", "contable"].includes(s.user.role);
 export type Api = <T>(path: string, body?: unknown) => Promise<T>;
 export interface AppState {
+  api: Api;
   snapshot: Snapshot;
   filters: Filters;
   setFilter: (key: keyof Filters, value: string) => void;

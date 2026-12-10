@@ -55,6 +55,9 @@ Se usa `--test-isolation=none` para que los resultados individuales sean visible
 | Sala | Dos instrumentos autónomos distintos | Reservas simultáneas permitidas |
 | Transacción | Fallo SQL al insertar un aviso | Se revierten reserva y desplazamiento |
 | Cancelación | 24 horas exactas / menos de 24 | Gratuita / facturable |
+| HU25 y disponibilidad | Cancelar con 24 horas exactas o con un milisegundo menos | El instrumento y su técnico vuelven a estar libres; otro cliente reserva sin heredar la cancelación facturable |
+| HU25 y suspensión | Cancelación tardía, sesión existente, nuevo acceso y límite exacto de 24 h | El titular recibe 403 con motivo y fecha; otro usuario conserva acceso; recuperación automática a las 24 h y cierre de sesión disponible |
+| HU25 y atomicidad | Fallo al guardar el aviso o cancelación de mantenimiento | El fallo revierte cancelación y suspensión juntas; mantenimiento sin penalización |
 | Propiedad | Cancelar una reserva ajena | Denegado |
 | Avería | Parte sobre equipo con futuras citas | Bloqueo, citas conservadas y avisos |
 | Avería | Uso que continúa tras el fin previsto, con varias citas de la misma persona | Un aviso por usuario afectado, aunque solo quede el uso prolongado |
@@ -65,6 +68,13 @@ Se usa `--test-isolation=none` para que los resultados individuales sean visible
 | Informe | Sesión que cruza un cambio de mes | Solo cuenta la parte del mes seleccionado |
 | Cancelación e informe | Sesión cancelada tarde | Horas previstas separadas del uso real |
 | Redondeo del informe | Varias sesiones pequeñas y medias centésimas como 522 s y 3618 s | Sumar duraciones antes de redondear; 0,15 h y 1,01 h respectivamente; total igual a la suma de los conceptos publicados |
+| HU23 | Facturar equipos con tarifas distintas y una cancelación tardía | Desglose por equipo, conceptos separados y total en céntimos; la cancelación gratuita queda excluida |
+| HU23 y duplicados | Emitir dos veces para cliente/mes y después editar tarifas | Una factura; la consulta y el PDF conservan los importes originales |
+| HU24 | Fallo al crear el aviso mensual | Se revierte también el archivo; no queda un documento parcial |
+| HU24 e histórico | Reabrir seis meses después y cambiar tarifas | La factura y el informe archivado siguen conservando los datos emitidos |
+| Documentos y permisos | Investigación solicita JSON/PDF de una factura o modifica una tarifa | 403; solo administración y contabilidad acceden |
+| Vercel persistente | Dos conexiones mediante el cliente HTTP compilado | Comparten sesión y factura; unas credenciales rechazadas producen error sin usar una base temporal |
+| Migración opcional | Copiar SQLite a una base vacía y repetir sobre el destino ocupado | Conserva reservas, sesiones y documentos; el segundo intento se rechaza sin sobrescribir |
 | Privacidad | Consultar el catálogo desde cualquier perfil | Sin identidad, entidad ni motivo de quien reservó; incluye nombre del técnico o `null` para uso autónomo y conserva las marcas de permisos |
 | Persistencia | Cerrar y reabrir la base | Reserva y sesión siguen presentes |
 | Correos | Abrir una base con los ocho alias antiguos de ejemplo | Nuevos dominios, conservando cuentas, contraseñas, reservas y sesiones; actualización repetible |
@@ -129,3 +139,13 @@ La pasada del 5 de diciembre guardó sus ocho capturas en `/tmp/sg-cict-fixed-re
 ## Qué añadir antes de una entrega final
 
 Asignar autoría real a las pruebas, incorporar la plantilla de Moodle con entrada/esperado/obtenido, ampliar combinaciones concurrentes, verificar rendimiento del catálogo en el entorno final y revisar controles de despliegue. La colección incluida es una base de estudio, no una sustitución del trabajo individual solicitado por la asignatura.
+
+## Verificación contable y de Turso/libSQL
+
+`tests/accounting.test.ts` verifica tarifas, facturas, PDF, permisos, redondeo en céntimos, cancelaciones y atomicidad del archivo. `tests/remote-persistence.test.ts` ejercita el adaptador libSQL con conexiones independientes y un reloj avanzado seis meses, además de la migración opcional.
+
+`tests/suspension.test.ts` verifica por HTTP los límites de 24 horas, el bloqueo de la sesión y de un nuevo acceso, la franja reutilizable por otro cliente, el cierre de sesión, la recuperación automática y el titular correcto cuando cancela administración. También comprueba atomicidad y mantenimiento exento. La persistencia y migración incluyen las suspensiones. El recorrido Firefox comprueba el aviso previo, la explicación permanente en el acceso y la recuperación al vencer el plazo.
+
+La prueba del transporte HTTP usa el cliente oficial compilado y `tests/fixtures/libsql-http-server.mjs`, un servidor local de prueba que ejecuta SQL real en SQLite. Comprueba el empaquetado y las transacciones por HTTP sin credenciales de producción. No sustituye una comprobación contra una base Turso real conectada al proyecto de Vercel; esa activación se verifica con `/health` y una prueba de sesión y documento tras redesplegar.
+
+El recorrido Firefox incluye editar una tarifa, generar una factura del mes anterior, descargar su PDF y encontrarla después de cambiar de sección. Se siguen comprobando escritorio, móvil y las 45 combinaciones de pantalla y anchura.

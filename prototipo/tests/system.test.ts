@@ -152,6 +152,22 @@ test('Cancelación: no se puede cancelar la reserva de otro usuario', t => {
   const f=fixture(t), id=f.system.createBooking(f.user(2),f.input());
   assert.throws(() => f.system.cancelBooking(f.user(3),id), /propias reservas/);
 });
+test('HU25: cancelar libera instrumento y técnico; otro cliente reserva sin heredar la penalización', t => {
+  for (const anticipation of [DAY,DAY-1]) {
+    const f=fixture(t),input=f.input(1,6);
+    const cancelled=f.system.createBooking(f.user(2),input);
+    const technician=f.booking(cancelled).technicianId;
+    f.setNow(f.booking(cancelled).startsAt-anticipation);
+    assert.equal(f.system.cancelBooking(f.user(2),cancelled).billable,anticipation<DAY);
+    assert.equal(f.system.availability(f.user(3),input).available,true);
+    const replacement=f.system.createBooking(f.user(3),input);
+    assert.equal(f.booking(replacement).status,'confirmada');
+    assert.equal(f.booking(replacement).technicianId,technician);
+    assert.equal(f.booking(replacement).billableCancellation,0);
+    const row=f.system.report(f.user(6),'2026-11').find(row=>row.userId===2&&row.instrumentId===1);
+    assert.equal(row?.cancellationHours??0,anticipation<DAY?2:0);
+  }
+});
 test('Incidencias: bloqueo, conservación de citas y aviso a cada usuario afectado', t => {
   const f=fixture(t), before=f.booking(1).status;
   f.system.createIncident(f.user(2),1,'Vibraciones intensas al iniciar la observación.');

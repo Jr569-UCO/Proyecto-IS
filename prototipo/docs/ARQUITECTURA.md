@@ -79,6 +79,9 @@ Comprobar disponibilidad es informativo. Confirmar siempre vuelve a validar: otr
 | `users` | Persona, perfil, entidad, contrato y resumen de contraseña |
 | `instruments` | Equipo, sala, técnica, necesidad de supervisión y averías |
 | `bookings` | Intervalo previsto, técnico, tipo, estado, uso real y cancelación |
+| `account_suspensions` | Suspensión temporal del titular por cancelación tardía; vencimiento y momento de aplicación |
+| `instrument_rates` | Tarifa de demostración por instrumento, en céntimos por hora |
+| `accounting_documents` | Facturas e informes emitidos, con instantáneas de clientes, líneas, tarifas e importes |
 | `incidents` | Avería, apertura, resolución y fecha de reparación |
 | `notifications` | Bandeja que representa las notificaciones por correo |
 | `sessions` | Resumen del token, persona, CSRF y caducidad |
@@ -86,11 +89,23 @@ Comprobar disponibilidad es informativo. Confirmar siempre vuelve a validar: otr
 
 La sala se almacena como texto del instrumento: no se reserva ni se convierte en recurso exclusivo. Contrato y cliente se representan con campos de la cuenta, suficientes para este ejemplo. En un sistema con varios contratos y facturación jurídica se separarían esas entidades.
 
+## Facturación y persistencia compartida
+
+`accounting.ts` aplica las tarifas por instrumento al informe de consumo, separa uso real y cancelación tardía y emite una factura por cliente y mes cerrado. Los importes se calculan y guardan en céntimos. `accounting-pdf.ts` genera el PDF paginado a partir de la instantánea emitida, sin recalcularla desde las tarifas actuales.
+
+El archivo de informes también conserva una instantánea. Emitir el documento y crear los avisos mensuales forma una sola transacción; repetir la petición no duplica documentos ni notificaciones. El primer acceso contable tras el cierre archiva el mes anterior. Este mecanismo simula el correo, sin una tarea programada cuando no hay accesos.
+
+Con `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN`, `libsql-database.ts` utiliza la base compartida Turso/libSQL. El cliente HTTP trabaja en `libsql-worker.mjs`; el adaptador mantiene las operaciones síncronas de SQLite usadas por el dominio y conserva una única transacción remota entre `BEGIN IMMEDIATE` y `COMMIT` o `ROLLBACK`. No hay réplica local de los datos. Como el resto del backend síncrono del prototipo, una operación de base bloquea el procesamiento de esa instancia mientras espera; no se presenta como arquitectura validada para altas cargas.
+
+El build empaqueta el cliente HTTP en `dist/server/libsql-worker.mjs`, incluido en la función de Vercel. No se recompila ni se descarga una dependencia al atender peticiones. Si se configura la conexión remota y falla, no se usa una base temporal alternativa. Sin configuración externa se mantiene SQLite local o la demo temporal de Vercel; `/health` identifica el modo activo.
+
 La semilla crea cuentas y equipos solo en una base vacía. En bases existentes migra únicamente los ocho alias antiguos conocidos y normaliza los contratos originales reconocibles a días completos de Madrid. Los destinos de correo ocupados se conservan sin bloquear otras migraciones; no se cambian los dominios de las cuentas adicionales ni los contratos editados.
 
 ## Estados
 
 Una reserva pasa de `confirmada` a `cancelada`, `desplazada` o `en_uso`; de `en_uso` pasa a `finalizada`. Cancelación y desplazamiento liberan el intervalo. No hay una ruta para cambiar arbitrariamente de estado.
+
+La cancelación de un experimento con menos de 24 horas guarda el cargo y una suspensión del titular hasta el instante de cancelación más 24 horas. La cancelación, suspensión y notificación se confirman o revierten juntas. `auth.ts` consulta el vencimiento al autenticar cada petición y al iniciar sesión; el plazo se extingue por comparación con el reloj, sin tareas programadas y sin cambiar `users.active`.
 
 El equipo tiene estado persistente `disponible` o `averiado`. El mantenimiento es una reserva temporal. Su presentación «En mantenimiento» se calcula para el momento actual; programar trabajo futuro no bloquea todos los días del calendario.
 
@@ -100,7 +115,7 @@ Las operaciones de negocio son síncronas dentro de una transacción. SQLite per
 
 Es un diseño local y de volumen pequeño. `DatabaseSync` y `scryptSync` bloquean el proceso mientras trabajan. Una aplicación desplegada para muchos usuarios necesitaría revisar la concurrencia, el coste de autenticación y la organización de la persistencia.
 
-En Vercel la demostración crea SQLite en `/tmp/sg-cict/prototipo.sqlite` y reutiliza la conexión durante la vida de la instancia. Ese almacenamiento es temporal y no se comparte entre instancias: también las sesiones pueden perderse. No sustituye a una base externa para persistencia duradera. El esquema se empaqueta con la función, mientras que los archivos SQLite locales se excluyen del despliegue.
+Sin las variables de Turso, la demostración en Vercel crea SQLite en `/tmp/sg-cict/prototipo.sqlite` y reutiliza la conexión durante la vida de la instancia. Ese almacenamiento es temporal y no se comparte entre instancias: también las sesiones pueden perderse. Para conservarlas entre instancias se activa la conexión Turso/libSQL descrita arriba. El esquema se empaqueta con la función, mientras que los archivos SQLite locales se excluyen del despliegue.
 
 ## Navegador y TypeScript
 

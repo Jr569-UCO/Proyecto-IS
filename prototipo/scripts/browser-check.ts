@@ -169,6 +169,23 @@ test('Navegador: acceso, pantallas, formularios, permisos y móvil', async t => 
   await fill('#report-month', reportMonth);
   await evaluate('(()=>{document.querySelector("#report-month").dispatchEvent(new Event("change",{bubbles:true}));return true})()');
   await wait('!!document.querySelector("tbody tr")'); await capture('04-informes');
+  // HU23/HU24: tarifas, emisión y descarga de una factura de un mes cerrado.
+  await fill('#report-month','2026-11');
+  await wait('!!document.querySelector(\'[data-action="generate-invoice"][data-client-id="2"]\')');
+  await evaluate('(()=>{document.querySelector(".accounting-rates").open=true;return true})()');
+  await fill('#rate-5','123.45');
+  await evaluate('(()=>{document.querySelector("#rate-5").closest("form").requestSubmit();return true})()');
+  await wait('!!document.querySelector("#rate-5") && !document.querySelector(".accounting-panel").getAttribute("aria-busy").includes("true")');
+  await click('[data-action="generate-invoice"][data-client-id="2"]');
+  await wait('document.querySelector(".accounting-panel")?.textContent.includes("FAC-202611-")');
+  const invoiceDocument=await evaluate('(async()=>{const overview=await(await fetch("/api/accounting?month=2026-11")).json();const invoice=overview.documents.find(d=>d.kind==="factura"&&d.customer?.id===2);const response=await fetch("/api/documents/"+invoice.id+".pdf");return {invoice,type:response.headers.get("content-type"),signature:new TextDecoder().decode((await response.arrayBuffer()).slice(0,5))}})()');
+  assert.equal(invoiceDocument.type,'application/pdf');assert.equal(invoiceDocument.signature,'%PDF-');
+  assert.equal(invoiceDocument.invoice.totalCents,22591,'1,83 horas de uso del difractómetro a 123,45 €/h.');
+  await capture('10-facturacion-archivo');
+  await go('overview');await go('reports');
+  await wait('document.querySelector(".accounting-panel")?.textContent.includes('+JSON.stringify(invoiceDocument.invoice.number)+')');
+  assert.ok(await evaluate('!!document.querySelector(\'a[href="/api/documents/'+invoiceDocument.invoice.id+'.pdf"]\')'),'El documento sigue disponible al volver a contabilidad.');
+  await fill('#report-month',reportMonth);
   await go('guide'); await wait('document.querySelectorAll(".guide-card").length===8');
   assert.equal(await evaluate('(async()=> (await fetch("/docs/API.md")).status)()'), 200);
   await go('overview'); await send('browsingContext.setViewport', { context, viewport: { width: 390, height: 844 }, devicePixelRatio: 1 });
@@ -332,9 +349,31 @@ test('Navegador: acceso, pantallas, formularios, permisos y móvil', async t => 
   assert.equal(await evaluate('(async()=> (await fetch("/api/session")).status)()'), 401, 'Cerrar sesión después de caducar el contrato elimina la sesión.');
   await fill('#email', 'admin@uco.es'); await fill('#password', 'Demo2026!');
   await click('#login-form button[type="submit"]'); await wait('document.querySelector(".profile-role")?.textContent === "Administración"');
+  // HU25: el aviso explica la suspensión, permanece en el acceso y caduca automáticamente.
+  await click('[data-action="logout"]'); await wait('!!document.querySelector("#login-form")');
+  const lateStart=parseLocalDateTime('2026-12-11T09:00');
+  const lateId=Number(app.db.prepare("INSERT INTO bookings(userId,instrumentId,startsAt,endsAt,status,kind,purpose,createdAt) VALUES(2,4,?,?,'confirmada','experimento','Cancelación tardía para HU25',?)")
+    .run(lateStart,lateStart+HOUR,now()).lastInsertRowid);
+  await fill('#email','uco@uco.es'); await fill('#password','Demo2026!');
+  await click('#login-form button[type="submit"]'); await wait('!!document.querySelector(".workspace")');
+  await go('bookings'); await click('[data-action="cancel"][data-id="'+lateId+'"]');
+  await wait('document.querySelector("#modal")?.open');
+  assert.match(await evaluate('document.querySelector(".dialog-explanation").textContent'),/suspendida durante 24 horas/);
+  await click('#operation-form button[type="submit"]'); await wait('!!document.querySelector("#login-form")');
+  assert.match(await evaluate('document.querySelector("#access-notice").textContent'),/Cuenta suspendida.*Podrás acceder de nuevo/);
+  await capture('11-suspension-cancelacion');
+  await fill('#email','uco@uco.es'); await fill('#password','Demo2026!'); await click('#login-form button[type="submit"]');
+  await wait('document.querySelector("#login-error").textContent.includes("Cuenta suspendida")');
+  const until=Number(app.db.prepare('SELECT untilAt FROM account_suspensions WHERE userId=2').get()!.untilAt);
+  controlledClock={server:until,local:performance.now()};
+  await click('#login-form button[type="submit"]'); await wait('!!document.querySelector(".workspace")');
+  await click('[data-action="logout"]'); await wait('!!document.querySelector("#login-form")');
+  await fill('#email','admin@uco.es'); await fill('#password','Demo2026!');
+  await click('#login-form button[type="submit"]'); await wait('document.querySelector(".profile-role")?.textContent === "Administración"');
   assert.deepEqual(browserErrors, []);
   console.log('Verificados: acceso, búsqueda, reserva por horas de lunes a viernes, técnico visible, prioridad UCO con aviso al externo, mantenimiento técnico, cancelación, incidencia, reparación, alta, informe, documentación, móvil, permisos y contrato vencido.');
   console.log('Capturas guardadas en ' + folder + '. Base de prueba en memoria; datos de la aplicación intactos.');
   console.log('React: búsqueda sin perder foco, disponibilidad invalidada al editar, contenido HTML mostrado como texto y 45 combinaciones de pantalla/ancho verificadas.');
   console.log('Regresiones: salto con Enter sin cambiar sección, menú activo a 390 px, reloj autónomo, guardado y sincronización por sondeo/foco/visibilidad sin perder borrador ni foco, informes sin peticiones por tick y cambio de cuenta tras vencer el contrato.');
+  console.log('Contabilidad: tarifa editable, factura por equipo, PDF descargable y archivo histórico accesible tras cambiar de sección. HU25: aviso previo, suspensión explicada y acceso recuperado tras 24 horas.');
 });

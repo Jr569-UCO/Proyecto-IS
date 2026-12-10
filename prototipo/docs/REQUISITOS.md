@@ -20,7 +20,7 @@ Fuente: `docs/entregas/P2_equipo204.pdf` del repositorio. «Implementado» se re
 | RF-14 | **Simulado**: aviso al externo de pérdida de su reserva por prioridad UCO, con indicación de revisar el email (HU13) | `notify`, bandeja |
 | RF-15 | Reserva externa protegida a siete días o menos | `plan` |
 | RF-16 | Cancelación gratuita con al menos 24 horas | `cancelBooking` |
-| RF-17 | Cancelación posterior registrada como facturable | `cancelBooking`, `report` |
+| RF-17 | Cancelación posterior facturable y suspensión automática del titular durante 24 horas (HU25) | `cancelBooking`, `report`, `assertAccess` |
 | RF-18 | Instrumentos distintos pueden compartir sala y horario | `plan` |
 | RF-19 | Parte por investigación/técnico/admin | `createIncident` |
 | RF-20 | Parte cambia el equipo a averiado | `createIncident` |
@@ -31,7 +31,7 @@ Fuente: `docs/entregas/P2_equipo204.pdf` del repositorio. «Implementado» se re
 | RF-25 | Mantenimiento incompatible se rechaza; no mueve citas | `plan` |
 | RF-26 | Inicio/fin por técnico asignado; admin en equipos autónomos | `recordUsage` |
 | RF-27 | Consumo mensual por cliente y equipo | `report` |
-| RF-28 | CSV de horas separado por conceptos; sin tarifas/pagos | `report`, ruta CSV |
+| RF-28 | Tarifas por equipo, facturas PDF de demostración y archivo mensual; sin cobros automáticos (HU23, HU24 y HU25) | `accounting.ts`, `accounting-pdf.ts`, rutas contables |
 | RF-29 | Pantalla con contacto **ficticio identificado** | `contact` |
 | RF-30 | Admin puede ejecutar todas las operaciones respetando reglas | `allow` y rutas |
 
@@ -39,7 +39,7 @@ Fuente: `docs/entregas/P2_equipo204.pdf` del repositorio. «Implementado» se re
 
 Las cuentas distinguen UCO/externos y perfiles internos; el catálogo incluye sala, estado y necesidad de técnico. Las reservas conservan persona, equipo, técnico e intervalos previstos/reales. Los partes registran descripción y resolución. Los informes agrupan consumo.
 
-La disponibilidad no incluye turnos/festivos/especialidades: se utiliza el horario de lunes a viernes de 08–20 y la ocupación registrada. Los contratos y clientes están simplificados como datos de cuenta. Consulta `DECISIONES.md` antes de ampliar esas entidades.
+La disponibilidad no incluye turnos/festivos/especialidades: se utiliza el horario de lunes a viernes de 08–20 y la ocupación registrada. Los contratos y clientes están simplificados como datos de cuenta. Las facturas conservan una copia de la identidad del cliente y sus tarifas; el archivo se guarda en la misma base que el resto del sistema. Consulta `DECISIONES.md` antes de ampliar esas entidades.
 
 ## Requisitos no funcionales
 

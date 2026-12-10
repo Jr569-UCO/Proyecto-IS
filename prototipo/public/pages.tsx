@@ -1,5 +1,6 @@
 import type { BookingView, Instrument } from "../src/model.ts";
 import type { ReactNode } from "react";
+import { AccountingPanel } from "./accounting.tsx";
 import {
   Badge,
   Button,
@@ -646,7 +647,7 @@ export function Bookings() {
       <p className="footnote">
         <Icon name="clock" />
         Cancelación gratuita con al menos 24 horas de antelación. Las
-        cancelaciones posteriores quedan registradas para facturación.
+        cancelaciones posteriores se facturan y suspenden la cuenta del titular durante 24 horas. La franja queda disponible para otros usuarios.
       </p>
     </>
   );
@@ -820,7 +821,7 @@ export function Reports() {
       <section className="panel">
         <SectionHeading
           title="Detalle del consumo"
-          detail="Horas de uso y cancelación separadas, sin aplicar tarifas."
+          detail="Horas de uso y cancelación separadas por equipo."
         />
         {reportError ? (
           <div className="empty-state" role="alert">
@@ -876,11 +877,7 @@ export function Reports() {
           />
         )}
       </section>
-      <p className="footnote">
-        <Icon name="book" />
-        Las tarifas y los cobros quedan fuera del prototipo: vuestra
-        especificación no fija importes.
-      </p>
+      <AccountingPanel month={f.month} />
     </>
   );
 }

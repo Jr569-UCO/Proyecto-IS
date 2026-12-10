@@ -305,12 +305,12 @@ export function OperationDialog({
         message =
           "Contrato actualizado. Se han cerrado las sesiones de esa cuenta.";
       } else if (operation === "cancel") {
-        const result = await api<{ billable: boolean }>(
+        const result = await api<{ billable: boolean; suspendedUntil: number | null }>(
           "bookings/" + id + "/cancel",
           {},
         );
         message = result.billable
-          ? "Reserva cancelada y registrada como facturable."
+          ? "Reserva cancelada y registrada como facturable. Su titular queda suspendido durante 24 horas."
           : "Reserva cancelada sin cargo por antelación.";
       } else if (operation === "start" || operation === "finish") {
         await api("bookings/" + id + "/" + operation, {});
@@ -582,7 +582,7 @@ export function OperationDialog({
                 ? billable
                   ? "Faltan menos de 24 horas. La cancelación quedará registrada como facturable por " +
                     hours((booking.endsAt - booking.startsAt) / 3_600_000) +
-                    "."
+                    ". La cuenta del titular quedará suspendida durante 24 horas desde la cancelación. La franja se liberará para otros usuarios."
                   : "La franja se liberará. Esta cancelación no se registrará como facturable."
                 : "Se guardará la fecha y hora actuales del servidor como " +
                   (operation === "start" ? "inicio" : "fin") +

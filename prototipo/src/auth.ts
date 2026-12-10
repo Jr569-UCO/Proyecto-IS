@@ -2,9 +2,10 @@ import { randomBytes, scryptSync, timingSafeEqual, createHash } from 'node:crypt
 import type { DatabaseSync } from 'node:sqlite';
 import type { User } from './model.ts';
 import { DomainError } from './model.ts';
-import { HOUR } from './time.ts';
+import { HOUR, TIMEZONE } from './time.ts';
 
-export const USER_COLUMNS = 'id, name, email, role, company, contractStart, contractEnd, active';
+export const USER_COLUMNS = 'id, name, email, role, company, contractStart, contractEnd, active, '
+  + 'COALESCE((SELECT untilAt FROM account_suspensions WHERE userId=users.id),0) AS suspendedUntil';
 export function hashPassword(password: string): string {
   const salt = randomBytes(16).toString('hex');
   return salt + ':' + scryptSync(password, salt, 64).toString('hex');
@@ -18,6 +19,12 @@ const digest = (token: string) => createHash('sha256').update(token).digest('hex
 
 export function assertAccess(user: User, now: number): void {
   if (!user.active) throw new DomainError('Esta cuenta está desactivada.', 403);
+  if (user.suspendedUntil > now) {
+    const until = new Intl.DateTimeFormat('es-ES', { timeZone: TIMEZONE, dateStyle: 'short', timeStyle: 'medium' }).format(user.suspendedUntil);
+    throw new DomainError('Cuenta suspendida durante 24 horas por una cancelación con menos de 24 horas de antelación. '
+      + 'La reserva se ha cancelado, la franja está libre y el cargo queda registrado. '
+      + 'Podrás acceder de nuevo el ' + until + ' (' + TIMEZONE + ').', 403, 'ACCOUNT_SUSPENDED');
+  }
   if (['uco', 'externo'].includes(user.role)
       && (user.contractStart > now || user.contractEnd < now)) {
     throw new DomainError('El contrato no está vigente. Contacta con administración.', 403);
@@ -30,7 +37,7 @@ export class Auth {
   constructor(db: DatabaseSync, now: () => number = Date.now) { this.db = db; this.now = now; }
 
   login(email: string, password: string): { token: string; csrf: string; user: User } {
-    const row = this.db.prepare('SELECT * FROM users WHERE email = ?').get(email.trim().toLowerCase()) as (User & { passwordHash: string }) | undefined;
+    const row = this.db.prepare('SELECT ' + USER_COLUMNS + ', passwordHash FROM users WHERE email = ?').get(email.trim().toLowerCase()) as (User & { passwordHash: string }) | undefined;
     // También calculamos scrypt para una cuenta inexistente: respuesta y coste similares.
     const dummy = '00000000000000000000000000000000:' + '0'.repeat(128);
     const valid = verifyPassword(password, row?.passwordHash ?? dummy);

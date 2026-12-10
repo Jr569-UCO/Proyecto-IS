@@ -72,6 +72,28 @@ Cada concepto se suma antes de redondear a dos decimales. El total suma las hora
 
 **Exportar CSV** descarga las mismas filas para abrirlas con una hoja de cálculo. Se utiliza punto y coma como separador. Las sesiones de ejemplo finalizadas están uno y dos días antes del primer arranque; si quedan en el mes anterior, selecciónalo. Las sesiones en curso no se cuentan hasta finalizarlas.
 
+### HU23: tarifas y facturas por equipo
+
+En la misma pantalla, abre **Tarifas por instrumento · Demostración**, modifica el importe por hora de un equipo y pulsa **Guardar tarifa**. Cada equipo tiene una tarifa independiente; solo contabilidad y administración pueden editarla.
+
+Selecciona un mes ya finalizado. **Facturación por cliente** muestra los importes estimados según las horas de cada equipo. Pulsa **Generar factura** para el cliente y descarga su PDF desde el archivo. Incluye número, fecha, periodo, cliente, entidad, tarifas, horas de uso real, horas de cancelación tardía y total. Las tarifas son ejemplos, sin impuestos ni cobros automáticos.
+
+Se emite una factura por cliente y mes cerrado. Repetir la acción devuelve el mismo documento. Editar las tarifas o los datos de la cuenta después no cambia una factura emitida. En una base nueva se incluye una sesión finalizada del mes anterior para probar este recorrido sin esperar al cierre del mes actual.
+
+### HU24: archivo mensual y aviso a contabilidad
+
+El primer acceso a contabilidad después del cierre archiva el informe del mes anterior y genera un aviso para el personal contable y administración. Ese aviso simula el correo; no hay un envío SMTP ni una tarea programada cuando la aplicación no recibe accesos. También puedes pulsar **Archivar informe de…** para conservar otro mes cerrado.
+
+**Archivo de facturas e informes** muestra los documentos de todos los meses y permite descargar su PDF. Cambiar el periodo del informe actual no elimina el archivo. Los documentos conservan los datos de su emisión, aunque cambien posteriormente tarifas o cuentas.
+
+La consulta meses después requiere conservar la base: SQLite lo hace en local y Turso/libSQL entre instancias de Vercel. Comprueba la configuración de persistencia del README; la demo temporal sin conexión no garantiza esa conservación.
+
+### HU25: cancelaciones y disponibilidad
+
+Una cancelación con **al menos 24 horas** es gratuita. Con **menos de 24 horas**, su duración prevista se incluye en la factura del propietario de esa reserva, aplicando la tarifa del instrumento. En ambos casos se liberan inmediatamente el instrumento y el técnico: otro usuario puede consultar disponibilidad y reservar la misma franja. La nueva reserva no hereda la penalización de la anterior.
+
+La cancelación tardía también **suspende automáticamente la cuenta del titular durante 24 horas desde la cancelación**. Antes de confirmar se advierte de esta consecuencia. Al cancelar, el acceso muestra el motivo y la fecha y hora de finalización en Madrid; no permite volver a entrar hasta entonces. El acceso se recupera automáticamente al finalizar el plazo, siempre que la cuenta y el contrato sigan vigentes. Si administración cancela por otro usuario, la suspensión se aplica a ese titular. Los mantenimientos no generan cargo ni suspensión.
+
 ## Notificaciones y ayuda
 
 La campana abre la bandeja del perfil actual. **Marcar todo como leído** elimina sus indicadores de novedad. Los avisos representan correos simulados; ningún mensaje se envía fuera del equipo.

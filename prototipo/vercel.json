@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "functions": {
     "src/server.ts": {
-      "includeFiles": "{dist/**,src/schema.sql,README.md,docs/*.md}",
+      "includeFiles": "{dist/**,src/schema.sql,src/libsql-worker.mjs,README.md,docs/*.md}",
       "excludeFiles": "{data/**,public/**,assets/**,tests/**,docs/capturas/**,manual/**}"
     }
   },

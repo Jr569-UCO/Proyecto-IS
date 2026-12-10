@@ -3,7 +3,7 @@ export type Role = 'admin' | 'uco' | 'externo' | 'tecnico' | 'contable' | 'consu
 export type BookingStatus = 'confirmada' | 'cancelada' | 'desplazada' | 'en_uso' | 'finalizada';
 export interface User {
   id: number; name: string; email: string; role: Role;
-  company: string; contractStart: number; contractEnd: number; active: number;
+  company: string; contractStart: number; contractEnd: number; active: number; suspendedUntil: number;
 }
 export interface Instrument {
   id: number; name: string; code: string; category: string; room: string;
@@ -29,8 +29,23 @@ export interface Notification {
   id: number; userId: number; title: string; message: string; createdAt: number; readAt: number | null;
 }
 export interface ReportRow {
-  userId: number; userName: string; company: string; instrumentName: string;
+  userId: number; userName: string; company: string; instrumentId: number; instrumentName: string;
   usageHours: number; cancellationHours: number; totalHours: number;
+}
+export interface InstrumentRate {
+  instrumentId: number; instrumentName: string; code: string; hourlyRateCents: number;
+}
+export interface ChargeRow extends ReportRow {
+  hourlyRateCents: number; usageAmountCents: number; cancellationAmountCents: number; totalCents: number;
+}
+export interface AccountingDocument {
+  id: number; number: string; kind: 'factura' | 'informe'; month: string; issuedAt: number;
+  customer: { id: number; name: string; email: string; company: string } | null;
+  lines: ChargeRow[]; totalCents: number;
+}
+export type DocumentSummary = Omit<AccountingDocument, 'lines'>;
+export interface AccountingOverview {
+  rates: InstrumentRate[]; lines: ChargeRow[]; documents: DocumentSummary[]; canIssue: boolean;
 }
 export interface Snapshot {
   user: User; instruments: Instrument[]; bookings: BookingView[];
@@ -44,5 +59,6 @@ export interface BookingInput {
 }
 export class DomainError extends Error {
   status: number;
-  constructor(message: string, status = 400) { super(message); this.status = status; }
+  code?: string;
+  constructor(message: string, status = 400, code?: string) { super(message); this.status = status; this.code = code; }
 }

@@ -33,8 +33,10 @@ const errorText = (error: unknown) =>
     : "No se ha podido completar la operación.";
 function Login({
   onLogin,
+  accessMessage,
 }: {
   onLogin: (email: string, password: string) => Promise<void>;
+  accessMessage: string;
 }) {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
@@ -62,6 +64,7 @@ function Login({
       <section className="login-panel" aria-labelledby="login-title">
         <Brand login />
         <h1 id="login-title" className="sr-only">Acceso al SG-CICT</h1>
+        {accessMessage && <p id="access-notice" className="form-error" role="alert">{accessMessage}</p>}
         <form id="login-form" onSubmit={submit} aria-busy={busy}>
           <label htmlFor="email">Correo electrónico</label>
           <input
@@ -109,6 +112,7 @@ function Login({
 }
 function App() {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null),
+    [accessMessage, setAccessMessage] = useState(""),
     [now, setNow] = useState(0),
     [booting, setBooting] = useState(true),
     [page, setPage] = useState<Page>(currentPage);
@@ -170,7 +174,7 @@ function App() {
         const data = await response.json();
         if (!response.ok) {
           if (
-            response.status === 401 &&
+            (response.status === 401 || data.code === "ACCOUNT_SUSPENDED") &&
             path !== "login" &&
             mounted.current &&
             version === generation.current
@@ -179,6 +183,7 @@ function App() {
             csrf.current = "";
             setSnapshot(null);
             setDialog(null);
+            if (data.code === "ACCOUNT_SUSPENDED") setAccessMessage(data.error);
           }
           throw new HttpError(
             data.error ?? "La operación no está disponible.",
@@ -375,6 +380,7 @@ function App() {
     const session = await api<{ csrf: string }>("login", { email, password });
     if (version !== generation.current) return;
     csrf.current = session.csrf;
+    setAccessMessage("");
     location.hash = "#overview";
     setPage("overview");
     await refresh();
@@ -409,10 +415,11 @@ function App() {
     }
   };
   const saved = async (message: string) => {
+    const version = generation.current;
     setDialog(null);
     try {
       await refresh();
-      notify(message);
+      if (version === generation.current) notify(message);
     } catch (error) {
       notify(
         "La operación se ha guardado, pero no se pudo actualizar la pantalla. " +
@@ -444,7 +451,7 @@ function App() {
   if (!snapshot)
     return (
       <>
-        <Login onLogin={login} />
+        <Login onLogin={login} accessMessage={accessMessage} />
         {toast}
       </>
     );
@@ -473,6 +480,7 @@ function App() {
   return (
     <AppContext.Provider
       value={{
+        api,
         snapshot: s,
         filters,
         setFilter: (key, value) =>

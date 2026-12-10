@@ -1,5 +1,7 @@
 # Guía para leer y modificar el código
 
+Para seguir la facturación: `public/accounting.tsx` solicita las tarifas y emite el documento a través de `server.ts`; `accounting.ts` guarda la instantánea y `accounting-pdf.ts` genera la descarga. Para la persistencia de Vercel, sigue `libsql-database.ts` hasta el cliente del worker y la conexión Turso/libSQL. La migración opcional a una base vacía está en `scripts/migrate-to-turso.ts`.
+
 ## Primera vuelta: 30–45 minutos
 
 1. Arranca el servidor y entra como investigación UCO. Abre catálogo y crea una reserva para la balanza.

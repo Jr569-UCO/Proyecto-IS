@@ -6,6 +6,11 @@ CREATE TABLE IF NOT EXISTS users (
   contractStart INTEGER NOT NULL, contractEnd INTEGER NOT NULL,
   active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)), CHECK(contractEnd >= contractStart)
 );
+CREATE TABLE IF NOT EXISTS account_suspensions (
+  userId INTEGER PRIMARY KEY REFERENCES users(id),
+  untilAt INTEGER NOT NULL, createdAt INTEGER NOT NULL,
+  CHECK(untilAt > createdAt)
+);
 CREATE TABLE IF NOT EXISTS instruments (
   id INTEGER PRIMARY KEY, name TEXT NOT NULL, code TEXT NOT NULL UNIQUE, category TEXT NOT NULL,
   room TEXT NOT NULL, description TEXT NOT NULL,
@@ -42,3 +47,17 @@ CREATE TABLE IF NOT EXISTS activity (
   id INTEGER PRIMARY KEY, userId INTEGER NOT NULL REFERENCES users(id),
   description TEXT NOT NULL, createdAt INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS instrument_rates (
+  instrumentId INTEGER PRIMARY KEY REFERENCES instruments(id),
+  hourlyRateCents INTEGER NOT NULL CHECK(hourlyRateCents >= 0 AND hourlyRateCents <= 100000000)
+);
+CREATE TABLE IF NOT EXISTS accounting_documents (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind TEXT NOT NULL CHECK(kind IN ('factura','informe')),
+  month TEXT NOT NULL, userId INTEGER REFERENCES users(id),
+  number TEXT NOT NULL UNIQUE, issuedAt INTEGER NOT NULL,
+  issuedBy INTEGER NOT NULL REFERENCES users(id), payload TEXT NOT NULL,
+  CHECK((kind='factura' AND userId IS NOT NULL) OR (kind='informe' AND userId IS NULL))
+);
+CREATE UNIQUE INDEX IF NOT EXISTS one_invoice_per_month ON accounting_documents(month,userId) WHERE kind='factura';
+CREATE UNIQUE INDEX IF NOT EXISTS one_report_per_month ON accounting_documents(month) WHERE kind='informe';

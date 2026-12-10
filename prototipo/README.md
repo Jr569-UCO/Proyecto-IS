@@ -4,7 +4,7 @@ Aplicación web funcional del Sistema de Gestión del Centro de Instrumentación
 
 ## Arranque en un minuto
 
-Necesitas **Node.js 24.x** y npm para instalar las dependencias de una copia nueva. También se ha verificado la ejecución directa con Node 26.13.1. React y sus dependencias se sirven desde tu propio servidor; no se utiliza un CDN ni un servidor SQL externo. En esta carpeta las dependencias ya están instaladas.
+Necesitas **Node.js 24.x** y npm para instalar las dependencias de una copia nueva. También se ha verificado la ejecución directa con Node 26.13.1. React y sus dependencias se sirven desde tu propio servidor, sin CDN. El modo local no requiere un servidor SQL externo; Turso/libSQL permite conservar los datos entre instancias de Vercel. En esta carpeta las dependencias ya están instaladas.
 
 Desde la raíz del repositorio:
 
@@ -31,7 +31,20 @@ No necesitas variables de entorno para probar la demo. Vercel establece `VERCEL=
 
 La interfaz se compila durante el build y se sirve desde `dist/`, sin compilar React al arrancar la función. La API reconoce HTTPS a través de la cabecera de Vercel, permite los formularios del mismo origen y añade `Secure` a las cookies HTTPS. El esquema y los manuales se incluyen en la función; la base local y las copias de seguridad quedan excluidas.
 
-**Persistencia de la demo:** Vercel tiene un sistema de archivos de solo lectura y permite escribir en `/tmp`, que es temporal y propio de cada instancia ([documentación de Vercel](https://vercel.com/docs/functions/runtimes)). Las reservas, incidencias y sesiones se conservan mientras siga disponible esa instancia; pueden desaparecer al reiniciar, desplegar o escalar, y no se comparten entre instancias. Si se pierde la sesión, vuelve a entrar con una cuenta de ejemplo. Para conservar datos de varios usuarios de forma duradera hace falta conectar una base externa y adaptar la persistencia. En local, SQLite sigue guardándose en `data/`.
+**Persistencia:** sin conexión externa, la demo de Vercel utiliza SQLite en `/tmp`, temporal y propio de cada instancia. Para conservar reservas, sesiones, facturas e informes entre despliegues y durante meses, configura **Turso con motor libSQL**. La aplicación ya incluye el adaptador y el cliente de red compilado; en local puede seguir utilizando `data/prototipo.sqlite`.
+
+### Activar la persistencia en Vercel
+
+1. Conecta una base Turso/libSQL al proyecto desde el [Marketplace de Vercel](https://vercel.com/marketplace/tursocloud/database). El cliente de esta aplicación utiliza el motor **libSQL**.
+2. En las variables de entorno del proyecto, configura `TURSO_DATABASE_URL` y `TURSO_AUTH_TOKEN` para Production. Son los nombres documentados por [Turso para Vercel](https://docs.turso.tech/integrations/vercel). El token permanece en las variables del servidor.
+3. Publica el código mediante commit y push. Si añadiste las variables después del despliegue, vuelve a desplegar la versión más reciente.
+4. Comprueba `/health`: debe devolver `"storage":"persistent"`. `temporary` indica que todavía se está utilizando la demo temporal; `local`, la base SQLite del equipo.
+
+Todas las instancias consultan y escriben en la misma base remota, sin copiarla a `/tmp`. Una conexión persistente incompleta o rechazada produce un error; no se sustituye por una base temporal. Las tablas nuevas se crean sin borrar las existentes y las tarifas editadas se conservan al reiniciar. Una base vacía recibe los datos de demostración.
+
+Para probar la conexión desde tu equipo, copia `.env.example` a `.env.local`, completa las variables y ejecuta `node --env-file=.env.local src/server.ts`. Los archivos con credenciales están excluidos de Git y del despliegue.
+
+**Migrar datos locales, opcional:** antes del primer acceso a la base remota, puedes copiar la base local con `node --env-file=.env.local scripts/migrate-to-turso.ts data/prototipo.sqlite`. El destino tiene que estar vacío. Se conservan identificadores, reservas, sesiones, tarifas y documentos; no se sobrescribe la base local ni se mezclan bases ocupadas. Los datos de una instancia temporal de Vercel no se recuperan automáticamente de GitHub.
 
 ## Perfiles de ejemplo
 
@@ -67,15 +80,17 @@ Interfaz React con navegación lateral en morado oscuro, nombre y rol en líneas
 - Crear reservas de lunes a viernes de 08:00 a 20:00, con asignación automática de técnico.
 - Verificar disponibilidad antes de reservar. El servidor vuelve a comprobarla al confirmar.
 - Aplicar prioridad UCO sobre reservas externas a más de siete días; el externo recibe un aviso de pérdida de la reserva que pide revisar el email, simulado en la bandeja.
-- Cancelar; distinguir cancelaciones gratuitas y tardías facturables.
+- Cancelar; con al menos 24 horas no hay cargo. Las cancelaciones tardías se facturan y suspenden automáticamente la cuenta del titular durante 24 horas; la franja se libera para otros usuarios.
 - Abrir incidencias, bloquear equipos, notificar afectados y registrar reparaciones.
 - Programar mantenimientos desde la vista general, las tarjetas de instrumentos o el catálogo de reservas con un perfil técnico o de administración, sin desplazar citas existentes.
 - Registrar comienzo y fin del uso real, con permisos técnicos.
 - Consultar consumo mensual por cliente/instrumento y descargarlo como CSV.
+- Editar tarifas de demostración por equipo y generar una factura mensual en PDF por cliente, con uso real y cancelaciones tardías separados.
+- Consultar y descargar facturas e informes emitidos de meses anteriores; los documentos conservan los datos y tarifas de su emisión.
 - Crear cuentas externas, editar contratos, cerrar sesiones y leer notificaciones.
 - Consultar desde la propia web la guía y los documentos de implementación.
 
-El navegador muestra el resultado; **las comprobaciones importantes se ejecutan en el servidor**. En local, SQLite conserva los cambios al recargar o reiniciar; en Vercel se aplica la persistencia temporal descrita arriba.
+El navegador muestra el resultado; **las comprobaciones importantes se ejecutan en el servidor**. En local, SQLite conserva los cambios al recargar o reiniciar; en Vercel la conservación entre instancias requiere activar la conexión persistente descrita arriba.
 
 ## Cómo estudiar el proyecto
 
@@ -115,7 +130,7 @@ Los archivos SQLite y sus copias no se incluyen en Git. El código, el esquema y
 
 ## Alcance honesto
 
-El acceso institucional se simula con cuentas locales: **no se conecta a Moodle**. Los correos se representan mediante la bandeja de notificaciones: **no se envían mensajes reales**. El despliegue institucional, tarifas, cobros, calendario laboral de técnicos y validación normativa requieren trabajo adicional. Consulta [las decisiones](docs/DECISIONES.md).
+El acceso institucional se simula con cuentas locales: **no se conecta a Moodle**. Los correos se representan mediante la bandeja de notificaciones: **no se envían mensajes reales**. Las tarifas y facturas son de demostración, sin impuestos ni cobros automáticos. El despliegue institucional, las tarifas oficiales, los cobros, el calendario laboral y la validación normativa requieren trabajo adicional. Consulta [las decisiones](docs/DECISIONES.md).
 
 La documentación está en español para estudiar el ejemplo. No se presenta como memoria final ni sustituye las plantillas de Moodle, el trabajo semanal del equipo o el formato/idioma que exija el profesor.
 
