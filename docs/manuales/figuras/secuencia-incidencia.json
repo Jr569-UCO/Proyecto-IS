@@ -1,0 +1,71 @@
+{
+  "title": "UML · CU09: parte de avería",
+  "participants": [
+    "Persona",
+    "React / HTTP",
+    "CictSystem",
+    "SQLite"
+  ],
+  "messages": [
+    [
+      0,
+      1,
+      "Enviar instrumento / descripción",
+      false
+    ],
+    [
+      1,
+      2,
+      "createIncident(actor, id, text)",
+      false
+    ],
+    [
+      2,
+      3,
+      "BEGIN IMMEDIATE; insertar parte",
+      false
+    ],
+    [
+      2,
+      3,
+      "Marcar equipo averiado",
+      false
+    ],
+    [
+      2,
+      3,
+      "SELECT DISTINCT afectados",
+      false
+    ],
+    [
+      3,
+      2,
+      "Titulares con citas / usos activos",
+      true
+    ],
+    [
+      2,
+      3,
+      "Insertar avisos y actividad",
+      false
+    ],
+    [
+      2,
+      3,
+      "[éxito] COMMIT / [error] ROLLBACK",
+      false
+    ],
+    [
+      2,
+      1,
+      "id del parte o error",
+      true
+    ],
+    [
+      1,
+      0,
+      "Estado averiado y citas conservadas",
+      true
+    ]
+  ]
+}

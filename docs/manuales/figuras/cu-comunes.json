@@ -1,0 +1,54 @@
+{
+  "title": "UML · Acceso, comunicación y contabilidad",
+  "cases": [
+    [
+      "CU01",
+      "Iniciar / cerrar sesión"
+    ],
+    [
+      "CU02",
+      "Gestionar cuentas y contratos"
+    ],
+    [
+      "CU13",
+      "Consultar contacto"
+    ],
+    [
+      "CU14",
+      "Avisos en bandeja"
+    ],
+    [
+      "CU12",
+      "Obtener informe mensual"
+    ],
+    [
+      "CU16",
+      "Emitir factura / tarifas"
+    ],
+    [
+      "CU17",
+      "Archivar / recuperar informe"
+    ]
+  ],
+  "actors": [
+    "Todos los roles",
+    "Administración",
+    "Contabilidad"
+  ],
+  "edges": [
+    [
+      "CU01",
+      "CU13",
+      "CU14"
+    ],
+    [
+      "CU02"
+    ],
+    [
+      "CU12",
+      "CU16",
+      "CU17"
+    ]
+  ],
+  "relations": []
+}

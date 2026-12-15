@@ -1,0 +1,476 @@
+TAP version 13
+(node:13309) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Contabilidad HTTP: tarifas por equipo, factura PDF y archivo mensual con permisos
+ok 1 - Contabilidad HTTP: tarifas por equipo, factura PDF y archivo mensual con permisos
+  ---
+  duration_ms: 1361.289942
+  type: 'test'
+  ...
+# Subtest: HU23/HU25: la factura usa la tarifa de cada equipo, cobra cancelaciones tardías y excluye las gratuitas
+ok 2 - HU23/HU25: la factura usa la tarifa de cada equipo, cobra cancelaciones tardías y excluye las gratuitas
+  ---
+  duration_ms: 946.432261
+  type: 'test'
+  ...
+# Subtest: HU24: archivar y avisar es atómico, idempotente y no depende de la tarifa actual
+ok 3 - HU24: archivar y avisar es atómico, idempotente y no depende de la tarifa actual
+  ---
+  duration_ms: 840.602523
+  type: 'test'
+  ...
+# Subtest: Vercel: la entrada exporta una función HTTP sin abrir un puerto al importarse
+ok 4 - Vercel: la entrada exporta una función HTTP sin abrir un puerto al importarse
+  ---
+  duration_ms: 0.174067
+  type: 'test'
+  ...
+# Subtest: Vercel: la entrada compilada funciona sin fuentes React ni esbuild, con SQLite temporal y HTTPS
+ok 5 - Vercel: la entrada compilada funciona sin fuentes React ni esbuild, con SQLite temporal y HTTPS
+  ---
+  duration_ms: 1688.721792
+  type: 'test'
+  ...
+# Subtest: HTTP: sesión, formularios, permisos, recursos y exportación
+    # Subtest: Estado protegido y HTML público con política de contenido
+    ok 1 - Estado protegido y HTML público con política de contenido
+      ---
+      duration_ms: 18.983203
+      type: 'test'
+      ...
+    # Subtest: Login produce cookie HttpOnly y token CSRF
+    ok 2 - Login produce cookie HttpOnly y token CSRF
+      ---
+      duration_ms: 96.66844
+      type: 'test'
+      ...
+    # Subtest: Mutaciones requieren CSRF y rechazan otro origen
+    ok 3 - Mutaciones requieren CSRF y rechazan otro origen
+      ---
+      duration_ms: 5.534979
+      type: 'test'
+      ...
+    # Subtest: Se crea una reserva y el conflicto devuelve 409
+    ok 4 - Se crea una reserva y el conflicto devuelve 409
+      ---
+      duration_ms: 7.517088
+      type: 'test'
+      ...
+    # Subtest: La API rechaza sábados y domingos sin crear reservas
+    ok 5 - La API rechaza sábados y domingos sin crear reservas
+      ---
+      duration_ms: 32.896678
+      type: 'test'
+      ...
+    # Subtest: La API rechaza minutos en disponibilidad y reservas de experimento o mantenimiento
+    ok 6 - La API rechaza minutos en disponibilidad y reservas de experimento o mantenimiento
+      ---
+      duration_ms: 18.530728
+      type: 'test'
+      ...
+    # Subtest: El catálogo recibido por administración omite identidades y conserva las marcas de permisos
+    ok 7 - El catálogo recibido por administración omite identidades y conserva las marcas de permisos
+      ---
+      duration_ms: 5.081693
+      type: 'test'
+      ...
+    # Subtest: Errores de validación son 400, no fallos internos
+    ok 8 - Errores de validación son 400, no fallos internos
+      ---
+      duration_ms: 8.976594
+      type: 'test'
+      ...
+    # Subtest: Los formularios conservan UTF-8 cuando los caracteres llegan entre fragmentos
+    ok 9 - Los formularios conservan UTF-8 cuando los caracteres llegan entre fragmentos
+      ---
+      duration_ms: 76.247163
+      type: 'test'
+      ...
+    # Subtest: El lector JSON mantiene errores de formato y limita el cuerpo a 16384 bytes reales
+    ok 10 - El lector JSON mantiene errores de formato y limita el cuerpo a 16384 bytes reales
+      ---
+      duration_ms: 20.107014
+      type: 'test'
+      ...
+    # Subtest: CSV descargable; código y base de datos no son públicos
+    ok 11 - CSV descargable; código y base de datos no son públicos
+      ---
+      duration_ms: 16.704083
+      type: 'test'
+      ...
+    # Subtest: React compilado, recursos locales y fuentes privadas
+    ok 12 - React compilado, recursos locales y fuentes privadas
+      ---
+      duration_ms: 16.24158
+      type: 'test'
+      ...
+    # Subtest: Logout invalida la sesión
+    ok 13 - Logout invalida la sesión
+      ---
+      duration_ms: 6.120031
+      type: 'test'
+      ...
+    1..13
+ok 6 - HTTP: sesión, formularios, permisos, recursos y exportación
+  ---
+  duration_ms: 1141.321511
+  type: 'test'
+  ...
+# Subtest: HTTP: cerrar sesión sigue disponible al perder acceso a la cuenta
+    # Subtest: contrato vencido
+    ok 1 - contrato vencido
+      ---
+      duration_ms: 1035.001406
+      type: 'test'
+      ...
+    # Subtest: cuenta desactivada
+    ok 2 - cuenta desactivada
+      ---
+      duration_ms: 1006.886445
+      type: 'test'
+      ...
+    1..2
+ok 7 - HTTP: cerrar sesión sigue disponible al perder acceso a la cuenta
+  ---
+  duration_ms: 2042.768897
+  type: 'test'
+  ...
+# Subtest: Contratos de ejemplo: permiten reservar el último día completo en Madrid desde 2026-12-06T10:00
+ok 8 - Contratos de ejemplo: permiten reservar el último día completo en Madrid desde 2026-12-06T10:00
+  ---
+  duration_ms: 1059.563187
+  type: 'test'
+  ...
+# Subtest: Contratos de ejemplo: permiten reservar el último día completo en Madrid desde 2026-07-05T10:00
+ok 9 - Contratos de ejemplo: permiten reservar el último día completo en Madrid desde 2026-07-05T10:00
+  ---
+  duration_ms: 1039.662459
+  type: 'test'
+  ...
+# Subtest: Contratos de ejemplo: una base antigua normaliza solo las fechas originales y conserva las sesiones
+ok 10 - Contratos de ejemplo: una base antigua normaliza solo las fechas originales y conserva las sesiones
+  ---
+  duration_ms: 983.742847
+  type: 'test'
+  ...
+# Subtest: Persistencia: reserva y sesión sobreviven al cierre y reapertura de SQLite
+ok 11 - Persistencia: reserva y sesión sobreviven al cierre y reapertura de SQLite
+  ---
+  duration_ms: 802.54897
+  type: 'test'
+  ...
+# Subtest: Correos: una base anterior conserva cuentas, reservas y sesiones al actualizar los dominios
+ok 12 - Correos: una base anterior conserva cuentas, reservas y sesiones al actualizar los dominios
+  ---
+  duration_ms: 1043.860337
+  type: 'test'
+  ...
+# Subtest: Correos: un destino ocupado conserva ambas cuentas y permite migrar el resto al arrancar
+ok 13 - Correos: un destino ocupado conserva ambas cuentas y permite migrar el resto al arrancar
+  ---
+  duration_ms: 1131.593735
+  type: 'test'
+  ...
+# Subtest: Correos: los dominios de cuentas creadas por administración no cambian al reiniciar
+ok 14 - Correos: los dominios de cuentas creadas por administración no cambian al reiniciar
+  ---
+  duration_ms: 1332.116506
+  type: 'test'
+  ...
+# Subtest: Persistencia libSQL: conexiones independientes comparten sesión, tarifas y documentos inmutables meses después
+ok 15 - Persistencia libSQL: conexiones independientes comparten sesión, tarifas y documentos inmutables meses después
+  ---
+  duration_ms: 1536.620406
+  type: 'test'
+  ...
+# Subtest: Migración: conserva reservas, tarifas, sesiones y documentos; rechaza un destino ocupado
+ok 16 - Migración: conserva reservas, tarifas, sesiones y documentos; rechaza un destino ocupado
+  ---
+  duration_ms: 913.828778
+  type: 'test'
+  ...
+# Subtest: Vercel persistente: el worker compilado conecta por HTTP y comparte documentos y sesiones entre instancias
+ok 17 - Vercel persistente: el worker compilado conecta por HTTP y comparte documentos y sesiones entre instancias
+  ---
+  duration_ms: 2145.166701
+  type: 'test'
+  ...
+# Subtest: HU25: suspensión de 24 h, franja reutilizable y recuperación automática del acceso
+ok 18 - HU25: suspensión de 24 h, franja reutilizable y recuperación automática del acceso
+  ---
+  duration_ms: 1690.652147
+  type: 'test'
+  ...
+# Subtest: HU25: suspensión, cargo y liberación se revierten juntos si falla el aviso; mantenimiento exento
+ok 19 - HU25: suspensión, cargo y liberación se revierten juntos si falla el aviso; mantenimiento exento
+  ---
+  duration_ms: 960.255872
+  type: 'test'
+  ...
+# Subtest: Acceso: contraseña incorrecta y contrato vencido se rechazan
+ok 20 - Acceso: contraseña incorrecta y contrato vencido se rechazan
+  ---
+  duration_ms: 894.474281
+  type: 'test'
+  ...
+# Subtest: Sesión: datos públicos, token resumido, caducidad y cierre
+ok 21 - Sesión: datos públicos, token resumido, caducidad y cierre
+  ---
+  duration_ms: 986.906235
+  type: 'test'
+  ...
+# Subtest: Fechas: Madrid resuelve verano, invierno y fechas inexistentes
+ok 22 - Fechas: Madrid resuelve verano, invierno y fechas inexistentes
+  ---
+  duration_ms: 0.788727
+  type: 'test'
+  ...
+# Subtest: Intervalos: franjas adyacentes no se solapan
+ok 23 - Intervalos: franjas adyacentes no se solapan
+  ---
+  duration_ms: 0.142953
+  type: 'test'
+  ...
+# Subtest: Reservas: 08:00–20:00 es válido; se rechazan horario nocturno e intervalos invertidos
+ok 24 - Reservas: 08:00–20:00 es válido; se rechazan horario nocturno e intervalos invertidos
+  ---
+  duration_ms: 815.793557
+  type: 'test'
+  ...
+# Subtest: Reservas: sábados y domingos se rechazan al consultar y confirmar, también para mantenimiento
+ok 25 - Reservas: sábados y domingos se rechazan al consultar y confirmar, también para mantenimiento
+  ---
+  duration_ms: 850.148824
+  type: 'test'
+  ...
+# Subtest: Catálogo: investigadores UCO y externos ven el nombre del técnico asignado y los usos autónomos
+ok 26 - Catálogo: investigadores UCO y externos ven el nombre del técnico asignado y los usos autónomos
+  ---
+  duration_ms: 992.512942
+  type: 'test'
+  ...
+# Subtest: Prioridad: el externo pierde la reserva y recibe un aviso para revisar el email, solo una vez
+ok 27 - Prioridad: el externo pierde la reserva y recibe un aviso para revisar el email, solo una vez
+  ---
+  duration_ms: 800.185522
+  type: 'test'
+  ...
+# Subtest: Reservas: inicio y fin deben ser horas enteras al consultar y reservar, también en mantenimiento
+ok 28 - Reservas: inicio y fin deben ser horas enteras al consultar y reservar, también en mantenimiento
+  ---
+  duration_ms: 721.616633
+  type: 'test'
+  ...
+# Subtest: Reservas: se rechazan pasado, cambio de día y fechas fuera del contrato
+ok 29 - Reservas: se rechazan pasado, cambio de día y fechas fuera del contrato
+  ---
+  duration_ms: 722.655321
+  type: 'test'
+  ...
+# Subtest: Reservas: franjas consecutivas sin límite artificial de reservas
+ok 30 - Reservas: franjas consecutivas sin límite artificial de reservas
+  ---
+  duration_ms: 716.240461
+  type: 'test'
+  ...
+# Subtest: Reservas: prevalece la primera reserva UCO
+ok 31 - Reservas: prevalece la primera reserva UCO
+  ---
+  duration_ms: 725.976105
+  type: 'test'
+  ...
+# Subtest: Prioridad: a más de siete días se desplaza la reserva externa y se genera aviso
+ok 32 - Prioridad: a más de siete días se desplaza la reserva externa y se genera aviso
+  ---
+  duration_ms: 723.405012
+  type: 'test'
+  ...
+# Subtest: Prioridad: exactamente siete días protege la reserva externa
+ok 33 - Prioridad: exactamente siete días protege la reserva externa
+  ---
+  duration_ms: 742.306227
+  type: 'test'
+  ...
+# Subtest: Prioridad: menos de siete días tampoco permite desplazar
+ok 34 - Prioridad: menos de siete días tampoco permite desplazar
+  ---
+  duration_ms: 717.301815
+  type: 'test'
+  ...
+# Subtest: Técnicos: asignación automática y rechazo cuando ambos están ocupados
+ok 35 - Técnicos: asignación automática y rechazo cuando ambos están ocupados
+  ---
+  duration_ms: 722.217897
+  type: 'test'
+  ...
+# Subtest: Sala compartida: instrumentos autónomos distintos admiten el mismo horario
+ok 36 - Sala compartida: instrumentos autónomos distintos admiten el mismo horario
+  ---
+  duration_ms: 721.547283
+  type: 'test'
+  ...
+# Subtest: Atomicidad: un fallo del aviso revierte reserva y desplazamiento
+ok 37 - Atomicidad: un fallo del aviso revierte reserva y desplazamiento
+  ---
+  duration_ms: 685.829579
+  type: 'test'
+  ...
+# Subtest: Cancelación: exactamente 24 horas es gratuita; menos tiempo es facturable
+ok 38 - Cancelación: exactamente 24 horas es gratuita; menos tiempo es facturable
+  ---
+  duration_ms: 713.380054
+  type: 'test'
+  ...
+# Subtest: Cancelación: no se puede cancelar la reserva de otro usuario
+ok 39 - Cancelación: no se puede cancelar la reserva de otro usuario
+  ---
+  duration_ms: 726.766802
+  type: 'test'
+  ...
+# Subtest: HU25: cancelar libera instrumento y técnico; otro cliente reserva sin heredar la penalización
+ok 40 - HU25: cancelar libera instrumento y técnico; otro cliente reserva sin heredar la penalización
+  ---
+  duration_ms: 1472.413351
+  type: 'test'
+  ...
+# Subtest: Incidencias: bloqueo, conservación de citas y aviso a cada usuario afectado
+ok 41 - Incidencias: bloqueo, conservación de citas y aviso a cada usuario afectado
+  ---
+  duration_ms: 719.680603
+  type: 'test'
+  ...
+# Subtest: Incidencias: se avisa al propietario de un uso que supera su franja sin reservas futuras
+ok 42 - Incidencias: se avisa al propietario de un uso que supera su franja sin reservas futuras
+  ---
+  duration_ms: 768.324544
+  type: 'test'
+  ...
+# Subtest: Incidencias: varias reservas afectadas generan un solo aviso por usuario
+ok 43 - Incidencias: varias reservas afectadas generan un solo aviso por usuario
+  ---
+  duration_ms: 771.819463
+  type: 'test'
+  ...
+# Subtest: Incidencias: resolver una de dos averías no libera el instrumento
+ok 44 - Incidencias: resolver una de dos averías no libera el instrumento
+  ---
+  duration_ms: 828.537881
+  type: 'test'
+  ...
+# Subtest: Incidencias: un investigador no puede registrar la reparación
+ok 45 - Incidencias: un investigador no puede registrar la reparación
+  ---
+  duration_ms: 808.329913
+  type: 'test'
+  ...
+# Subtest: Mantenimiento: se rechazan conflictos y se reserva el técnico sin desplazar citas
+ok 46 - Mantenimiento: se rechazan conflictos y se reserva el técnico sin desplazar citas
+  ---
+  duration_ms: 789.848355
+  type: 'test'
+  ...
+# Subtest: Mantenimiento: programar una reparación no declara reparado el equipo
+ok 47 - Mantenimiento: programar una reparación no declara reparado el equipo
+  ---
+  duration_ms: 795.240131
+  type: 'test'
+  ...
+# Subtest: Uso real: técnico asignado, inicio dentro de la franja y fin posterior
+ok 48 - Uso real: técnico asignado, inicio dentro de la franja y fin posterior
+  ---
+  duration_ms: 792.816861
+  type: 'test'
+  ...
+# Subtest: Informes: prorrateo por mes de una sesión prolongada
+ok 49 - Informes: prorrateo por mes de una sesión prolongada
+  ---
+  duration_ms: 794.683454
+  type: 'test'
+  ...
+# Subtest: Informes: cancelaciones tardías separadas del uso real
+ok 50 - Informes: cancelaciones tardías separadas del uso real
+  ---
+  duration_ms: 829.019611
+  type: 'test'
+  ...
+# Subtest: Informes: el total suma los conceptos publicados tras redondear a dos decimales
+ok 51 - Informes: el total suma los conceptos publicados tras redondear a dos decimales
+  ---
+  duration_ms: 797.508212
+  type: 'test'
+  ...
+# Subtest: Informes: las sesiones de un grupo se suman antes de redondear el uso
+ok 52 - Informes: las sesiones de un grupo se suman antes de redondear el uso
+  ---
+  duration_ms: 808.077871
+  type: 'test'
+  ...
+# Subtest: Informes: los empates decimales redondean hacia arriba sin pérdida de precisión
+ok 53 - Informes: los empates decimales redondean hacia arriba sin pérdida de precisión
+  ---
+  duration_ms: 784.49006
+  type: 'test'
+  ...
+# Subtest: Permisos: consulta no reserva; investigación no ve informes ni crea cuentas
+ok 54 - Permisos: consulta no reserva; investigación no ve informes ni crea cuentas
+  ---
+  duration_ms: 822.058711
+  type: 'test'
+  ...
+# Subtest: Privacidad: catálogo sin identidad del investigador, con técnico asignado y permisos propios
+ok 55 - Privacidad: catálogo sin identidad del investigador, con técnico asignado y permisos propios
+  ---
+  duration_ms: 826.744629
+  type: 'test'
+  ...
+# Subtest: Usuarios: alta externa utilizable y cambio de contrato que invalida sesiones
+ok 56 - Usuarios: alta externa utilizable y cambio de contrato que invalida sesiones
+  ---
+  duration_ms: 1013.524219
+  type: 'test'
+  ...
+# Subtest: Validación: campos ausentes y números inválidos son errores de dominio
+ok 57 - Validación: campos ausentes y números inválidos son errores de dominio
+  ---
+  duration_ms: 852.144747
+  type: 'test'
+  ...
+# Subtest: Reservas: el día predeterminado salta el fin de semana en Madrid y los cambios de hora
+ok 58 - Reservas: el día predeterminado salta el fin de semana en Madrid y los cambios de hora
+  ---
+  duration_ms: 5.222806
+  type: 'test'
+  ...
+# Subtest: Calendario: los cinco días del gráfico no repiten fecha al terminar el horario de verano
+ok 59 - Calendario: los cinco días del gráfico no repiten fecha al terminar el horario de verano
+  ---
+  duration_ms: 1.988476
+  type: 'test'
+  ...
+# Subtest: Calendario: los cinco días del gráfico no omiten fecha al empezar el horario de verano
+ok 60 - Calendario: los cinco días del gráfico no omiten fecha al empezar el horario de verano
+  ---
+  duration_ms: 1.333001
+  type: 'test'
+  ...
+# Subtest: Calendario: mañana es el siguiente día de Madrid en ambos cambios de hora
+ok 61 - Calendario: mañana es el siguiente día de Madrid en ambos cambios de hora
+  ---
+  duration_ms: 0.600225
+  type: 'test'
+  ...
+# Subtest: Calendario: los desplazamientos atraviesan el cambio de año y febrero bisiesto
+ok 62 - Calendario: los desplazamientos atraviesan el cambio de año y febrero bisiesto
+  ---
+  duration_ms: 0.768133
+  type: 'test'
+  ...
+1..62
+# tests 77
+# suites 0
+# pass 77
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52207.142282

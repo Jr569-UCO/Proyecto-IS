@@ -1,0 +1,37 @@
+{
+  "title": "UML · Gestión técnica",
+  "cases": [
+    [
+      "CU09",
+      "Registrar incidencia"
+    ],
+    [
+      "CU15",
+      "Registrar reparación"
+    ],
+    [
+      "CU10",
+      "Reservar mantenimiento"
+    ],
+    [
+      "CU11",
+      "Registrar uso real"
+    ]
+  ],
+  "actors": [
+    "Investigación",
+    "Personal técnico"
+  ],
+  "edges": [
+    [
+      "CU09"
+    ],
+    [
+      "CU09",
+      "CU15",
+      "CU10",
+      "CU11"
+    ]
+  ],
+  "relations": []
+}

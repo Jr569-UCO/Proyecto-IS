@@ -1,0 +1,78 @@
+{
+  "title": "UML · CU16: emitir factura e historial",
+  "participants": [
+    "Contabilidad",
+    "HTTP",
+    "Accounting",
+    "CictSystem",
+    "SQLite"
+  ],
+  "messages": [
+    [
+      0,
+      1,
+      "Generar factura cliente / mes",
+      false
+    ],
+    [
+      1,
+      2,
+      "createInvoice(actor, month, id)",
+      false
+    ],
+    [
+      2,
+      4,
+      "BEGIN; buscar factura existente",
+      false
+    ],
+    [
+      4,
+      2,
+      "[si existe] instantánea original",
+      true
+    ],
+    [
+      2,
+      3,
+      "[si falta] report(actor, month)",
+      false
+    ],
+    [
+      3,
+      4,
+      "Agrupar uso y cancelaciones",
+      false
+    ],
+    [
+      3,
+      2,
+      "Filas mensuales",
+      true
+    ],
+    [
+      2,
+      4,
+      "[si falta] guardar copia e importes",
+      false
+    ],
+    [
+      2,
+      4,
+      "COMMIT / ROLLBACK",
+      false
+    ],
+    [
+      2,
+      1,
+      "Documento guardado o reutilizado",
+      true
+    ],
+    [
+      1,
+      0,
+      "201 nueva / 200 existente; PDF",
+      true
+    ]
+  ]
+}

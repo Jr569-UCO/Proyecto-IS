@@ -1,0 +1,12 @@
+data/*.sqlite*
+data/*.db*
+data/backups/
+node_modules/
+dist/
+.vercel/
+coverage/
+*.log
+!docs/manuales/evidencias/*.log
+.DS_Store
+.env*
+!.env.example

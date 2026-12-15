@@ -1,0 +1,21 @@
+TAP version 13
+Verificados: acceso, búsqueda, reserva por horas de lunes a viernes, técnico visible, prioridad UCO con aviso al externo, mantenimiento técnico, cancelación, incidencia, reparación, alta, informe, documentación, móvil, permisos y contrato vencido.
+Capturas guardadas en <repositorio>/docs/manuales/capturas. Base de prueba en memoria; datos de la aplicación intactos.
+React: búsqueda sin perder foco, disponibilidad invalidada al editar, contenido HTML mostrado como texto y 45 combinaciones de pantalla/ancho verificadas.
+Regresiones: salto con Enter sin cambiar sección, menú activo a 390 px, reloj autónomo, guardado y sincronización por sondeo/foco/visibilidad sin perder borrador ni foco, informes sin peticiones por tick y cambio de cuenta tras vencer el contrato.
+Contabilidad: tarifa editable, factura por equipo, PDF descargable y archivo histórico accesible tras cambiar de sección. HU25: aviso previo, suspensión explicada y acceso recuperado tras 24 horas.
+# Subtest: Navegador: acceso, pantallas, formularios, permisos y móvil
+ok 1 - Navegador: acceso, pantallas, formularios, permisos y móvil
+  ---
+  duration_ms: 51977.83708
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 52202.926807

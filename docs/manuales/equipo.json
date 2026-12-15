@@ -1,0 +1,22 @@
+{
+  "grupo": "204",
+  "entidad_desarrolladora": "Equipo 204 · Ingeniería del Software",
+  "entidad_destinataria": "CICT · Universidad de Córdoba",
+  "proyecto": "SG-CICT · Sistema de Gestión del Centro de Instrumentación Científico-Técnico",
+  "version": "1.0",
+  "curso": "2026/27",
+  "integrantes": ["José Raúl Laredo Gutiérrez", "Manuel Del Caño González", "Hugo Arranz Carrasco"],
+  "repositorio": "https://github.com/Jr569-UCO/Proyecto-IS",
+  "tablero_url": null,
+  "plantillas_moodle": null,
+  "autorizacion_stack_alternativo": null,
+  "auditoria_ia_equipo": null,
+  "video_url": null,
+  "sprints": [
+    {"id": 1, "inicio": "2026-11-16", "fin": "2026-11-22", "product_owner": null, "scrum_master": null, "desarrolladores": [], "historias": [], "estimacion": null, "completado": null, "evidencia_url": null},
+    {"id": 2, "inicio": "2026-11-23", "fin": "2026-11-29", "product_owner": null, "scrum_master": null, "desarrolladores": [], "historias": [], "estimacion": null, "completado": null, "evidencia_url": null},
+    {"id": 3, "inicio": "2026-11-30", "fin": "2026-12-06", "product_owner": null, "scrum_master": null, "desarrolladores": [], "historias": [], "estimacion": null, "completado": null, "evidencia_url": null},
+    {"id": 4, "inicio": "2026-12-07", "fin": "2026-12-13", "product_owner": null, "scrum_master": null, "desarrolladores": [], "historias": [], "estimacion": null, "completado": null, "evidencia_url": null},
+    {"id": 5, "inicio": "2026-12-14", "fin": "2026-12-20", "product_owner": null, "scrum_master": null, "desarrolladores": [], "historias": [], "estimacion": null, "completado": null, "evidencia_url": null}
+  ]
+}

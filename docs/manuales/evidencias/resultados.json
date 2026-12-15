@@ -1,0 +1,471 @@
+{
+  "fecha": "2026-12-15T10:55:20+01:00",
+  "commit": "8f640fb95c6203e39de53ba0a955db248f191da4",
+  "prefijo_codigo_commit": "prototipo/",
+  "directorio_aplicacion": ".",
+  "node": "v26.14.0",
+  "firefox": "Mozilla Firefox 161.0.1",
+  "sistema": "Linux x86_64",
+  "fuentes": {
+    "package-lock.json": "99e8c5351402a8e0407dd4edd2b5d3989fd58b58c79a02fe232f6e99a863728a",
+    "package.json": "92ae890b42ebb10f998f1dd7481ae3b48364a6a83a497a8114da99e5ecd317d8",
+    "public/accounting.tsx": "8cf5304d6568129f90166b5cc4897e49edd0f8c2d1fe677846d3a69b689bbfd0",
+    "public/app.tsx": "1dcad081df88309ceb470b09ddc03c9b90d9e164310c7e5add6130202c896d7d",
+    "public/components.tsx": "dae603e2025db01238218d4448ad9a266cb93fd7080d8f326ad07448ecf8d92c",
+    "public/context.ts": "1fcdbfdc7e61fa82a1d1c8ac97a4638028d805480c32cbab09711269a9772249",
+    "public/dialogs.tsx": "d83e3e1005078da60fdcae8690d93c188ac2998131b3471e8b45607746731b5a",
+    "public/favicon.svg": "160ebcf9dc8c6b1749efe2adf32319d16254c7047b57ac24528d22fbbbf86f39",
+    "public/images/uco-logo.png": "6ec385535dad0ca8e5a832cc8275639d6c19d75e2719475a4519df9dcca5b049",
+    "public/index.html": "b8af8c4b248d2715d9966e6d2babce14b702fff1e5dbba35d7b83ed545ab8f44",
+    "public/pages.tsx": "fca3dc472c851ea17880013e2c533f05fb1c58c57a13b9048a0910a5dcb5cacf",
+    "public/styles.css": "0cf0a4c9e5274cdf67e5ed0e8edc28ca6776017ddfb9badec4e046b780359a61",
+    "public/ui.ts": "916eba7135473859f18b9369a2b84dbd23ad602762eb235e678a33910dce7e80",
+    "scripts/browser-check.ts": "e5784f9aeef5d3f11cba04b8a411c169a2217e48db17af65c27b802878e60f08",
+    "scripts/build.ts": "5b2402e59f288af5526f58c466682b8704a18f560635361d31aedf68d7412503",
+    "scripts/check.ts": "1fb996eedcb30462ef52e7343096aeef5ba9fa7bc70b57beb5ce58cf9bad6e06",
+    "scripts/migrate-to-turso.ts": "6fbba489416b157e29d76533da320aebe62b19bf3ad5fd873b185edad3dc22eb",
+    "scripts/reset.ts": "39cd2165a15e90450b57fc7693aa2527e6834c31445f6531b0289469a09f42a5",
+    "src/accounting-pdf.ts": "2fb2bd2e05a887013a11024bac3c3c0161468da424ae456b660be322cf88589e",
+    "src/accounting.ts": "7cc650edc26acf168581ec726929c0853ebfa5d2d16bb3fd95ff2add5a2d6aa9",
+    "src/auth.ts": "3131867f0719c6cf77a6a1753e17dc785a27e7f46cf30b3404c09c2944c0f448",
+    "src/buenosDias.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/client-build.ts": "201ddf55e6fe7a7655a0fe111d0fd7d9b6923900b7d651a9c2ed27bbfd6754d7",
+    "src/database.ts": "239f1d7d0e211c7aef1cfad4b591962763d29aa57e5df9b7b6f6cb7bd0758885",
+    "src/instrument-images.ts": "bb63a7ca670a0493489a5dabf7fe56f0d116abd3059adacdeccecf9fc2b7e2c4",
+    "src/libsql-database.ts": "e7824e1584fd6bf22e390874ae20a3b64b0c48e1b5c491e9c1d9b4b1e1df9513",
+    "src/libsql-worker.mjs": "c91d813064dc4e3a9b889f804764bc77f28e961dee4089dfdd387e42829ca135",
+    "src/main.c": "391bedc05cbf4fcf5b9994c595902ad1ebeb7dc3eac31eb732c16115428d9917",
+    "src/model.ts": "892111057eb6680b4f3cc03c8e4480f6e7d74406adc5588b5430e09c2f118337",
+    "src/schema.sql": "785cd9010975f9d713a181975d3609b63cde1826d6b6571c791f00f9f5597288",
+    "src/seed.ts": "b8938fad71412a1b09687ba78ea3cc9fc1ec4363051da8b65b6ff6d12b235980",
+    "src/server.ts": "85bf4faeeed0a87fe153246475edaf7ac66195ceeb4e1615c31fdf9b8d7d9f85",
+    "src/system.ts": "eafd868a241fc9b37dc7a8c8c7b248adfab26a7de8a35aa3dc2c340004653329",
+    "src/time.ts": "8a99b748ca36986077d3b29f6834cbc2cfa6c9be653950ffb58b42d3a5ce8bae",
+    "tests/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tests/accounting.test.ts": "ac2306a743795958583e7fdde6157047cfaec79d0c8f400f91f4ff26dd7cef8d",
+    "tests/deployment.test.ts": "0811e96603bca35a1e82f9e5cd9ba919af6633a5980ffc8d7a371c48acb2fdc3",
+    "tests/fixtures/libsql-http-server.mjs": "4aad4f96ccc126f370df6ecffc0c2e4bf91d7e7a7c948e0d5dcbd9d8e234c499",
+    "tests/fixtures/vercel-runtime.mjs": "f87c7d44f6d475ea6132b93d71dabce38193a4e7c3ada001b0e79b979ffba8b1",
+    "tests/http.test.ts": "5d73546021910b8ee483a528e6f29ee50eb84460fda097c7256626d0b58a0fb6",
+    "tests/persistence.test.ts": "d1a2fce4080df92cee8ce5d680c33bf910106f1d74ecea7eb019b588597b446b",
+    "tests/remote-persistence.test.ts": "98813c9abccae9884767d080fd122b29e2fa439fd2b74b5db0c35d33af0d3067",
+    "tests/suspension.test.ts": "d2448076a1e3b96865f6828fec125ac26df3dcc6691c22dc5948a90c2a5fb983",
+    "tests/system.test.ts": "962f90f85121f0799a38f657b197f60e212274c2ce8a6bb7cb93623d94c1bfae",
+    "tests/ui.test.ts": "74e5fc9bae732c28d74e6bf598e77e03ddfed19e76e6ebeadd494393d4fe61ae",
+    "tsconfig.json": "4f795a5cacea159f9a727b7542ddc11c91dbb80d12eef4da78756cd2923e5a8c",
+    "vercel.json": "673db6d89593e30e7842e7b44353678a3ae1678f629e17bba11c0a1d6db179e6"
+  },
+  "verificaciones": {
+    "tests": {
+      "comando": "node --test --test-isolation=none --test-reporter=tap tests/*.test.ts",
+      "directorio": ".",
+      "log": "evidencias/tests.tap",
+      "sha256_log": "55fe1b8174046de1d7a3a7483319b28a435cf6ed3672ad83d26bd4a8babcaf03",
+      "exit_code_observado": 0,
+      "tests": 77,
+      "pass": 77,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "casos": [
+        {
+          "estado": "ok",
+          "nombre": "Contabilidad HTTP: tarifas por equipo, factura PDF y archivo mensual con permisos"
+        },
+        {
+          "estado": "ok",
+          "nombre": "HU23/HU25: la factura usa la tarifa de cada equipo, cobra cancelaciones tardías y excluye las gratuitas"
+        },
+        {
+          "estado": "ok",
+          "nombre": "HU24: archivar y avisar es atómico, idempotente y no depende de la tarifa actual"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Vercel: la entrada exporta una función HTTP sin abrir un puerto al importarse"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Vercel: la entrada compilada funciona sin fuentes React ni esbuild, con SQLite temporal y HTTPS"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Estado protegido y HTML público con política de contenido"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Login produce cookie HttpOnly y token CSRF"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Mutaciones requieren CSRF y rechazan otro origen"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Se crea una reserva y el conflicto devuelve 409"
+        },
+        {
+          "estado": "ok",
+          "nombre": "La API rechaza sábados y domingos sin crear reservas"
+        },
+        {
+          "estado": "ok",
+          "nombre": "La API rechaza minutos en disponibilidad y reservas de experimento o mantenimiento"
+        },
+        {
+          "estado": "ok",
+          "nombre": "El catálogo recibido por administración omite identidades y conserva las marcas de permisos"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Errores de validación son 400, no fallos internos"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Los formularios conservan UTF-8 cuando los caracteres llegan entre fragmentos"
+        },
+        {
+          "estado": "ok",
+          "nombre": "El lector JSON mantiene errores de formato y limita el cuerpo a 16384 bytes reales"
+        },
+        {
+          "estado": "ok",
+          "nombre": "CSV descargable; código y base de datos no son públicos"
+        },
+        {
+          "estado": "ok",
+          "nombre": "React compilado, recursos locales y fuentes privadas"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Logout invalida la sesión"
+        },
+        {
+          "estado": "ok",
+          "nombre": "HTTP: sesión, formularios, permisos, recursos y exportación"
+        },
+        {
+          "estado": "ok",
+          "nombre": "contrato vencido"
+        },
+        {
+          "estado": "ok",
+          "nombre": "cuenta desactivada"
+        },
+        {
+          "estado": "ok",
+          "nombre": "HTTP: cerrar sesión sigue disponible al perder acceso a la cuenta"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Contratos de ejemplo: permiten reservar el último día completo en Madrid desde 2026-12-06T10:00"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Contratos de ejemplo: permiten reservar el último día completo en Madrid desde 2026-07-05T10:00"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Contratos de ejemplo: una base antigua normaliza solo las fechas originales y conserva las sesiones"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Persistencia: reserva y sesión sobreviven al cierre y reapertura de SQLite"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Correos: una base anterior conserva cuentas, reservas y sesiones al actualizar los dominios"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Correos: un destino ocupado conserva ambas cuentas y permite migrar el resto al arrancar"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Correos: los dominios de cuentas creadas por administración no cambian al reiniciar"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Persistencia libSQL: conexiones independientes comparten sesión, tarifas y documentos inmutables meses después"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Migración: conserva reservas, tarifas, sesiones y documentos; rechaza un destino ocupado"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Vercel persistente: el worker compilado conecta por HTTP y comparte documentos y sesiones entre instancias"
+        },
+        {
+          "estado": "ok",
+          "nombre": "HU25: suspensión de 24 h, franja reutilizable y recuperación automática del acceso"
+        },
+        {
+          "estado": "ok",
+          "nombre": "HU25: suspensión, cargo y liberación se revierten juntos si falla el aviso; mantenimiento exento"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Acceso: contraseña incorrecta y contrato vencido se rechazan"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Sesión: datos públicos, token resumido, caducidad y cierre"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Fechas: Madrid resuelve verano, invierno y fechas inexistentes"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Intervalos: franjas adyacentes no se solapan"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Reservas: 08:00–20:00 es válido; se rechazan horario nocturno e intervalos invertidos"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Reservas: sábados y domingos se rechazan al consultar y confirmar, también para mantenimiento"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Catálogo: investigadores UCO y externos ven el nombre del técnico asignado y los usos autónomos"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Prioridad: el externo pierde la reserva y recibe un aviso para revisar el email, solo una vez"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Reservas: inicio y fin deben ser horas enteras al consultar y reservar, también en mantenimiento"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Reservas: se rechazan pasado, cambio de día y fechas fuera del contrato"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Reservas: franjas consecutivas sin límite artificial de reservas"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Reservas: prevalece la primera reserva UCO"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Prioridad: a más de siete días se desplaza la reserva externa y se genera aviso"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Prioridad: exactamente siete días protege la reserva externa"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Prioridad: menos de siete días tampoco permite desplazar"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Técnicos: asignación automática y rechazo cuando ambos están ocupados"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Sala compartida: instrumentos autónomos distintos admiten el mismo horario"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Atomicidad: un fallo del aviso revierte reserva y desplazamiento"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Cancelación: exactamente 24 horas es gratuita; menos tiempo es facturable"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Cancelación: no se puede cancelar la reserva de otro usuario"
+        },
+        {
+          "estado": "ok",
+          "nombre": "HU25: cancelar libera instrumento y técnico; otro cliente reserva sin heredar la penalización"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Incidencias: bloqueo, conservación de citas y aviso a cada usuario afectado"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Incidencias: se avisa al propietario de un uso que supera su franja sin reservas futuras"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Incidencias: varias reservas afectadas generan un solo aviso por usuario"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Incidencias: resolver una de dos averías no libera el instrumento"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Incidencias: un investigador no puede registrar la reparación"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Mantenimiento: se rechazan conflictos y se reserva el técnico sin desplazar citas"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Mantenimiento: programar una reparación no declara reparado el equipo"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Uso real: técnico asignado, inicio dentro de la franja y fin posterior"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Informes: prorrateo por mes de una sesión prolongada"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Informes: cancelaciones tardías separadas del uso real"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Informes: el total suma los conceptos publicados tras redondear a dos decimales"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Informes: las sesiones de un grupo se suman antes de redondear el uso"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Informes: los empates decimales redondean hacia arriba sin pérdida de precisión"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Permisos: consulta no reserva; investigación no ve informes ni crea cuentas"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Privacidad: catálogo sin identidad del investigador, con técnico asignado y permisos propios"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Usuarios: alta externa utilizable y cambio de contrato que invalida sesiones"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Validación: campos ausentes y números inválidos son errores de dominio"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Reservas: el día predeterminado salta el fin de semana en Madrid y los cambios de hora"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Calendario: los cinco días del gráfico no repiten fecha al terminar el horario de verano"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Calendario: los cinco días del gráfico no omiten fecha al empezar el horario de verano"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Calendario: mañana es el siguiente día de Madrid en ambos cambios de hora"
+        },
+        {
+          "estado": "ok",
+          "nombre": "Calendario: los desplazamientos atraviesan el cambio de año y febrero bisiesto"
+        }
+      ]
+    },
+    "browser": {
+      "comando": "BIDI_URL=ws://127.0.0.1:9387/session BROWSER_CAPTURE_DIR=<repositorio>/docs/manuales/capturas node --test --test-isolation=none --test-reporter=tap scripts/browser-check.ts",
+      "directorio": ".",
+      "log": "evidencias/browser.tap",
+      "sha256_log": "bf232f849dd98118e6fced962290073d1d8b4383344de4be303b04d7ae405606",
+      "exit_code_observado": 0,
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "casos": [
+        {
+          "estado": "ok",
+          "nombre": "Navegador: acceso, pantallas, formularios, permisos y móvil"
+        }
+      ]
+    },
+    "typecheck": {
+      "comando": "node node_modules/typescript/bin/tsc --noEmit",
+      "directorio": ".",
+      "log": "evidencias/typecheck.log",
+      "sha256_log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit_code_observado": 0
+    },
+    "check": {
+      "comando": "node scripts/check.ts",
+      "directorio": ".",
+      "log": "evidencias/check.log",
+      "sha256_log": "f0e26b547e54d7a9276204fe2cffa824cc438be90b6887c6b5deabc7e8c35a2a",
+      "exit_code_observado": 0
+    },
+    "build": {
+      "comando": "node scripts/build.ts",
+      "directorio": ".",
+      "log": "evidencias/build.log",
+      "sha256_log": "a2ccf2c187fb4f0b110631322cad845351871c3b06076e10086be8a5c1305291",
+      "exit_code_observado": 0
+    }
+  },
+  "git_sprints": [
+    {
+      "id": 1,
+      "inicio": "2026-11-16",
+      "fin": "2026-11-22",
+      "commits": 4
+    },
+    {
+      "id": 2,
+      "inicio": "2026-11-23",
+      "fin": "2026-11-29",
+      "commits": 5
+    },
+    {
+      "id": 3,
+      "inicio": "2026-11-30",
+      "fin": "2026-12-06",
+      "commits": 7
+    },
+    {
+      "id": 4,
+      "inicio": "2026-12-07",
+      "fin": "2026-12-13",
+      "commits": 2
+    },
+    {
+      "id": 5,
+      "inicio": "2026-12-14",
+      "fin": "2026-12-20",
+      "commits": 0
+    }
+  ],
+  "capturas": {
+    "capturas/01-acceso.png": "b44be94f3947ced697a3e3a9a6dcdce4026b4ae01e838b11a8942fd6329ce22f",
+    "capturas/02-panel.png": "2de78c7d73358b1044acd74ec09f8e0bb369517f1fee1a6b5fbfca13765f198a",
+    "capturas/03-catalogo.png": "8f867f26fdfeb1f4183b2cf44e1b2e00b8e9884233312ed4aa91563e0aee6d9f",
+    "capturas/04-informes.png": "f80029fdea247e88c89bbd1074c523d9914bbe3ebc90c7a5bac9819ec820d060",
+    "capturas/05-movil.png": "30d8d3fce0bf543085f6d90f90e3cc5f24cd1871d470d70c3e083f70af7f9f03",
+    "capturas/06-reserva.png": "cf47e7108e9d761016c20ea6888fa59544444a994207bbe8ea6a92b51b666857",
+    "capturas/07-reserva-movil.png": "70d7bd4aa85fbb184f071d60223bcec9842c2dd849cf60c11c2dd23af390920d",
+    "capturas/08-catalogo-reservas.png": "ca09d19c0dad6a947f3f53979db0ca9cbc10dd86df79024ae32bf4c054db81bb",
+    "capturas/09-mantenimiento-tecnico.png": "1e72d9f5e205b555c421e0446b52a39438b01c7df61181c77a31cccdc05f8672",
+    "capturas/10-facturacion-archivo.png": "bf02cd311e9b6e4f257bb6ef6878bd726a15c1dfb5c78ca6ac9585c3fa01ede0",
+    "capturas/11-suspension-cancelacion.png": "b6a7573bbcbac9807582ba4d0156f2000ceb4b9dbb52b958d77f2ffac890a8e1",
+    "capturas/12-incidencias.png": "a5a06437162619b4b1ec12804c9c97754155aeedd21417d77323787c2d06337d",
+    "capturas/13-alta-externa.png": "4601c60f446600d72f53ac9eb8d52c8bfe8f00d353b3cfe58bc32c5e9d18a164",
+    "capturas/14-documentacion.png": "7ddb20540762a3eb645b67e4451bc676c4d368763d89e73393757cdf30e76bcb",
+    "capturas/15-contacto.png": "79d1cf69942ed067fc661f62cea7486fc6d6eccdbafb3808d5fe13a89816ec49",
+    "capturas/16-notificaciones.png": "0278a2289dfec0c13efc8e95fb024fc676dd2da5ca715e3caa98d3394a1aab1a"
+  }
+}
