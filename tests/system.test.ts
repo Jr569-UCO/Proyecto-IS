@@ -5,7 +5,7 @@ import { openDatabase } from '../src/database.ts';
 import { seedDatabase } from '../src/seed.ts';
 import { CictSystem } from '../src/system.ts';
 import { Auth, USER_COLUMNS } from '../src/auth.ts';
-import { DAY, HOUR, parseLocalDateTime, localDateTime, overlaps } from '../src/time.ts';
+import { DAY, HOUR, parseLocalDateTime, localDateTime } from '../src/time.ts';
 import type { User, BookingInput, Booking } from '../src/model.ts';
 
 const BASE = parseLocalDateTime('2026-11-24T09:00');
@@ -39,9 +39,6 @@ test('Fechas: Madrid resuelve verano, invierno y fechas inexistentes', () => {
   assert.equal(new Date(parseLocalDateTime('2026-07-15T10:00')).toISOString(),'2026-07-15T08:00:00.000Z');
   assert.equal(new Date(parseLocalDateTime('2026-12-15T10:00')).toISOString(),'2026-12-15T09:00:00.000Z');
   assert.throws(() => parseLocalDateTime('2026-02-30T10:00'), /no existe/);
-});
-test('Intervalos: franjas adyacentes no se solapan', () => {
-  assert.equal(overlaps(8,10,10,12),false); assert.equal(overlaps(8,11,10,12),true);
 });
 test('Reservas: 08:00–20:00 es válido; se rechazan horario nocturno e intervalos invertidos', t => {
   const f=fixture(t); assert.ok(f.system.createBooking(f.user(2),f.input(4,3,'08:00','20:00')));

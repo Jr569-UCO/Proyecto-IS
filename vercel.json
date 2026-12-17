@@ -5,8 +5,8 @@
   "outputDirectory": "dist",
   "functions": {
     "src/server.ts": {
-      "includeFiles": "{dist/**,src/schema.sql,src/libsql-worker.mjs,README.md,docs/*.md}",
-      "excludeFiles": "{data/**,public/**,assets/**,tests/**,docs/capturas/**,docs/enunciados/**,docs/entregas/**,docs/manuales/**,manual/**,plans/**,include/**,src/main.c,src/buenosDias.txt}"
+      "includeFiles": "{dist/**,src/schema.sql,src/libsql-worker.mjs}",
+      "excludeFiles": "{data/**,public/**,assets/**,tests/**}"
     }
   },
   "headers": [

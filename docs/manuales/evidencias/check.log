@@ -1,4 +1,0 @@
-Sintaxis válida en 27 archivos TypeScript; React/TSX compilado y esquema construido.
-Para comprobar tipos de la interfaz: npm run typecheck.
-(node:3) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
-(Use `node --trace-warnings ...` to show where the warning was created)

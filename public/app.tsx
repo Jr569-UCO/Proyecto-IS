@@ -11,7 +11,6 @@ import {
   Bookings,
   Catalog,
   Contact,
-  Guide,
   Inbox,
   Incidents,
   Overview,
@@ -474,7 +473,6 @@ function App() {
     reports: <Reports />,
     users: <Users />,
     inbox: <Inbox />,
-    guide: <Guide />,
     contact: <Contact />,
   };
   return (
@@ -538,14 +536,6 @@ function App() {
           </nav>
           <div className="sidebar-bottom">
             <a
-              className={"nav-link" + (page === "guide" ? " active" : "")}
-              href="#guide"
-              onClick={() => setMobileOpen(false)}
-            >
-              <Icon name="book" />
-              Documentación
-            </a>
-            <a
               className={"nav-link" + (page === "contact" ? " active" : "")}
               href="#contact"
               onClick={() => setMobileOpen(false)}
@@ -553,17 +543,6 @@ function App() {
               <Icon name="pin" />
               Contacto del centro
             </a>
-            <div className="help-card">
-              <span className="help-icon">
-                <Icon name="code" />
-              </span>
-              <h3>Hecho para aprender</h3>
-              <p>Explora el código y entiende cómo funciona cada parte.</p>
-              <a href="#guide" onClick={() => setMobileOpen(false)}>
-                Guía del prototipo
-                <Icon name="chevron" />
-              </a>
-            </div>
             <div className="sidebar-institution">
               <span className="institution-mark">UCO</span>
               <span>

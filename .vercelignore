@@ -1,15 +1,5 @@
 data/
 coverage/
 tests/
-plans/
-manual/
-docs/capturas/
-docs/enunciados/
-docs/entregas/
-docs/manuales/
-include/
-src/main.c
-src/buenosDias.txt
-Documentación/
 *.log
 .env*

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { tmpdir } from 'node:os';
 import { createApplication } from '../src/server.ts';
 import { HOUR, parseLocalDateTime } from '../src/time.ts';
 
@@ -62,7 +62,7 @@ test('Navegador: acceso, pantallas, formularios, permisos y móvil', async t => 
       ? 'document.querySelector(".breadcrumb strong")?.textContent === "Notificaciones"'
       : '!!document.querySelector(' + JSON.stringify('a[href="#' + page + '"].active') + ')');
   };
-  const folder = process.env.BROWSER_CAPTURE_DIR ? resolve(process.env.BROWSER_CAPTURE_DIR) : fileURLToPath(new URL('../docs/capturas/', import.meta.url));
+  const folder = process.env.BROWSER_CAPTURE_DIR ? resolve(process.env.BROWSER_CAPTURE_DIR) : join(tmpdir(), 'sg-cict-browser-captures');
   mkdirSync(folder, { recursive: true });
   const capture = async (name: string) => {
     const pointer = await evaluate('({x:innerWidth-1,y:1})');
@@ -189,9 +189,8 @@ test('Navegador: acceso, pantallas, formularios, permisos y móvil', async t => 
   await wait('document.querySelector(".accounting-panel")?.textContent.includes('+JSON.stringify(invoiceDocument.invoice.number)+')');
   assert.ok(await evaluate('!!document.querySelector(\'a[href="/api/documents/'+invoiceDocument.invoice.id+'.pdf"]\')'),'El documento sigue disponible al volver a contabilidad.');
   await fill('#report-month',reportMonth);
-  await go('guide'); await wait('document.querySelectorAll(".guide-card").length===8');
-  await capture('14-documentacion');
-  assert.equal(await evaluate('(async()=> (await fetch("/docs/API.md")).status)()'), 200);
+  assert.equal(await evaluate('document.querySelector(\'a[href="#guide"]\')'), null);
+  assert.equal(await evaluate('(async()=> (await fetch("/docs/API.md")).status)()'), 404);
   await go('contact'); await capture('15-contacto');
   await go('overview'); await send('browsingContext.setViewport', { context, viewport: { width: 390, height: 844 }, devicePixelRatio: 1 });
   await wait('document.querySelector(".sidebar").getBoundingClientRect().right <= 1');
@@ -279,7 +278,7 @@ test('Navegador: acceso, pantallas, formularios, permisos y móvil', async t => 
   await wait('document.querySelector("#login-error").textContent.includes("no está vigente")');
   await fill('#email', 'admin@uco.es'); await fill('#password', 'Demo2026!');
   await click('#login-form button[type="submit"]'); await wait('!!document.querySelector(".workspace")');
-  const titles: Record<string,string> = {overview:'Vista general',catalog:'Instrumentos',bookings:'Catálogo de reservas',incidents:'Incidencias',reports:'Informes de consumo',users:'Usuarios y contratos',guide:'Guía del prototipo',contact:'Contacto',inbox:'Notificaciones'};
+  const titles: Record<string,string> = {overview:'Vista general',catalog:'Instrumentos',bookings:'Catálogo de reservas',incidents:'Incidencias',reports:'Informes de consumo',users:'Usuarios y contratos',contact:'Contacto',inbox:'Notificaciones'};
   for (const width of [320,390,760,1024,1440]) {
     await send('browsingContext.setViewport', {context,viewport:{width,height:900},devicePixelRatio:1});
     for (const [page,title] of Object.entries(titles)) {
@@ -377,9 +376,9 @@ test('Navegador: acceso, pantallas, formularios, permisos y móvil', async t => 
   await fill('#email','admin@uco.es'); await fill('#password','Demo2026!');
   await click('#login-form button[type="submit"]'); await wait('document.querySelector(".profile-role")?.textContent === "Administración"');
   assert.deepEqual(browserErrors, []);
-  console.log('Verificados: acceso, búsqueda, reserva por horas de lunes a viernes, técnico visible, prioridad UCO con aviso al externo, mantenimiento técnico, cancelación, incidencia, reparación, alta, informe, documentación, móvil, permisos y contrato vencido.');
+  console.log('Verificados: acceso, búsqueda, reserva por horas de lunes a viernes, técnico visible, prioridad UCO con aviso al externo, mantenimiento técnico, cancelación, incidencia, reparación, alta, informe, contacto, móvil, permisos y contrato vencido.');
   console.log('Capturas guardadas en ' + folder + '. Base de prueba en memoria; datos de la aplicación intactos.');
-  console.log('React: búsqueda sin perder foco, disponibilidad invalidada al editar, contenido HTML mostrado como texto y 45 combinaciones de pantalla/ancho verificadas.');
+  console.log('React: búsqueda sin perder foco, disponibilidad invalidada al editar, contenido HTML mostrado como texto y ' + Object.keys(titles).length * 5 + ' combinaciones de pantalla/ancho verificadas.');
   console.log('Regresiones: salto con Enter sin cambiar sección, menú activo a 390 px, reloj autónomo, guardado y sincronización por sondeo/foco/visibilidad sin perder borrador ni foco, informes sin peticiones por tick y cambio de cuenta tras vencer el contrato.');
   console.log('Contabilidad: tarifa editable, factura por equipo, PDF descargable y archivo histórico accesible tras cambiar de sección. HU25: aviso previo, suspensión explicada y acceso recuperado tras 24 horas.');
 });

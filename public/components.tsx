@@ -47,16 +47,6 @@ const symbols: Record<string, ReactNode> = {
       <path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6M18 15a5 5 0 0 1 3 6" />
     </>
   ),
-  book: (
-    <>
-      <path d="M12 6c-3-3-7-3-10-2v15c4-1 7-1 10 2 3-3 6-3 10-2V4c-3-1-7-1-10 2ZM12 6v15" />
-    </>
-  ),
-  arrow: (
-    <>
-      <path d="M4 12h16m-6-6 6 6-6 6" />
-    </>
-  ),
   plus: (
     <>
       <path d="M12 5v14M5 12h14" />
@@ -106,11 +96,6 @@ const symbols: Record<string, ReactNode> = {
       <path d="m8 12 3 3 5-6" />
     </>
   ),
-  filter: (
-    <>
-      <path d="M3 5h18M6 12h12M10 19h4" />
-    </>
-  ),
   download: (
     <>
       <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
@@ -153,16 +138,6 @@ const symbols: Record<string, ReactNode> = {
     <>
       <rect x="3" y="5" width="18" height="14" rx="3" />
       <path d="m3 6 9 7 9-7" />
-    </>
-  ),
-  code: (
-    <>
-      <path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18" />
-    </>
-  ),
-  leaf: (
-    <>
-      <path d="M20 3C6 1 1 13 7 18s18-3 13-15ZM6 19 17 8" />
     </>
   ),
 };
@@ -340,86 +315,6 @@ export function LoginBackdrop() {
         );
       })}
       <path d="M555 225v-67a45 45 0 0 1 90 0v67M567 225v-67a33 33 0 0 1 66 0v67M500 85h200M580 85V63h40v22" />
-    </svg>
-  );
-}
-export function LabIllustration() {
-  return (
-    <svg
-      className="lab-illustration"
-      viewBox="0 0 440 260"
-      fill="none"
-      aria-hidden="true"
-    >
-      <circle cx="264" cy="127" r="100" fill="#e9e3f3" />
-      <circle cx="264" cy="127" r="77" stroke="#cfc3e1" strokeDasharray="4 8" />
-      <path d="M38 221h362" stroke="#c6bad7" strokeWidth="2" />
-      <path
-        d="M202 202h114a12 12 0 0 1 12 12v7H190v-7a12 12 0 0 1 12-12Z"
-        fill="#4e3858"
-      />
-      <path
-        d="M267 204v-30c33-9 49-36 38-64l-16 7c7 21-4 34-28 40l-27 4v43"
-        fill="#fff"
-        stroke="#684d70"
-        strokeWidth="4"
-        strokeLinejoin="round"
-      />
-      <path
-        d="m246 49 43 23-39 72-43-23z"
-        fill="#fff"
-        stroke="#684d70"
-        strokeWidth="4"
-        strokeLinejoin="round"
-      />
-      <path d="m249 36 42 23-7 14-42-23z" fill="#684d70" />
-      <path d="m215 126 27 15-8 15-27-15z" fill="#f2a11d" />
-      <circle
-        cx="280"
-        cy="123"
-        r="14"
-        fill="#f2a11d"
-        stroke="#684d70"
-        strokeWidth="4"
-      />
-      <path
-        d="M202 170h63"
-        stroke="#684d70"
-        strokeWidth="5"
-        strokeLinecap="round"
-      />
-      <path
-        d="M98 156v30l-20 27a5 5 0 0 0 4 8h55a5 5 0 0 0 4-8l-20-27v-30"
-        fill="#fff"
-        stroke="#684d70"
-        strokeWidth="3"
-      />
-      <path d="M91 202h37l10 15H81z" fill="#e8b848" />
-      <path
-        d="M94 155h32"
-        stroke="#684d70"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <path
-        d="M337 162v47a12 12 0 0 0 24 0v-47"
-        fill="#fff"
-        stroke="#684d70"
-        strokeWidth="3"
-      />
-      <path d="M340 187h18v22a9 9 0 0 1-18 0z" fill="#b9d8cd" />
-      <path
-        d="M333 161h32"
-        stroke="#684d70"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-      <path
-        d="m112 67 5 9 10 2-7 7 1 10-9-5-9 5 2-10-8-7 11-2 4-9Z"
-        fill="#f2a11d"
-      />
-      <circle cx="369" cy="96" r="7" fill="#b8d5c9" />
-      <circle cx="173" cy="44" r="4" fill="#a18ab7" />
     </svg>
   );
 }

@@ -9,7 +9,6 @@ export type Page =
   | "reports"
   | "users"
   | "inbox"
-  | "guide"
   | "contact";
 export interface Filters {
   search: string;
@@ -26,7 +25,6 @@ export const pageTitles: Record<Page, string> = {
   reports: "Informes de consumo",
   users: "Usuarios y contratos",
   inbox: "Notificaciones",
-  guide: "Guía del prototipo",
   contact: "Contacto",
 };
 export const currentPage = (): Page =>

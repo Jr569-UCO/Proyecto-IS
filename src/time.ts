@@ -32,11 +32,6 @@ export function parseLocalDateTime(value: string): number {
   return candidate;
 }
 
-/** Intervalos semiabiertos: acabar a las 11 permite que otro empiece a las 11. */
-export function overlaps(aStart: number, aEnd: number, bStart: number, bEnd: number): boolean {
-  return aStart < bEnd && bStart < aEnd;
-}
-
 /** Recibe el día de calendario de Madrid (AAAA-MM-DD), sin depender de la zona del proceso. */
 export function isWorkingDate(value: string): boolean {
   const day = new Date(value + 'T12:00:00Z').getUTCDay();

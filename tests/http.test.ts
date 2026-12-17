@@ -113,7 +113,7 @@ test('HTTP: sesión, formularios, permisos, recursos y exportación', async t =>
     const csv=await call('/api/reports.csv?month=2026-11'); assert.equal(csv.status,200);
     assert.match(csv.headers.get('content-disposition')!,/consumo-2026-11.csv/);
     assert.match(await csv.text(),/Microscopio electrónico/);
-    for(const path of ['/src/server.ts','/data/prototipo.sqlite','/assets/../src/auth.ts','/assets/propuesta-logging.png','/assets/logo-uco.png']) assert.equal((await call(path)).status,404);
+    for(const path of ['/src/server.ts','/data/prototipo.sqlite','/assets/../src/auth.ts','/docs/README.md','/docs/API.md']) assert.equal((await call(path)).status,404);
   });
   await t.test('React compilado, recursos locales y fuentes privadas',async()=>{
     const javascript=await call('/assets/app.js');

@@ -1030,108 +1030,6 @@ export function Inbox() {
     </>
   );
 }
-export function Guide() {
-  const manuals = [
-    [
-      "GUIA-CODIGO.md",
-      "Ruta de lectura",
-      "Por dónde empezar y cómo seguir una operación.",
-    ],
-    [
-      "ARQUITECTURA.md",
-      "Arquitectura",
-      "Módulos, datos y flujo completo de una petición.",
-    ],
-    [
-      "MANUAL-USUARIO.md",
-      "Manual de usuario",
-      "Recorridos guiados para cada perfil.",
-    ],
-    [
-      "REQUISITOS.md",
-      "Requisitos y alcance",
-      "Correspondencia con vuestra P2 y límites de la demo.",
-    ],
-    ["API.md", "Peticiones HTTP", "Rutas, permisos y ejemplos de entrada."],
-    [
-      "PRUEBAS.md",
-      "Verificación",
-      "Casos automatizados y comprobaciones manuales.",
-    ],
-    [
-      "DECISIONES.md",
-      "Decisiones del prototipo",
-      "Decisiones adoptadas y reglas pendientes de confirmar.",
-    ],
-    ["PLAN-TRABAJO.md", "Trabajo en equipo", "Propuesta de reparto y sprints."],
-  ];
-  return (
-    <>
-      <Heading
-        eyebrow="Documentación"
-        title="Entiende lo que estás viendo."
-        detail="Una aplicación completa, con sus reglas a la vista y cada pieza documentada."
-      />
-      <section className="architecture-banner">
-        <span className="eyebrow">De un clic a una reserva</span>
-        <div className="architecture-flow">
-          {[
-            ["calendar", "React"],
-            ["code", "TypeScript"],
-            ["shield", "Reglas del sistema"],
-            ["grid", "SQLite"],
-          ].map(([glyph, label]) => (
-            <span key={label}>
-              <Icon name={glyph} />
-              {label}
-            </span>
-          ))}
-        </div>
-        <p>
-          El navegador solicita una operación; el servidor valida permisos y
-          reglas antes de guardar cambios y generar avisos.
-        </p>
-      </section>
-      <div className="guide-grid">
-        {manuals.map(([file, title, detail]) => (
-          <a
-            className="guide-card"
-            key={file}
-            href={"/docs/" + file}
-            target="_blank"
-            rel="noopener"
-          >
-            <span>
-              <Icon name="book" />
-            </span>
-            <h2>{title}</h2>
-            <p>{detail}</p>
-            <small>
-              Abrir documento
-              <Icon name="chevron" />
-            </small>
-          </a>
-        ))}
-      </div>
-      <section className="panel guide-limits">
-        <SectionHeading
-          title="Qué representa esta demostración"
-          detail="El alcance también forma parte del diseño."
-        />
-        <p>
-          Los datos son ficticios. Las cuentas UCO se validan localmente: no
-          existe conexión con Moodle. Los avisos se guardan en la bandeja, sin
-          enviar correo. La aplicación funciona en tu ordenador; el despliegue
-          institucional y la validación normativa quedan fuera del prototipo.
-        </p>
-        <p>
-          La interfaz está construida con React y TypeScript. El servidor
-          conserva las reglas del sistema y la persistencia SQLite.
-        </p>
-      </section>
-    </>
-  );
-}
 export function Contact() {
   return (
     <>
@@ -1184,9 +1082,6 @@ export function Contact() {
               </span>
             </div>
           ))}
-          <a className="text-link" href="#guide">
-            Consultar la documentación
-          </a>
         </div>
       </section>
     </>

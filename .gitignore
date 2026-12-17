@@ -6,7 +6,6 @@ dist/
 .vercel/
 coverage/
 *.log
-!docs/manuales/evidencias/*.log
 .DS_Store
 .env*
 !.env.example

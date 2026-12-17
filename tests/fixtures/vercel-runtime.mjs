@@ -42,12 +42,12 @@ test('Función desplegada: recursos, sesión HTTPS, CSRF, operaciones y cierre d
   assert.equal(javascript.status, 200);
   assert.match(javascript.headers.get('content-type'), /javascript/);
   assert.ok((await javascript.text()).length > 10_000);
-  for (const path of ['/assets/styles.css', '/assets/uco-logo.png', '/favicon.svg', ...Object.values(instrumentImages), '/docs/README.md', '/docs/API.md']) {
+  for (const path of ['/assets/styles.css', '/assets/uco-logo.png', '/favicon.svg', ...Object.values(instrumentImages)]) {
     const response = await call(path);
     assert.equal(response.status, 200, path);
     assert.ok((await response.arrayBuffer()).byteLength > 0, path);
   }
-  for (const path of ['/src/server.mjs', '/src/schema.sql', '/data/prototipo.sqlite', '/public/app.tsx', '/app.tsx', '/node_modules/esbuild/package.json']) {
+  for (const path of ['/src/server.mjs', '/src/schema.sql', '/data/prototipo.sqlite', '/public/app.tsx', '/app.tsx', '/node_modules/esbuild/package.json', '/docs/README.md', '/docs/API.md']) {
     assert.equal((await call(path)).status, 404, path);
   }
 

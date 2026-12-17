@@ -103,13 +103,6 @@ export function createApplication(options: { databasePath?: string; now?: () => 
         res.writeHead(200, { 'Content-Type': 'image/svg+xml' });
         return res.end(readFileSync(resolve(publicRoot, 'favicon.svg')));
       }
-      // Lista cerrada: nunca exponemos src/, SQLite, contraseñas o rutas arbitrarias.
-      const manuals = ['README.md', 'ARQUITECTURA.md', 'MANUAL-USUARIO.md', 'API.md', 'PRUEBAS.md', 'REQUISITOS.md', 'DECISIONES.md', 'GUIA-CODIGO.md', 'PLAN-TRABAJO.md'];
-      const manual = pathname.slice('/docs/'.length);
-      if (method === 'GET' && pathname.startsWith('/docs/') && manuals.includes(manual)) {
-        res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
-        return res.end(readFileSync(resolve(ROOT, manual === 'README.md' ? '' : 'docs', manual)));
-      }
       if (!pathname.startsWith('/api/')) throw new DomainError('La página no existe.', 404);
       const isWrite = !['GET', 'HEAD'].includes(method);
       if (isWrite && req.headers.origin && req.headers.origin !== (secure ? 'https://' : 'http://') + req.headers.host) {
