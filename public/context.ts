@@ -48,6 +48,8 @@ export interface AppState {
   filters: Filters;
   setFilter: (key: keyof Filters, value: string) => void;
   dispatch: (action: string, id?: number) => void;
+  refresh: (afterChange?: boolean) => Promise<void>;
+  notify: (message: string, error?: boolean) => void;
   reportRows: ReportRow[] | null;
   reportError: string;
 }

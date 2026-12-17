@@ -247,7 +247,17 @@ export function OperationDialog({
     setChecking(false);
   };
   const checkAvailability = async () => {
-    if (!form.current?.reportValidity() || checking) return;
+    if (!form.current || checking) return;
+    for (const name of ["instrumentId", "date", "start", "end"]) {
+      const field = form.current.elements.namedItem(name);
+      if (
+        (field instanceof HTMLInputElement ||
+          field instanceof HTMLSelectElement) &&
+        !field.reportValidity()
+      ) {
+        return;
+      }
+    }
     const generation = ++availabilityGeneration.current;
     setChecking(true);
     setAvailability(null);

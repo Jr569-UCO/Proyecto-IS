@@ -39,6 +39,10 @@ CREATE TABLE IF NOT EXISTS notifications (
   id INTEGER PRIMARY KEY, userId INTEGER NOT NULL REFERENCES users(id),
   title TEXT NOT NULL, message TEXT NOT NULL, createdAt INTEGER NOT NULL, readAt INTEGER
 );
+CREATE TABLE IF NOT EXISTS notification_preferences (
+  userId INTEGER PRIMARY KEY REFERENCES users(id),
+  instrumentStatusAlerts INTEGER NOT NULL DEFAULT 1 CHECK(instrumentStatusAlerts IN (0,1))
+);
 CREATE TABLE IF NOT EXISTS sessions (
   tokenHash TEXT PRIMARY KEY, userId INTEGER NOT NULL REFERENCES users(id),
   csrf TEXT NOT NULL, expiresAt INTEGER NOT NULL
@@ -46,6 +50,10 @@ CREATE TABLE IF NOT EXISTS sessions (
 CREATE TABLE IF NOT EXISTS activity (
   id INTEGER PRIMARY KEY, userId INTEGER NOT NULL REFERENCES users(id),
   description TEXT NOT NULL, createdAt INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS contact_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, userId INTEGER NOT NULL REFERENCES users(id),
+  subject TEXT NOT NULL, message TEXT NOT NULL, createdAt INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS instrument_rates (
   instrumentId INTEGER PRIMARY KEY REFERENCES instruments(id),

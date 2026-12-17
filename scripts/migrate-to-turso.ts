@@ -2,11 +2,11 @@
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
-import { transaction } from '../src/database.ts';
+import { SCHEMA_TABLES, transaction } from '../src/database.ts';
 import { openLibsqlDatabase } from '../src/libsql-database.ts';
 import { seedDatabase } from '../src/seed.ts';
 
-const TABLES=['users','account_suspensions','instruments','instrument_rates','bookings','incidents','notifications','sessions','activity','accounting_documents'];
+const TABLES = SCHEMA_TABLES;
 export function copyDatabase(source: DatabaseSync,target: DatabaseSync): number {
   return transaction(target,()=>{
     for(const table of TABLES){

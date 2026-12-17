@@ -64,7 +64,7 @@ test('HTTP: sesión, formularios, permisos, recursos y exportación', async t =>
     const state=await(await call('/api/state')).json();
     assert.ok(state.bookings.length>0);
     for (const booking of state.bookings) {
-      for (const field of ['userId','userName','company','purpose','technicianId']) assert.equal(field in booking,false);
+      for (const field of ['userId','userName','company','purpose','technicianId','ownerRole','instrumentState','ownPurpose']) assert.equal(field in booking,false);
       assert.ok(booking.technicianName===null || typeof booking.technicianName==='string');
       assert.equal(typeof booking.own,'boolean');
       assert.equal(typeof booking.assignedToMe,'boolean');

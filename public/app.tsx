@@ -484,6 +484,8 @@ function App() {
         setFilter: (key, value) =>
           setFilters((previous) => ({ ...previous, [key]: value })),
         dispatch: (action, id) => void dispatch(action, id),
+        refresh,
+        notify,
         reportRows,
         reportError,
       }}

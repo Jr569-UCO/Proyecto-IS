@@ -109,7 +109,9 @@ export function createApplication(options: { databasePath?: string; now?: () => 
         throw new DomainError('El origen de la petición no está permitido.', 403);
       }
       if (method === 'POST' && pathname === '/api/login') {
-        const body = await readBody(req), ip = req.socket.remoteAddress ?? 'local';
+        const body = await readBody(req);
+        const edgeIp = onVercel ? (req.headers['x-vercel-forwarded-for'] ?? req.headers['x-real-ip'] ?? req.headers['x-forwarded-for']) : undefined;
+        const ip = (typeof edgeIp === 'string' ? edgeIp.split(',')[0]?.trim() : undefined) || req.socket.remoteAddress || 'local';
         for (const [key, attempt] of attempts) if (attempt.until <= now()) attempts.delete(key);
         const current = attempts.get(ip);
         if (current && current.count >= 8) throw new DomainError('Demasiados intentos. Espera un minuto y vuelve a probar.', 429);
@@ -149,6 +151,13 @@ export function createApplication(options: { databasePath?: string; now?: () => 
       const contract = pathname.match(/^\/api\/users\/(\d+)\/contract$/);
       if (method === 'POST' && contract) { system.updateContract(actor, positiveId(contract[1]), body); return json(res, 200, { ok: true }); }
       if (method === 'POST' && pathname === '/api/notifications/read') { system.readNotifications(actor); return json(res, 200, { ok: true }); }
+      if (method === 'POST' && pathname === '/api/notifications/preferences') {
+        const statusAlertsEnabled = system.setInstrumentStatusAlerts(actor, body.statusAlertsEnabled);
+        return json(res, 200, { ok: true, statusAlertsEnabled });
+      }
+      if (method === 'POST' && pathname === '/api/contact') {
+        return json(res, 201, { id: system.sendContactMessage(actor, { subject: body.subject, message: body.message }) });
+      }
       if (method === 'GET' && pathname === '/api/accounting') return json(res,200,accounting.overview(actor,url.searchParams.get('month')??''));
       const rate=pathname.match(/^\/api\/rates\/(\d+)$/);
       if (method==='POST' && rate) {accounting.updateRate(actor,positiveId(rate[1]),body.hourlyRate);return json(res,200,{ok:true});}

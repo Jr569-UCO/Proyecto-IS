@@ -1,5 +1,6 @@
+import { useEffect, useRef, useState } from "react";
 import type { BookingView, Instrument } from "../src/model.ts";
-import type { ReactNode } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { AccountingPanel } from "./accounting.tsx";
 import {
   Badge,
@@ -27,6 +28,8 @@ import {
   statusName,
   time,
 } from "./ui.ts";
+
+const VALID_MONTH = /^20\d{2}-(0[1-9]|1[0-2])$/;
 
 export function ActionButton({
   action,
@@ -101,7 +104,9 @@ function BookingTable({ bookings }: { bookings: BookingView[] }) {
             const use =
               canMaintain(s) &&
               b.kind === "experimento" &&
-              (s.user.role === "admin" || b.assignedToMe);
+              (s.user.role === "admin" ||
+                b.assignedToMe ||
+                b.technicianName === null);
             const start =
               use &&
               b.status === "confirmada" &&
@@ -124,9 +129,14 @@ function BookingTable({ bookings }: { bookings: BookingView[] }) {
                     <span>
                       <strong>{b.instrumentName}</strong>
                       <small>
-                        {b.code}
+                        {b.code} · {b.room}
                         {b.kind === "mantenimiento" && " · Mantenimiento"}
                       </small>
+                      {b.own && s.ownPurposes[b.id] && (
+                        <small className="booking-purpose">
+                          {s.ownPurposes[b.id]}
+                        </small>
+                      )}
                     </span>
                   </div>
                 </td>
@@ -135,10 +145,31 @@ function BookingTable({ bookings }: { bookings: BookingView[] }) {
                   <small>
                     {time(b.startsAt)} — {time(b.endsAt)}
                   </small>
+                  {b.actualStart !== null && (b.own || isStaff(s)) && (
+                    <small className="real-usage">
+                      {b.actualEnd !== null
+                        ? "Uso real: " +
+                          hours((b.actualEnd - b.actualStart) / 3_600_000) +
+                          " (" +
+                          time(b.actualStart) +
+                          " — " +
+                          (dateKey(b.actualStart) === dateKey(b.actualEnd)
+                            ? time(b.actualEnd)
+                            : date(b.actualEnd) + ", " + time(b.actualEnd)) +
+                          ")"
+                        : "En uso desde " + time(b.actualStart)}
+                    </small>
+                  )}
                 </td>
                 <td>{b.technicianName ?? "No requiere técnico"}</td>
                 <td>
                   <Badge status={b.status} />
+                  {b.displaceableByUco &&
+                    b.startsAt - s.now > 7 * 86_400_000 && (
+                      <small className="uco-priority-hint">
+                        Desplazable por prioridad UCO (&gt;7 días)
+                      </small>
+                    )}
                   {!!b.billableCancellation && (
                     <small className="danger-text">
                       Cancelación facturable
@@ -227,7 +258,10 @@ export function Overview() {
       accent: "lavender",
     },
     {
-      label: isStaff(s) ? "Reservas activas" : "Mis próximas reservas",
+      label:
+        isStaff(s) || s.user.role === "consulta"
+          ? "Reservas activas"
+          : "Mis próximas reservas",
       value: relevant.filter((b) => b.endsAt > s.now).length,
       unit: "reservas",
       detail: "Consultar planificación",
@@ -757,6 +791,8 @@ export function Reports() {
     reportRows: rows,
     reportError,
   } = useApp();
+  const [monthInput, setMonthInput] = useState(f.month);
+  useEffect(() => setMonthInput(f.month), [f.month]);
   if (!canReport(s))
     return (
       <Empty
@@ -788,8 +824,17 @@ export function Reports() {
           type="month"
           min="2000-01"
           max="2099-12"
-          value={f.month}
-          onChange={(e) => e.target.value && setFilter("month", e.target.value)}
+          pattern="20[0-9]{2}-(0[1-9]|1[0-2])"
+          placeholder="AAAA-MM"
+          value={monthInput}
+          onChange={(e) => {
+            const next = e.target.value;
+            setMonthInput(next);
+            if (VALID_MONTH.test(next)) setFilter("month", next);
+          }}
+          onBlur={() => {
+            if (!VALID_MONTH.test(monthInput)) setMonthInput(f.month);
+          }}
         />
         <span>Hora del centro: Europe/Madrid</span>
       </div>
@@ -931,10 +976,20 @@ export function Users() {
             <tbody>
               {s.users.map((u) => {
                 const researcher = ["uco", "externo"].includes(u.role),
-                  valid =
-                    !!u.active &&
-                    (!researcher ||
-                      (u.contractStart <= s.now && u.contractEnd >= s.now));
+                  suspended = u.suspendedUntil > s.now,
+                  contractValid =
+                    !researcher ||
+                    (u.contractStart <= s.now && u.contractEnd >= s.now),
+                  valid = !!u.active && !suspended && contractValid,
+                  accessLabel = !u.active
+                    ? "Desactivado"
+                    : suspended
+                      ? "Suspendido 24 h"
+                      : contractValid
+                        ? "Activo"
+                        : u.contractStart > s.now
+                          ? "Contrato pendiente"
+                          : "Contrato vencido";
                 return (
                   <tr key={u.id}>
                     <td>
@@ -946,8 +1001,13 @@ export function Users() {
                     <td>
                       <Badge
                         status={valid ? "disponible" : "averiado"}
-                        label={valid ? "Activo" : "Bloqueado"}
+                        label={accessLabel}
                       />
+                      {!!u.active && suspended && (
+                        <small className="danger-text">
+                          Hasta {date(u.suspendedUntil)}, {time(u.suspendedUntil)}
+                        </small>
+                      )}
                     </td>
                     <td>
                       {researcher ? (
@@ -979,7 +1039,33 @@ export function Users() {
   );
 }
 export function Inbox() {
-  const { snapshot: s } = useApp();
+  const { api, snapshot: s, refresh, notify } = useApp();
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
+  const toggleAlerts = async (enabled: boolean) => {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      await api("notifications/preferences", { statusAlertsEnabled: enabled });
+      await refresh();
+      notify(
+        enabled
+          ? "Avisos de estado de instrumentos activados."
+          : "Avisos de estado de instrumentos desactivados.",
+      );
+    } catch (err) {
+      notify(
+        err instanceof Error
+          ? err.message
+          : "No se pudo actualizar la preferencia de avisos.",
+        true,
+      );
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  };
   return (
     <>
       <Heading
@@ -993,6 +1079,29 @@ export function Inbox() {
           </ActionButton>
         )}
       </Heading>
+      <section className="panel preference-panel" aria-label="Preferencias de avisos">
+        <div>
+          <strong>Avisos por cambio de estado de instrumentos</strong>
+          <p className="muted">
+            Controla si deseas recibir notificaciones cuando un equipo reservado
+            sufra una avería o vuelva a estar disponible.
+          </p>
+        </div>
+        <label className="checkbox-label" htmlFor="status-alerts-toggle">
+          <input
+            id="status-alerts-toggle"
+            type="checkbox"
+            checked={Boolean(s.user.statusAlertsEnabled)}
+            disabled={busy}
+            onChange={(e) => void toggleAlerts(e.currentTarget.checked)}
+          />
+          {busy
+            ? "Guardando…"
+            : s.user.statusAlertsEnabled
+              ? "Activados"
+              : "Desactivados"}
+        </label>
+      </section>
       <section className="panel notification-list">
         {s.notifications.length ? (
           s.notifications.map((n) => (
@@ -1031,12 +1140,47 @@ export function Inbox() {
   );
 }
 export function Contact() {
+  const { api, refresh } = useApp();
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState(""),
+    [sent, setSent] = useState("");
+  const busyRef = useRef(false);
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (busyRef.current) return;
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    busyRef.current = true;
+    setBusy(true);
+    setError("");
+    setSent("");
+    try {
+      await api<{ id: number }>("contact", {
+        subject: String(data.get("subject") ?? ""),
+        message: String(data.get("message") ?? ""),
+      });
+      form.reset();
+      setSent(
+        "Mensaje enviado a administración del CICT. Recibirás respuesta en un plazo máximo de 24 horas laborables.",
+      );
+      void refresh().catch(() => {});
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "No se pudo enviar tu consulta al CICT.",
+      );
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
+  };
   return (
     <>
       <Heading
         eyebrow="Contacto"
         title="Hablemos de tu siguiente paso."
-        detail="La información de contacto para todos los perfiles autorizados."
+        detail="Consulta los datos del centro o envía un mensaje directo a administración."
       />
       <section className="contact-layout">
         <div className="contact-visual">
@@ -1071,7 +1215,12 @@ export function Contact() {
             [
               "clock",
               "Franja de experimentos",
-              "08:00 — 20:00 · Europe/Madrid",
+              "Lunes a viernes · 08:00 — 20:00 · Europe/Madrid",
+            ],
+            [
+              "shield",
+              "Plazo de respuesta",
+              "Máximo 24 horas laborables",
             ],
           ].map(([glyph, label, value]) => (
             <div key={label}>
@@ -1083,6 +1232,46 @@ export function Contact() {
             </div>
           ))}
         </div>
+      </section>
+      <section className="panel contact-form-panel" aria-label="Enviar mensaje al CICT">
+        <SectionHeading
+          title="Enviar mensaje al CICT"
+          detail="Tu consulta se remitirá a administración. El envío por correo se simula en la bandeja de notificaciones."
+        />
+        <form id="contact-form" className="contact-form" onSubmit={submit} aria-busy={busy}>
+          <label htmlFor="contact-subject">Asunto</label>
+          <input
+            id="contact-subject"
+            name="subject"
+            minLength={3}
+            maxLength={120}
+            placeholder="Ej.: Consulta sobre calibración o contrato"
+            required
+          />
+          <label htmlFor="contact-message">Mensaje</label>
+          <textarea
+            id="contact-message"
+            name="message"
+            minLength={10}
+            maxLength={1500}
+            rows={4}
+            placeholder="Describe tu consulta para el equipo del CICT…"
+            required
+          />
+          <p className="form-error" id="contact-error" role="alert">
+            {error}
+          </p>
+          {sent && (
+            <p className="availability success" id="contact-success" role="status">
+              {sent}
+            </p>
+          )}
+          <div className="contact-form-actions">
+            <Button type="submit" glyph="mail" disabled={busy}>
+              {busy ? "Enviando…" : "Enviar mensaje"}
+            </Button>
+          </div>
+        </form>
       </section>
     </>
   );

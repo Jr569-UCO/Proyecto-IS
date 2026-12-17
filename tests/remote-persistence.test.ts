@@ -56,9 +56,14 @@ test('Migración: conserva reservas, tarifas, sesiones y documentos; rechaza un 
   const now=()=>parseLocalDateTime('2026-12-10T09:00');seedDatabase(source,now());
   source.prepare('INSERT INTO account_suspensions(userId,untilAt,createdAt) VALUES(3,?,?)').run(now()+DAY,now());
   const session=new Auth(source,now).login('contable@uco.es','Demo2026!');
-  const invoice=new Accounting(source,new CictSystem(source,now),now).createInvoice(session.user,'2026-11',2).document;
+  const sourceSystem=new CictSystem(source,now);
+  sourceSystem.setInstrumentStatusAlerts(session.user,false);
+  sourceSystem.sendContactMessage(session.user,{subject:'Migración',message:'Consulta persistida antes de migrar a Turso.'});
+  const invoice=new Accounting(source,sourceSystem,now).createInvoice(session.user,'2026-11',2).document;
   assert.ok(copyDatabase(source,target)>0);
   assert.equal(new Auth(target,now).session(session.token).user.id,6);
+  assert.equal(new Auth(target,now).session(session.token).user.statusAlertsEnabled,0);
+  assert.equal(target.prepare('SELECT COUNT(*) AS n FROM contact_messages').get()!.n,1);
   assert.throws(()=>new Auth(target,now).login('externa@emailex.es','Demo2026!'),/Cuenta suspendida/);
   assert.deepEqual(new Accounting(target,new CictSystem(target,now),now).document(session.user,invoice.id),invoice);
   assert.deepEqual(target.prepare('SELECT * FROM bookings ORDER BY id').all(),source.prepare('SELECT * FROM bookings ORDER BY id').all());

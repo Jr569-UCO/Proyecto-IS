@@ -5,7 +5,8 @@ import { DomainError } from './model.ts';
 import { HOUR, TIMEZONE } from './time.ts';
 
 export const USER_COLUMNS = 'id, name, email, role, company, contractStart, contractEnd, active, '
-  + 'COALESCE((SELECT untilAt FROM account_suspensions WHERE userId=users.id),0) AS suspendedUntil';
+  + 'COALESCE((SELECT untilAt FROM account_suspensions WHERE userId=users.id),0) AS suspendedUntil, '
+  + 'COALESCE((SELECT instrumentStatusAlerts FROM notification_preferences WHERE userId=users.id),1) AS statusAlertsEnabled';
 export function hashPassword(password: string): string {
   const salt = randomBytes(16).toString('hex');
   return salt + ':' + scryptSync(password, salt, 64).toString('hex');

@@ -45,6 +45,19 @@ export class CictSystem {
     this.db.prepare('INSERT INTO notifications (userId, title, message, createdAt) VALUES (?, ?, ?, ?)').run(userId, title, message, this.now());
   }
 
+  private isDisplaceableByUco(
+    actor: Pick<User, 'role' | 'contractEnd'>,
+    booking: { ownerRole: Role; kind: Booking['kind']; status: Booking['status']; startsAt: number; endsAt: number; instrumentState: Instrument['state'] },
+    now: number,
+  ): boolean {
+    // Decisión P-02: exactamente siete días también protege la reserva externa.
+    return actor.role === 'uco' && booking.ownerRole === 'externo'
+      && booking.kind === 'experimento' && booking.status === 'confirmada'
+      && booking.instrumentState === 'disponible'
+      && booking.endsAt <= actor.contractEnd
+      && booking.startsAt - now > 7 * DAY;
+  }
+
   /** La consulta y la creación utilizan exactamente la misma validación. */
   private plan(actor: User, input: BookingInput) {
     const kind = input.kind ?? 'experimento';
@@ -57,10 +70,7 @@ export class CictSystem {
     const item = this.instrument(input.instrumentId);
     if (item.state === 'averiado' && kind !== 'mantenimiento') throw new DomainError('El instrumento está averiado. Debe repararse antes de reservarlo.', 409);
     const conflicts = this.db.prepare("SELECT b.*, u.role AS ownerRole FROM bookings b JOIN users u ON u.id = b.userId WHERE instrumentId = ? AND startsAt < ? AND endsAt > ? AND status IN ('confirmada','en_uso')").all(item.id, end, start) as unknown as (Booking & { ownerRole: Role })[];
-    // Decisión P-02: exactamente siete días también protege la reserva externa.
-    const displaced = conflicts.filter(b => kind === 'experimento' && actor.role === 'uco'
-      && b.ownerRole === 'externo' && b.kind === 'experimento' && b.status === 'confirmada'
-      && b.startsAt - this.now() > 7 * DAY);
+    const displaced = conflicts.filter(b => kind === 'experimento' && this.isDisplaceableByUco(actor, { ...b, instrumentState: item.state }, this.now()));
     if (displaced.length !== conflicts.length) {
       throw new DomainError(kind === 'mantenimiento'
         ? 'El mantenimiento coincide con una cita existente. Elige otra franja; las citas se conservan.'
@@ -138,12 +148,14 @@ export class CictSystem {
     this.allow(actor, ['tecnico']);
     transaction(this.db, () => {
       const b = this.booking(id), now = this.now();
-      if (actor.role !== 'admin' && b.technicianId !== actor.id) throw new DomainError('Esta reserva no está asignada a tu perfil técnico.', 403);
+      if (actor.role !== 'admin' && b.technicianId !== null && b.technicianId !== actor.id) throw new DomainError('Esta reserva no está asignada a tu perfil técnico.', 403);
       if (b.kind !== 'experimento') throw new DomainError('El uso real se registra en reservas de experimento.');
       if (action === 'start') {
         if (b.status !== 'confirmada' || now < b.startsAt || now >= b.endsAt) throw new DomainError('El uso solo puede iniciarse durante la franja de una reserva confirmada.', 409);
         if (this.instrument(b.instrumentId).state === 'averiado') throw new DomainError('El instrumento está averiado.', 409);
-        const running = this.db.prepare("SELECT id FROM bookings WHERE status='en_uso' AND (instrumentId=? OR (technicianId IS NOT NULL AND technicianId=?))").get(b.instrumentId, b.technicianId ?? actor.id);
+        const running = b.technicianId !== null
+          ? this.db.prepare("SELECT id FROM bookings WHERE status='en_uso' AND (instrumentId=? OR technicianId=?)").get(b.instrumentId, b.technicianId)
+          : this.db.prepare("SELECT id FROM bookings WHERE status='en_uso' AND instrumentId=?").get(b.instrumentId);
         if (running) throw new DomainError('El instrumento o el técnico aún tienen un uso real en curso.', 409);
         this.db.prepare("UPDATE bookings SET status='en_uso', actualStart=? WHERE id=?").run(now, b.id);
       } else if (action === 'finish') {
@@ -161,8 +173,17 @@ export class CictSystem {
       const instrument = this.instrument(instrumentId);
       const result = this.db.prepare('INSERT INTO incidents (instrumentId,userId,description,createdAt) VALUES (?,?,?,?)').run(instrument.id, actor.id, detail, this.now());
       this.db.prepare("UPDATE instruments SET state='averiado' WHERE id=?").run(instrument.id);
-      const affected = this.db.prepare("SELECT DISTINCT userId FROM bookings WHERE instrumentId=? AND (status='en_uso' OR (status='confirmada' AND endsAt>?))").all(instrument.id, this.now()) as { userId: number }[];
-      for (const user of affected) this.notify(user.userId, 'Una avería afecta a tu reserva', instrument.name + ': ' + detail + ' Las citas se conservan; revisa el estado antes de acudir.');
+      const affected = this.db.prepare(`SELECT DISTINCT b.userId FROM bookings b
+        LEFT JOIN notification_preferences np ON np.userId = b.userId
+        WHERE b.instrumentId=? AND (b.status='en_uso' OR (b.status='confirmada' AND b.endsAt>?))
+          AND COALESCE(np.instrumentStatusAlerts,1)=1`).all(instrument.id, this.now()) as { userId: number }[];
+      for (const user of affected) {
+        this.notify(user.userId, 'Una avería afecta a tu reserva', instrument.name + ': ' + detail + ' Las citas se conservan; revisa el estado antes de acudir.');
+      }
+      const cictStaff = this.db.prepare("SELECT id FROM users WHERE role IN ('admin','tecnico') AND active=1 AND id!=?").all(actor.id) as { id: number }[];
+      for (const member of cictStaff) {
+        this.notify(member.id, 'Nueva incidencia registrada en el CICT', instrument.name + ' (' + instrument.code + ', ' + instrument.room + '): ' + detail + ' El equipo queda bloqueado hasta su reparación.');
+      }
       this.log(actor.id, 'Incidencia registrada · ' + instrument.name);
       return Number(result.lastInsertRowid);
     });
@@ -179,8 +200,14 @@ export class CictSystem {
       const stillOpen = this.db.prepare('SELECT id FROM incidents WHERE instrumentId=? AND resolvedAt IS NULL').get(incident.instrumentId);
       if (!stillOpen) {
         this.db.prepare("UPDATE instruments SET state='disponible' WHERE id=?").run(incident.instrumentId);
-        const affected = this.db.prepare("SELECT DISTINCT userId FROM bookings WHERE instrumentId=? AND endsAt>? AND status='confirmada'").all(incident.instrumentId, this.now()) as { userId: number }[];
-        for (const user of affected) this.notify(user.userId, 'Instrumento reparado', this.instrument(incident.instrumentId).name + ' vuelve a estar disponible.');
+        const affected = this.db.prepare(`SELECT DISTINCT b.userId FROM bookings b
+          LEFT JOIN notification_preferences np ON np.userId = b.userId
+          WHERE b.instrumentId=? AND b.endsAt>? AND b.status='confirmada'
+            AND COALESCE(np.instrumentStatusAlerts,1)=1`).all(incident.instrumentId, this.now()) as { userId: number }[];
+        const repaired = this.instrument(incident.instrumentId);
+        for (const user of affected) {
+          this.notify(user.userId, 'Instrumento reparado', repaired.name + ' vuelve a estar disponible.');
+        }
       }
       this.log(actor.id, 'Incidencia #' + incident.id + ' resuelta');
     });
@@ -243,23 +270,63 @@ export class CictSystem {
     this.db.prepare('UPDATE notifications SET readAt=? WHERE userId=? AND readAt IS NULL').run(this.now(), actor.id);
   }
 
-  snapshot(actor: User): Snapshot {
+  setInstrumentStatusAlerts(actor: User, enabled: unknown): boolean {
     assertAccess(actor, this.now());
+    if (typeof enabled !== 'boolean') throw new DomainError('Indica si deseas activar o desactivar los avisos de estado.');
+    this.db.prepare('INSERT INTO notification_preferences(userId,instrumentStatusAlerts) VALUES(?,?) '
+      + 'ON CONFLICT(userId) DO UPDATE SET instrumentStatusAlerts=excluded.instrumentStatusAlerts')
+      .run(actor.id, Number(enabled));
+    return enabled;
+  }
+
+  sendContactMessage(actor: User, input: { subject: unknown; message: unknown }): number {
+    assertAccess(actor, this.now());
+    const subject = requiredText(input.subject, 'Asunto', 3, 120);
+    const message = requiredText(input.message, 'Mensaje', 10, 1500);
+    return transaction(this.db, () => {
+      const result = this.db.prepare('INSERT INTO contact_messages(userId,subject,message,createdAt) VALUES(?,?,?,?)')
+        .run(actor.id, subject, message, this.now());
+      const admins = this.db.prepare("SELECT id FROM users WHERE role='admin' AND active=1").all() as { id: number }[];
+      for (const admin of admins) {
+        this.notify(admin.id, 'Consulta de contacto · ' + subject,
+          actor.name + ' (' + actor.email + ', ' + actor.company + '): ' + message
+          + ' · Responder en un plazo máximo de 24 horas laborables.');
+      }
+      this.log(actor.id, 'Consulta enviada al CICT');
+      return Number(result.lastInsertRowid);
+    });
+  }
+
+  snapshot(actor: User): Snapshot {
+    const now = this.now();
+    assertAccess(actor, now);
     const staff = STAFF.includes(actor.role);
     const bookings = this.db.prepare(`SELECT b.id, b.instrumentId, b.startsAt, b.endsAt, b.status, b.kind,
       b.actualStart, b.actualEnd, b.cancelledAt, b.billableCancellation, b.createdAt,
-      i.name AS instrumentName, i.room, i.code, t.name AS technicianName,
-      b.userId = ? AS own, b.technicianId = ? AS assignedToMe
+      i.name AS instrumentName, i.room, i.code, i.state AS instrumentState,
+      t.name AS technicianName, u.role AS ownerRole,
+      b.userId = ? AS own, b.technicianId = ? AS assignedToMe,
+      CASE WHEN b.userId = ? THEN b.purpose ELSE NULL END AS ownPurpose
       FROM bookings b JOIN instruments i ON i.id = b.instrumentId
+      JOIN users u ON u.id = b.userId
       LEFT JOIN users t ON t.id = b.technicianId ORDER BY b.startsAt DESC`)
-      .all(actor.id, actor.id) as unknown as BookingView[];
-    const safeBookings = bookings.map(b => ({ ...b, own: Boolean(b.own), assignedToMe: Boolean(b.assignedToMe) }));
+      .all(actor.id, actor.id, actor.id) as unknown as (BookingView & { ownerRole: Role; instrumentState: Instrument['state']; ownPurpose: string | null })[];
+    const ownPurposes: Partial<Record<number, string>> = {};
+    const safeBookings: BookingView[] = bookings.map(({ ownerRole, instrumentState, ownPurpose, ...b }) => {
+      if (ownPurpose !== null) ownPurposes[b.id] = ownPurpose;
+      return {
+        ...b,
+        own: Boolean(b.own),
+        assignedToMe: Boolean(b.assignedToMe),
+        displaceableByUco: this.isDisplaceableByUco(actor, { ...b, ownerRole, instrumentState }, now),
+      };
+    });
     const incidents = this.db.prepare('SELECT n.*, i.name AS instrumentName, i.code FROM incidents n JOIN instruments i ON i.id=n.instrumentId ORDER BY n.createdAt DESC').all() as unknown as Incident[];
     return { user: actor, instruments: this.db.prepare('SELECT * FROM instruments ORDER BY id').all() as unknown as Instrument[],
-      bookings: safeBookings, incidents: incidents.map(n => ({ ...n, userId: staff || n.userId === actor.id ? n.userId : 0 })),
+      bookings: safeBookings, ownPurposes, incidents: incidents.map(n => ({ ...n, userId: staff || n.userId === actor.id ? n.userId : 0 })),
       notifications: this.db.prepare('SELECT * FROM notifications WHERE userId=? ORDER BY createdAt DESC, id DESC').all(actor.id) as unknown as Notification[],
       users: actor.role === 'admin' ? this.db.prepare('SELECT ' + USER_COLUMNS + ' FROM users ORDER BY id').all() as unknown as User[] : [],
       activity: this.db.prepare('SELECT id,description,createdAt FROM activity WHERE (?=1 OR userId=?) ORDER BY createdAt DESC, id DESC LIMIT 8').all(Number(staff), actor.id) as Snapshot['activity'],
-      now: this.now(), timezone: TIMEZONE };
+      now, timezone: TIMEZONE };
   }
 }

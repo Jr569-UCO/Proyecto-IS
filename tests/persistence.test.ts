@@ -7,7 +7,9 @@ import { openDatabase } from '../src/database.ts';
 import { seedDatabase } from '../src/seed.ts';
 import { CictSystem } from '../src/system.ts';
 import { Auth } from '../src/auth.ts';
+import { Accounting } from '../src/accounting.ts';
 import { DAY, localDateTime, parseLocalDateTime } from '../src/time.ts';
+import { resetDatabase } from '../scripts/reset.ts';
 
 for (const date of ['2026-12-06T10:00', '2026-07-05T10:00']) {
   test('Contratos de ejemplo: permiten reservar el último día completo en Madrid desde ' + date, t => {
@@ -170,4 +172,27 @@ test('Correos: los dominios de cuentas creadas por administración no cambian al
     assert.equal(reopenedAuth.login('cliente@emailex.es','ClienteClaveLarga2026!').user.id,10);
     assert.equal(reopenedAuth.login('otro@demo.local','ClienteClaveLarga2026!').user.id,11);
   } finally { second.close(); }
+});
+
+test('Reinicio: resetDatabase limpia tarifas, suspensiones y documentos contables sin error de claves foráneas', t => {
+  const db=openDatabase(); t.after(()=>db.close());
+  const now=parseLocalDateTime('2026-12-10T09:00');
+  seedDatabase(db,now);
+  const auth=new Auth(db,()=>now), admin=auth.login('admin@uco.es','Demo2026!').user;
+  const system=new CictSystem(db,()=>now), accounting=new Accounting(db,system,()=>now);
+  accounting.updateRate(admin,4,'99.50');
+  accounting.createInvoice(admin,'2026-11',2);
+  accounting.archiveReport(admin,'2026-11');
+  system.setInstrumentStatusAlerts(admin,false);
+  system.sendContactMessage(admin,{subject:'Prueba reset',message:'Mensaje de contacto que debe limpiarse al reiniciar.'});
+  db.prepare('INSERT INTO account_suspensions(userId,untilAt,createdAt) VALUES(3,?,?)').run(now+DAY,now);
+  resetDatabase(db,now);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM users').get()!.n,8);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM instruments').get()!.n,6);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM instrument_rates').get()!.n,6);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM accounting_documents').get()!.n,0);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM account_suspensions').get()!.n,0);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM notification_preferences').get()!.n,0);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM contact_messages').get()!.n,0);
+  assert.equal(db.prepare('SELECT hourlyRateCents FROM instrument_rates WHERE instrumentId=4').get()!.hourlyRateCents,1500);
 });

@@ -286,7 +286,7 @@ test('Privacidad: catálogo sin identidad del investigador, con técnico asignad
     const state=f.system.snapshot(f.user(id));
     assert.ok(state.bookings.length>0);
     for (const booking of state.bookings) {
-      for (const field of ['userId','userName','company','purpose','technicianId']) {
+      for (const field of ['userId','userName','company','purpose','technicianId','ownerRole','instrumentState','ownPurpose']) {
         assert.equal(field in booking,false,'El perfil '+state.user.role+' recibe '+field+' en una reserva');
       }
       assert.equal(booking.own,f.booking(booking.id).userId===id);
@@ -308,4 +308,19 @@ test('Validación: campos ausentes y números inválidos son errores de dominio'
   const f=fixture(t); assert.throws(() => f.system.createBooking(f.user(2),{...f.input(),instrumentId:NaN}), /identificador/);
   assert.throws(() => f.system.createIncident(f.user(2),1,undefined as unknown as string), /Descripción/);
   assert.throws(() => f.system.createBooking(f.user(2),{...f.input(),startsAt:undefined as unknown as string}), /formato/);
+});
+test('Uso real: cualquier técnico puede registrar inicio y fin en instrumentos autónomos y pasan al informe', t => {
+  const f=fixture(t);
+  const autonomous=f.system.createBooking(f.user(2),f.input(4,3,'10:00','12:00'));
+  assert.equal(f.booking(autonomous).technicianId,null);
+  assert.throws(() => f.system.recordUsage(f.user(2),autonomous,'start'), /permiso/);
+  f.setNow(f.booking(autonomous).startsAt);
+  // Aunque el técnico 4 tenga otra sesión supervisada en curso, puede registrar el uso autónomo.
+  f.system.recordUsage(f.user(4),autonomous,'start');
+  assert.equal(f.booking(autonomous).status,'en_uso');
+  f.setNow(f.booking(autonomous).startsAt+HOUR);
+  f.system.recordUsage(f.user(5),autonomous,'finish');
+  assert.equal(f.booking(autonomous).status,'finalizada');
+  const row=f.system.report(f.user(6),'2026-11').find(r => r.userId===2 && r.instrumentId===4);
+  assert.equal(row?.usageHours,1);
 });

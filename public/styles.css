@@ -284,6 +284,13 @@ td small { display: block; color: var(--muted); margin-top: 8px; }
 .notification-item p { font-size: var(--type-small); line-height: 1.8; overflow-wrap: anywhere; }
 .notification-item small { display: block; margin-top: 12px; color: var(--muted); }
 .unread-label { margin-left: auto; background: var(--purple-soft); color: var(--purple-dark); border-radius: 6px; padding: 3px 8px; font-size: var(--type-caption); }
+.preference-panel { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 20px 25px; margin-bottom: 20px; }
+.preference-panel strong { display: block; color: var(--ink); font-size: var(--type-small); }
+.preference-panel p { font-size: var(--type-caption); margin-top: 4px; max-width: 560px; }
+.preference-panel .checkbox-label { margin: 0; }
+.booking-purpose { display: block; margin-top: 3px; color: var(--text); max-width: 260px; white-space: normal; overflow-wrap: anywhere; }
+.real-usage { display: block; margin-top: 3px; color: var(--success); font-weight: 500; }
+.uco-priority-hint { display: block; margin-top: 4px; color: var(--purple); font-weight: 600; }
 
 .contact-layout { display: grid; grid-template-columns: 1fr 1.2fr; gap: 24px; }
 .contact-visual { background: var(--purple-soft); color: var(--purple-dark); border-radius: var(--radius); padding: 42px; }
@@ -298,6 +305,9 @@ td small { display: block; color: var(--muted); margin-top: 8px; }
 .contact-details > div > .icon { color: var(--purple); margin-top: 3px; }
 .contact-details small { display: block; color: var(--muted); margin-bottom: 5px; }
 .contact-details strong { font-size: var(--type-small); color: var(--ink); overflow-wrap: anywhere; }
+.contact-form-panel { margin-top: 24px; }
+.contact-form { padding: 0 32px 32px; }
+.contact-form-actions { margin-top: 20px; display: flex; justify-content: flex-end; }
 
 .pill-label { display: inline-flex; padding: 4px 9px; border-radius: 6px; color: var(--purple-dark); background: var(--purple-soft); font-size: var(--type-caption); }
 .empty-state { text-align: center; padding: 50px 24px; }
@@ -397,6 +407,8 @@ input:not([type='checkbox']):not([type='hidden']):hover, select:hover, textarea:
   .incident-summary { align-items: start; padding: 20px; }.summary-resolved { display: none; }
   .report-stats { gap: 12px; }.report-stat { padding: 18px; }.report-stat > strong { font-size: 26px; }.report-period > span { display: none; }
   .contact-details { padding: 25px; }
+  .contact-form { padding: 0 20px 24px; }.contact-form-actions .button { width: 100%; }
+  .preference-panel { padding: 18px 20px; }
   .notification-item { padding: 22px 18px; gap: 12px; }.unread-label { display: none; }
   .login-layout { padding: 30px 18px; }
   .login-panel { padding: 28px; border-radius: var(--layer-radius); }

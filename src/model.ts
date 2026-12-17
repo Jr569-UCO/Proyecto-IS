@@ -3,7 +3,8 @@ export type Role = 'admin' | 'uco' | 'externo' | 'tecnico' | 'contable' | 'consu
 export type BookingStatus = 'confirmada' | 'cancelada' | 'desplazada' | 'en_uso' | 'finalizada';
 export interface User {
   id: number; name: string; email: string; role: Role;
-  company: string; contractStart: number; contractEnd: number; active: number; suspendedUntil: number;
+  company: string; contractStart: number; contractEnd: number; active: number;
+  suspendedUntil: number; statusAlertsEnabled: number;
 }
 export interface Instrument {
   id: number; name: string; code: string; category: string; room: string;
@@ -18,7 +19,7 @@ export interface Booking {
 }
 export interface BookingView extends Omit<Booking, 'userId' | 'technicianId' | 'purpose'> {
   instrumentName: string; room: string; code: string; own: boolean; assignedToMe: boolean;
-  technicianName: string | null;
+  technicianName: string | null; displaceableByUco: boolean;
 }
 export interface Incident {
   id: number; instrumentId: number; userId: number; description: string;
@@ -49,6 +50,7 @@ export interface AccountingOverview {
 }
 export interface Snapshot {
   user: User; instruments: Instrument[]; bookings: BookingView[];
+  ownPurposes: Partial<Record<number, string>>;
   incidents: Incident[]; notifications: Notification[]; users: User[];
   activity: { id: number; description: string; createdAt: number }[];
   now: number; timezone: string;
