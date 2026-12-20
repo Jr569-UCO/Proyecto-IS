@@ -178,11 +178,60 @@ Abre `http://localhost:4173` en el navegador e inicia sesión con cualquiera de 
 | `npm start` | `node src/server.ts` | Inicia el servidor en `http://127.0.0.1:4173` (configurable con `PORT` y `CICT_DB`). |
 | `npm run dev` | `node --watch src/server.ts` | Arranca el servidor con reinicio automático al editar código. |
 | `npm run build` | `node scripts/build.ts` | Compila la interfaz React y el worker libSQL en `dist/`. |
-| `npm test` | `node --test --test-isolation=none tests/*.test.ts` | Ejecuta toda la suite de pruebas unitarias y de integración. |
+| `npm test` | `node --test --test-isolation=none tests/*.test.ts` | Ejecuta toda la suite de pruebas unitarias y de integración (`90` pruebas). |
+| — | `node --test --test-isolation=none tests/prueba-unitaria-*.test.ts` | Ejecuta únicamente las 6 pruebas unitarias individuales de la Práctica 4. |
 | `npm run typecheck` | `./node_modules/.bin/tsc --noEmit` | Verifica los tipos TypeScript de la interfaz React y contratos compartidos. |
 | `npm run check` | `node scripts/check.ts` | Comprueba sintaxis TS en los módulos, build cliente y carga del esquema. |
 | `npm run test:browser` | `node --test --test-isolation=none scripts/browser-check.ts` | Ejecuta la verificación E2E en Firefox (requiere sesión WebDriver BiDi en `BIDI_URL`, por defecto `ws://127.0.0.1:9223/session`). |
 | — | `node scripts/reset.ts --confirmar` | Detén primero el servidor; crea copia en `data/backups/` y restaura los datos de demostración. |
+
+---
+
+## Ejecución de las pruebas unitarias (Práctica 4)
+
+Las **6 pruebas unitarias individuales** siguen el criterio de la Práctica 4 (*Arrange → Act → Assert*, una única funcionalidad no trivial, un único supuesto y un único aserto por archivo) y utilizan bases SQLite en memoria, por lo que no modifican los datos locales de `data/`.
+
+### Ejecutar las 6 pruebas unitarias a la vez
+
+Desde la raíz del proyecto (requiere **Node.js 24+**):
+
+```bash
+node --test --test-isolation=none tests/prueba-unitaria-*.test.ts
+```
+
+### Ejecutar cada prueba unitaria de forma individual
+
+```bash
+# PU-01 · Auth.login(): rechazo de acceso con contrato externo vencido
+node --test tests/prueba-unitaria-01-vigencia-contrato.test.ts
+
+# PU-02 · CictSystem.createBooking(): desplazamiento de reserva externa >7 días por prioridad UCO
+node --test tests/prueba-unitaria-02-prioridad-uco.test.ts
+
+# PU-03 · CictSystem.createIncident(): bloqueo de instrumento averiado frente a nuevas reservas
+node --test tests/prueba-unitaria-03-bloqueo-averia.test.ts
+
+# PU-04 · CictSystem.report(): prorrateo exacto de horas reales al cruzar cambio de mes
+node --test tests/prueba-unitaria-04-prorrateo-informe.test.ts
+
+# PU-05 · Accounting.createInvoice(): inmutabilidad de factura emitida tras cambiar tarifas
+node --test tests/prueba-unitaria-05-facturacion-inmutable.test.ts
+
+# PU-06 · CictSystem.cancelBooking(): facturación y suspensión de 24 h por cancelación <24 h
+node --test tests/prueba-unitaria-06-cancelacion-tardia.test.ts
+```
+
+### Ejecutar la suite completa y exportar resultados en formato TAP
+
+```bash
+# Suite completa (6 pruebas unitarias P4 + regresión de dominio, HTTP, persistencia, UI y Vercel)
+npm test
+# Alternativa directa sin npm:
+node --test --test-isolation=none tests/*.test.ts
+
+# Exportar resultados detallados en formato TAP
+node --test --test-isolation=none --test-reporter=tap tests/*.test.ts
+```
 
 ---
 
