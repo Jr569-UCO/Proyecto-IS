@@ -324,3 +324,55 @@ test('Uso real: cualquier técnico puede registrar inicio y fin en instrumentos 
   const row=f.system.report(f.user(6),'2026-11').find(r => r.userId===2 && r.instrumentId===4);
   assert.equal(row?.usageHours,1);
 });
+test('HU11/HU16: marca desplazable solo para UCO (>7 días y operativo) y aísla los motivos propios', t => {
+  const f=fixture(t);
+  const mine=f.system.createBooking(f.user(2),{...f.input(4,3,'10:00','12:00'),purpose:'Análisis confidencial UCO'});
+  const other=f.system.createBooking(f.user(3),{...f.input(4,3,'12:00','13:00'),purpose:'Fórmula secreta BioNova'});
+  const ucoSnap=f.system.snapshot(f.user(2));
+  assert.equal(ucoSnap.ownPurposes[mine],'Análisis confidencial UCO');
+  assert.equal(ucoSnap.ownPurposes[other],undefined);
+  assert.equal(ucoSnap.bookings.find(b => b.id===4)?.displaceableByUco,true);
+  for (const id of [1,3,4,5,6,7]) assert.ok(f.system.snapshot(f.user(id)).bookings.every(b => !b.displaceableByUco));
+  f.setNow(f.booking(4).startsAt-7*DAY);
+  assert.equal(f.system.snapshot(f.user(2)).bookings.find(b => b.id===4)?.displaceableByUco,false);
+  f.setNow(BASE);
+  f.system.createIncident(f.user(4),1,'Avería que impide desplazar la reserva externa.');
+  assert.equal(f.system.snapshot(f.user(2)).bookings.find(b => b.id===4)?.displaceableByUco,false);
+});
+test('HU17: registrar una incidencia avisa al resto del personal CICT sin auto-notificar al técnico', t => {
+  const f=fixture(t);
+  f.system.createIncident(f.user(4),4,'Fallo de calibración detectado por un técnico.');
+  assert.equal(f.system.snapshot(f.user(4)).notifications.some(n => n.title==='Nueva incidencia registrada en el CICT'),false);
+  for (const staffId of [1,5]) {
+    const notices=f.system.snapshot(f.user(staffId)).notifications.filter(n => n.title==='Nueva incidencia registrada en el CICT');
+    assert.equal(notices.length,1);
+    assert.match(notices[0].message,/Balanza analítica.*BAL-004.*Sala 03/);
+  }
+});
+test('HU19: las preferencias de alertas permiten desactivar y reactivar avisos de avería y reparación', t => {
+  const f=fixture(t);
+  f.system.setInstrumentStatusAlerts(f.user(2),false);
+  const incId=f.system.createIncident(f.user(4),1,'Fallo de vacío en el microscopio electrónico.');
+  assert.equal(f.system.snapshot(f.user(2)).notifications.some(n => n.title==='Una avería afecta a tu reserva'),false);
+  assert.equal(f.system.snapshot(f.user(3)).notifications.some(n => n.title==='Una avería afecta a tu reserva'),true);
+  f.system.resolveIncident(f.user(4),incId,'Bomba de vacío reparada y calibrada.');
+  assert.equal(f.system.snapshot(f.user(2)).notifications.some(n => n.title==='Instrumento reparado'),false);
+  f.system.setInstrumentStatusAlerts(f.user(2),true);
+  f.system.createIncident(f.user(4),1,'Segunda anomalía tras reactivar las alertas.');
+  assert.equal(f.system.snapshot(f.user(2)).notifications.some(n => n.title==='Una avería afecta a tu reserva'),true);
+  assert.throws(() => f.system.setInstrumentStatusAlerts(f.user(2),'no' as unknown as boolean),/activar o desactivar/);
+});
+test('HU26: el contacto con el CICT valida campos, notifica a administración y es atómico', t => {
+  const f=fixture(t);
+  const id=f.system.sendContactMessage(f.user(7),{subject:'Duda sobre calibración',message:'Necesitamos confirmar el horario disponible la próxima semana.'});
+  assert.ok(id>0);
+  const notice=f.system.snapshot(f.user(1)).notifications.find(n => n.title==='Consulta de contacto · Duda sobre calibración');
+  assert.match(notice?.message ?? '',/consulta@uco\.es[\s\S]*24 horas laborables/);
+  assert.throws(() => f.system.sendContactMessage(f.user(2),{subject:'Hi',message:'Mensaje suficientemente largo.'}),/Asunto/);
+  assert.throws(() => f.system.sendContactMessage(f.user(2),{subject:'Asunto válido',message:'Corto'}),/Mensaje/);
+  assert.throws(() => f.system.sendContactMessage(f.user(8),{subject:'Asunto válido',message:'Intento con contrato caducado.'}),/contrato no está vigente/);
+  const before=Number((f.db.prepare('SELECT COUNT(*) AS n FROM contact_messages').get() as {n:number}).n);
+  f.db.exec("CREATE TRIGGER fallo_contacto BEFORE INSERT ON notifications BEGIN SELECT RAISE(ABORT,'fallo simulado'); END");
+  assert.throws(() => f.system.sendContactMessage(f.user(2),{subject:'Consulta atómica',message:'No debe guardarse si falla el aviso.'}),/fallo simulado/);
+  assert.equal(Number((f.db.prepare('SELECT COUNT(*) AS n FROM contact_messages').get() as {n:number}).n),before);
+});

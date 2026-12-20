@@ -75,6 +75,18 @@ test('HTTP: sesión, formularios, permisos, recursos y exportación', async t =>
     assert.equal((await call('/api/incidents',{instrumentId:4})).status,400);
     assert.equal((await call('/api/reports?month=incorrecto')).status,400);
   });
+  await t.test('Preferencias de alertas de estado aceptan booleanos y rechazan valores inválidos',async()=>{
+    const ok=await call('/api/notifications/preferences',{statusAlertsEnabled:false});
+    assert.equal(ok.status,200);
+    assert.equal((await ok.json()).statusAlertsEnabled,false);
+    assert.equal((await call('/api/notifications/preferences',{statusAlertsEnabled:'invalid'})).status,400);
+  });
+  await t.test('Contacto con el CICT acepta mensajes válidos y rechaza entradas inválidas',async()=>{
+    const created=await call('/api/contact',{subject:'Consulta HTTP',message:'Comprobando el envío de mensajes al CICT.'});
+    assert.equal(created.status,201);
+    assert.ok((await created.json()).id>0);
+    assert.equal((await call('/api/contact',{subject:'No',message:'Corto'})).status,400);
+  });
   await t.test('Los formularios conservan UTF-8 cuando los caracteres llegan entre fragmentos',async()=>{
     const description='Máquina con señal extraña 🔬 durante el ensayo';
     const payload=Buffer.from(JSON.stringify({instrumentId:4,description}));

@@ -125,12 +125,12 @@ Aplicación full-stack en **TypeScript** con servidor HTTP nativo de Node.js (si
 │   ├── migrate-to-turso.ts      # Migración de SQLite local a una base Turso/libSQL vacía
 │   └── browser-check.ts         # Verificación E2E real en Firefox mediante WebDriver BiDi
 └── tests/
-    ├── bateria-01-autenticacion-acceso.test.ts    # Batería 1: autenticación, contratos y sesiones (nominal/límite/excepción)
-    ├── bateria-02-reservas-prioridad.test.ts      # Batería 2: disponibilidad, sala compartida, técnicos y prioridad UCO
-    ├── bateria-03-incidencias-mantenimiento.test.ts # Batería 3: incidencias, avisos CICT (HU17), alertas (HU19) y mantenimiento
-    ├── bateria-04-uso-real-informes.test.ts       # Batería 4: uso real supervisado/autónomo, informes y motivos propios (HU22)
-    ├── bateria-05-contabilidad-facturacion.test.ts # Batería 5: tarifas, facturas inmutables, archivo mensual y PDF
-    ├── bateria-06-cancelacion-contacto.test.ts    # Batería 6: cancelación tardía, suspensión 24 h (HU25) y contacto (HU26)
+    ├── prueba-unitaria-01-vigencia-contrato.test.ts     # P4 · Prueba unitaria 1: rechazo de acceso con contrato vencido (Auth.login)
+    ├── prueba-unitaria-02-prioridad-uco.test.ts         # P4 · Prueba unitaria 2: desplazamiento de reserva externa >7 días (createBooking)
+    ├── prueba-unitaria-03-bloqueo-averia.test.ts        # P4 · Prueba unitaria 3: bloqueo de equipo averiado (createIncident)
+    ├── prueba-unitaria-04-prorrateo-informe.test.ts     # P4 · Prueba unitaria 4: prorrateo mensual entre meses (report)
+    ├── prueba-unitaria-05-facturacion-inmutable.test.ts # P4 · Prueba unitaria 5: inmutabilidad de factura ante cambio de tarifa (createInvoice)
+    ├── prueba-unitaria-06-cancelacion-tardia.test.ts    # P4 · Prueba unitaria 6: facturación y suspensión 24 h por cancelación <24 h (cancelBooking)
     ├── system.test.ts           # Regresión de dominio completa
     ├── accounting.test.ts       # Regresión HTTP y dominio de contabilidad
     ├── suspension.test.ts       # Regresión HTTP de suspensión de 24 h
